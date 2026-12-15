@@ -1,0 +1,200 @@
+import assert from "node:assert/strict";
+import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { setTimeout as pause } from "node:timers/promises";
+import { isDeepStrictEqual } from "node:util";
+import { replay, comparable, loadArchive, type Report } from "./evidence.js";
+import { compare, units, type Review } from "./review.js";
+import { server, capture, testnet, type RecordXDR } from "./network.js";
+import { type Case, roles, amounts } from "./plan.js";
+
+function select(report: Report, id: string) {
+  const run = report.runs.find((r) => r.id === id);
+  if (!run) throw Error("Unknown scenario " + id);
+  return run;
+}
+function describe(r: Review) {
+  console.log(
+    r.id.padEnd(9),
+    r.verdict.toUpperCase().padEnd(8),
+    r.curve.slice(0, 4).map(units).join(" → ").padEnd(24),
+    "held",
+    units(r.held),
+    "· final",
+    units(r.curve.at(-2)!),
+    "· retry +" + units(r.retryAmount),
+    [...r.issues, ...r.gaps].join(", "),
+  );
+}
+function selfTest(report: Report) {
+  const expected: Record<Case, number[]> = {
+    baseline: [90, 90, 90, 90],
+    fifo: [0, 0, 0, 0],
+    split: [0, 20, 50, 90],
+    atomic: [0, 0, 0, 0],
+    healthy: [100, 100, 100, 100],
+  };
+  for (const r of report.runs) {
+    assert.deepEqual(r.gaps, [], "Evidence gap");
+    assert.deepEqual(
+      r.issues,
+      r.id === "fifo" ? ["Deadline missed"] : [],
+      "Unexpected finding in " + r.id,
+    );
+    assert.deepEqual(
+      r.curve.map(units),
+      [...expected[r.id], 100, 100]
+        .slice(0, r.id === "healthy" ? 5 : 6)
+        .map(String),
+      r.id + " unexpected trajectory",
+    );
+    assert.equal(r.retryAmount, "0");
+  }
+  const base = select(report, "baseline");
+  assert.equal(compare(base, select(report, "fifo")).newlyLate, "900000000");
+  assert.equal(compare(base, select(report, "split")).decision, "pass");
+}
+function summary(a: Review, b: Review) {
+  const result = compare(a, b);
+  return [
+    "## PayoutDiff · " +
+      result.decision.toUpperCase() +
+      " · " +
+      a.id +
+      " → " +
+      b.id,
+    "",
+    "Recorded Testnet review · " +
+      (result.newlyLate === null
+        ? "Amount unconfirmed"
+        : units(result.newlyLate) + " DEMO newly late") +
+      " · four-call deadline",
+    "",
+    "| Claim | Due | Base | Candidate | Change |",
+    "|---|---:|---|---|---|",
+    ...roles.map((role, i) => {
+      const status = (r: Review) => (r.claims[i].onTime ? "Paid" : "Held");
+      return (
+        "| " +
+        [role, units(amounts[i]), status(a), status(b), result.delta[i]].join(
+          " | ",
+        ) +
+        " |"
+      );
+    }),
+    "",
+    "Candidate after repair or final call · " +
+      units(b.curve.at(-2)!) +
+      " DEMO paid · retry +" +
+      units(b.retryAmount),
+    "",
+    ...b.issues.map((s) => "- " + s),
+    ...[...a.gaps, ...b.gaps].map((s) => "- Evidence gap · " + s),
+    "",
+    "[Candidate deadline transaction](https://stellar.expert/explorer/testnet/tx/" +
+      b.steps[3].hash +
+      ")",
+    "",
+  ].join("\n");
+}
+async function verify(records: RecordXDR[]) {
+  await testnet();
+  let confirmed = 0,
+    exact = 0;
+  const queue = records.slice();
+  async function worker() {
+    while (queue.length) {
+      const record = queue.shift()!;
+      let reason = "Unavailable";
+      for (let n = 0; n < 3; n++) {
+        try {
+          const entry = await server.getTransaction(record.hash);
+          if (entry.status !== "SUCCESS") {
+            reason = entry.status;
+            break;
+          }
+          if (entry.ledger === record.ledger && entry.txHash === record.hash)
+            confirmed++;
+          if (
+            isDeepStrictEqual(comparable(capture(entry)), comparable(record))
+          ) {
+            exact++;
+            reason = "";
+          } else reason = "Receipt mismatch";
+          break;
+        } catch (e) {
+          reason = String(e);
+          await pause(750 * (n + 1));
+        }
+      }
+      if (reason) console.error(record.hash, reason.slice(0, 160));
+    }
+  }
+  await Promise.all([worker(), worker(), worker()]);
+  console.log(
+    "Live Testnet ·",
+    confirmed + "/" + records.length,
+    "included ·",
+    exact + "/" + records.length,
+    "matching envelopes, results and ledger metadata (excludes node diagnostics)",
+  );
+  if (exact !== records.length)
+    throw Error(
+      "Live verification incomplete. RPC history is finite. Use npm run demo for archived evidence.",
+    );
+}
+async function main() {
+  const [
+    cmd,
+    dir = process.env.PAYOUTDIFF_DIR ?? "evidence",
+    base = "baseline",
+    candidate = "fifo",
+    other = dir,
+  ] = process.argv.slice(2);
+  const { report, transactions } = replay(loadArchive(dir));
+  console.log(
+    "Archived Testnet ·",
+    report.count,
+    "transactions ·",
+    report.generated,
+  );
+  const transfers = report.runs.flatMap((r) =>
+    r.steps.flatMap((s) => s.transfers),
+  );
+  console.log(
+    transfers.length,
+    "confirmed payout events · checksums, source signatures and ledger changes checked",
+  );
+  if (cmd === "verify") return verify(transactions);
+  if (cmd === "compare") {
+    const a = select(report, base),
+      b = select(
+        other === dir ? report : replay(loadArchive(other)).report,
+        candidate,
+      );
+    const decision = compare(a, b).decision;
+    console.log(summary(a, b));
+    process.exitCode = decision === "pass" ? 0 : decision === "hold" ? 1 : 2;
+    return;
+  }
+  if (cmd === "report") {
+    mkdirSync("public", { recursive: true });
+    for (const file of ["archive.json", "SHA256SUMS"])
+      copyFileSync(join(dir, file), join("public", file));
+    writeFileSync("public/report.json", JSON.stringify(report, null, 2));
+    writeFileSync(
+      "public/summary.md",
+      summary(select(report, "baseline"), select(report, "fifo")),
+    );
+    return;
+  }
+  assert.equal(cmd, "demo");
+  report.runs.forEach(describe);
+  console.log(summary(select(report, "baseline"), select(report, "fifo")));
+  selfTest(report);
+  console.log("Demo checks passed. The FIFO candidate remains on hold.");
+}
+main().catch((err) => {
+  console.error("RECHECK ·", String(err.message ?? err).slice(0, 500));
+  process.exitCode = 2;
+});

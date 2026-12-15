@@ -15,22 +15,25 @@
     "typecheck": "tsc --noEmit",
     "dev": "vite",
     "build": "npm run typecheck && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "report": "tsx engine/cli.ts report",
+    "predev": "npm run report",
+    "prebuild": "npm run report"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "5.2.8",
     "@stellar/stellar-sdk": "17.5.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
     "lucide-react": "1.92.0",
-    "@fontsource-variable/inter": "5.2.8"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "typescript": "6.0.3",
-    "tsx": "4.23.15",
     "@types/node": "24.10.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "vite": "8.4.2",
-    "prettier": "3.7.4"
+    "prettier": "3.7.4",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "vite": "8.4.2"
   }
 }

@@ -32,3 +32,4 @@ dist/
 *.tsbuildinfo
 *.partial
 test_snapshots/
+/public/

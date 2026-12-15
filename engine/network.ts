@@ -12,7 +12,7 @@ export const server = new rpc.Server("https://soroban-testnet.stellar.org");
 export async function testnet() {
   const { passphrase, protocolVersion } = await server.getNetwork();
   if (passphrase !== Networks.TESTNET) throw Error("Testnet required");
-  return protocolVersion;
+  return Number(protocolVersion);
 }
 
 export function capture(tx: rpc.Api.GetSuccessfulTransactionResponse) {
