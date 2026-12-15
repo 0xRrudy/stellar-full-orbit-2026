@@ -4,7 +4,7 @@
 
 Four successful transactions. Zero payouts. A release reviewer checking transaction status or total funds alone could approve a change that makes three eligible recipients wait. PayoutDiff checks each claim against a declared processing deadline, then checks recovery and retries separately.
 
-Built for engineers reviewing Stellar withdrawal queues, payroll and grant disbursements. The included Testnet experiment uses fictional recipients and an isolated issued asset called DEMO.
+Built for engineers reviewing Stellar withdrawal queues, payroll and grant disbursements. An operator can check a batch of Testnet trustlines before a payout. A reviewer can then find the single refusal that would delay the largest eligible amount and try a fix on the same contract. The included Testnet experiment uses fictional recipients and an isolated issued asset called DEMO.
 
 ## How to run
 
@@ -15,11 +15,27 @@ npm ci
 npm run demo
 ```
 
-The demo replays 52 archived Testnet transactions, checks the five expected outcomes and prints a release review. It also recomputes four sets of **local** Soroban comparisons from the included recordings, checks the return to the original queue and replays three local scale experiments. **The demo succeeds when the FIFO change is correctly put on hold.** It performs no network calls after installation.
+**Expected result** · The demo succeeds and puts the FIFO change on hold. It verifies 52 archived Testnet transactions, checks five queue outcomes, replays 44 local pairs and compares three distribution sizes. It also finds the largest delay caused by one refusal and checks the recorded local repair. No network calls after installation.
 
-For the interactive report, run `npm run dev` and follow the printed local URL. Or run `npm run portable` and open `dist/PayoutDiff.html` offline. Select claim C, open **View recovery**, then compare **Smaller batch** and **Atomic policy**. The Evidence tab lists every transaction and lets you simulate a missing transfer event without editing the archive. **Build lab → Stellar example** shows how the same contract can produce different payout outcomes when the caller changes the retry order.
+For the dashboard, run `npm run dev` and open the printed URL. For a standalone copy, run `npm run portable` and open `dist/PayoutDiff.html`.
 
-![PayoutDiff comparing a funded queue with an intentionally blocking FIFO build](docs/review.png)
+## Try the release decision in one minute
+
+1. In **Queue regression**, inspect claim C. It received 30 DEMO after recovery. Four [successful Testnet calls](#check-the-testnet-evidence) had already missed the deadline.
+2. Choose **Preflight → All ready**. Every recipient in this second example could receive DEMO. Three of the four possible single refusals would delay someone else under continuous retry.
+3. Select **Block A**. Switch between **Always retry**, **One retry** and **Move on**. The amount late changes from **90 → 40 → 0 DEMO**. The same four attempts are available in every case. A stays owed 10.
+4. Select **Host record** to download the local contract measurement. With [build prerequisites](#compare-two-local-builds) installed, `npm run prove` identifies the worst row and runs the comparison on the unmodified Stellar Merkle distribution example.
+
+![A hypothetical refusal leaves three eligible claims late. The original trustline snapshot remains visible.](docs/preflight.png)
+
+| Question | Command after installation | Evidence |
+| --- | --- | --- |
+| Who could receive the asset before the first call? | `npm run preflight` | Offline Testnet enrollment XDR |
+| Who can receive it now? | `npm run preflight -- --live-testnet` | Explicit read-only Testnet lookup |
+| What if one more transfer fails? | `npm run prove` | Local WASM, same amounts and cutoff |
+| Does the change affect an actual queue build? | `npm run lab` | Separate local Soroban contract builds |
+
+The [preflight guide](docs/preflight.md) covers CSV input, the retry calculation, test accounts, privacy and limits. Read-only checks use public Testnet accounts. Retry trials use simulated eligibility in the browser. Contract replays run separately in the local Soroban host. We have no independent customer usage data.
 
 ## What changed
 
@@ -34,6 +50,8 @@ A contract owes A, B, C and D 10, 20, 30 and 40 DEMO. The issuer temporarily dea
 | All trustlines authorized | 100 → 100 → 100 → 100 | 0 | Healthy control |
 
 Every run finished with 100 DEMO paid and zero extra on retry. The 90 DEMO represents delayed payments. The experiment observed no loss. Waiting can be correct under an atomic policy, so the tool refuses comparisons across policies or different starting eligibility.
+
+![The archived Testnet queue release decision](docs/review.png)
 
 ## Test a fix
 
@@ -156,6 +174,6 @@ Read [the integration and verification guide](docs/integration.md) for the requi
 
 The Testnet fixture and the fixed comparison suites assume four unique destinations, one issued asset, full funding and no outside transfers. The FIFO build intentionally reproduces a queue regression. Anyone can trigger processing, and the caller cannot redirect a payment. The configurable Merkle experiment supports 1–1,000 recipients. Deadlines count calls or attempts. Local timings do not predict network latency or production risk. The evidence-gap interaction is simulated and explicitly labelled. The five archived scenarios used real Stellar Testnet transactions.
 
-An earlier AI-assisted practice project informed the architecture and scenario selection. PayoutDiff was implemented in this repository with Codex assistance. The deadline model, claim-level comparison, recovery checks, XDR replay, report and both recorded runs were built here. No source files, compiled contracts or transaction records were imported from the practice repository. The queue comparison uses two build variants of the same Rust source. The local grant example uses a separate implementation.
+An earlier AI-assisted practice project informed the architecture and scenario selection. PayoutDiff was implemented in this repository with Codex assistance. The deadline model, claim-level comparison, recovery checks, XDR replay, trustline checks, automatic refusal trials, report and both recorded runs were built here. No source files, compiled contracts or transaction records were imported from the practice repository. The queue comparison uses two build variants of the same Rust source. The local grant example uses a separate implementation.
 
 PayoutDiff code is [MIT licensed](LICENSE). The [vendored Stellar example](third_party/stellar/README.md) retains its [Apache 2.0 license](third_party/stellar/LICENSE).

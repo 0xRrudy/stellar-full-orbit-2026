@@ -1,0 +1,20 @@
+{
+  "format": "payoutdiff.preflight.v1",
+  "ledger": 6262842,
+  "code": "DEMO",
+  "assetId": "CA6TODPU6Q6AWPM7DUHI32H2UNR62PN3Z4TUCWJN5J55FKL54JQLBETW",
+  "rows": [
+    {
+      "amount": "922337203680",
+      "status": "capacity"
+    },
+    {
+      "amount": "1",
+      "status": "missing"
+    },
+    {
+      "amount": "2",
+      "status": "ready"
+    }
+  ]
+}

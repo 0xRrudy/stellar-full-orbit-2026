@@ -1,0 +1,24 @@
+{
+  "format": "payoutdiff.preflight.v1",
+  "ledger": 6262842,
+  "code": "DEMO",
+  "assetId": "CA6TODPU6Q6AWPM7DUHI32H2UNR62PN3Z4TUCWJN5J55FKL54JQLBETW",
+  "rows": [
+    {
+      "amount": "10",
+      "status": "ready"
+    },
+    {
+      "amount": "20",
+      "status": "ready"
+    },
+    {
+      "amount": "30",
+      "status": "ready"
+    },
+    {
+      "amount": "40",
+      "status": "ready"
+    }
+  ]
+}

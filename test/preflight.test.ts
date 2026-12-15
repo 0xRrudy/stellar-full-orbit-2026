@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { challenge } from "../engine/preflight.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -213,4 +214,32 @@ test("challenge preserves actual blocks and chooses the greatest eligible amount
     () => challenge({ ...snapshot, rows: snapshot.rows.slice(0, 1) }),
     /No eligible/,
   );
+});
+
+test("released Testnet snapshots match their sample rows and contain no recipient keys", () => {
+  for (const [filename, name, expected] of [
+    ["testnet", "repaired", ["ready", "ready", "ready", "ready"]],
+    ["testnet-mixed", "limits", ["capacity", "missing", "ready"]],
+  ] as const) {
+    const raw = readFileSync("fixtures/preflight/" + name + ".json", "utf8");
+    const snapshot = validateSnapshot(JSON.parse(raw));
+    const input = source(
+      readFileSync("fixtures/" + filename + ".csv", "utf8"),
+      token,
+    );
+    assert.equal(snapshot.assetId, a.sac);
+    assert.deepEqual(
+      snapshot.rows.map((r) => r.amount),
+      input.rows.map((r) => r.amount),
+    );
+    assert.deepEqual(
+      snapshot.rows.map((r) => r.status),
+      expected,
+    );
+    for (const row of input.rows) assert(!raw.includes(row.address));
+    assert.equal(
+      challenge(snapshot).late,
+      name === "limits" ? "20000000" : "900000000",
+    );
+  }
 });
