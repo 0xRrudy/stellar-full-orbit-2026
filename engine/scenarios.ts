@@ -27,7 +27,7 @@ export function integer(s: string) {
   );
   return BigInt(s);
 }
-function amountToUnits(n: unknown) {
+export function amountToUnits(n: unknown) {
   valid(
     typeof n === "string" && /^(0|[1-9]\d{0,11})(\.\d{1,7})?$/.test(n),
     "Use a positive decimal string with up to 7 fractional digits",

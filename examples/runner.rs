@@ -1,6 +1,8 @@
 //! Local, ephemeral Soroban host. No RPC, account secrets or network submission.
 //! Accept a pair of WASMs and a policy array on stdin. Emit observations, never verdicts.
 mod merkle;
+#[path = "../policy/router.rs"]
+mod router;
 use review_queue::{Queue, ReviewQueueClient};
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -196,6 +198,12 @@ fn run(wasm: &[u8], adapter: Adapter, spec: &Scenario) -> Value {
 
 fn main() {
     let args: std::vec::Vec<_> = env::args().skip(1).collect();
+    if args.len() == 2 && args[0] == "--scale" {
+        let request = serde_json::from_reader(io::stdin()).unwrap();
+        let result = merkle::scale::run(&fs::read(&args[1]).unwrap(), request);
+        println!("{}", serde_json::to_string(&result).unwrap());
+        return;
+    }
     assert_eq!(args.len(), 4, "BASE.wasm queue CANDIDATE.wasm queue|grants");
     let specs: std::vec::Vec<Scenario> = serde_json::from_reader(io::stdin()).unwrap();
     assert!((1..=24).contains(&specs.len()));

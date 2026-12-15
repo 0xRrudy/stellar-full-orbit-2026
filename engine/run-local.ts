@@ -1,3 +1,4 @@
+import { runExperiment } from "./host-experiment.js";
 import { payrollGroups } from "./payroll.js";
 import { roles } from "./plan.js";
 import { units } from "./review.js";
@@ -109,7 +110,13 @@ function run(
 try {
   const [cmd, ...args] = process.argv.slice(2);
   mkdirSync(".local", { recursive: true });
-  if (cmd === "payroll") {
+  if (
+    cmd === "experiment" ||
+    cmd === "benchmark" ||
+    (cmd === "payroll" && args.some((a) => a.startsWith("--")))
+  ) {
+    runExperiment(args, cmd === "benchmark");
+  } else if (cmd === "payroll") {
     valid(args.length <= 1, "Usage: npm run payroll -- [instructions.csv]");
     const sample = !args.length;
     const path = args[0] ?? "fixtures/payroll.csv";

@@ -59,19 +59,8 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - &install-stellar
-        name: Install build tools
-        run: |
-          rustup update stable --no-self-update
-          rustup default stable
-          rustup target add wasm32v1-none
-          cd "$RUNNER_TEMP"
-          archive=stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz
-          curl --fail --silent --show-error --location --retry 3 "https://github.com/stellar/stellar-cli/releases/download/v30.0.1/$archive" -o "$archive"
-          echo "48c70074020e09af0a3ebbd2bf62d53c9aec47935e49a112d3cd90fb4e37658f  $archive" | sha256sum -c -
-          mkdir payoutdiff-bin
-          tar -xzf "$archive" -C payoutdiff-bin stellar
-          echo "$RUNNER_TEMP/payoutdiff-bin" >> "$GITHUB_PATH"
+      - name: Install build tools from the base checkout
+        run: bash baseline/scripts/install-stellar-ci.sh
       - name: Evaluate the proposed WASM with the baseline policy
         working-directory: baseline
         run: |
@@ -90,11 +79,15 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - *install-stellar
+      - name: Install build tools
+        run: bash scripts/install-stellar-ci.sh
       - name: Build and compare the four local WASMs
         run: |
           npm ci
+          npm run router
+          npm test
           npm run lab
           npm run merkle
           npm run payroll
+          npm run benchmark
           cat .local/payroll-*/summary.md >> "$GITHUB_STEP_SUMMARY"

@@ -24,6 +24,9 @@
     "lab": "bash scripts/build.sh && tsx engine/run-local.ts demo",
     "merkle": "bash scripts/merkle.sh merkle",
     "payroll": "bash scripts/merkle.sh payroll",
+    "experiment": "bash scripts/merkle.sh experiment",
+    "benchmark": "bash scripts/merkle.sh benchmark",
+    "router": "bash scripts/router.sh",
     "gate": "tsx engine/run-local.ts gate"
   },
   "dependencies": {

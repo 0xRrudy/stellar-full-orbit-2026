@@ -1,5 +1,6 @@
 //! Exercise the unmodified Stellar Merkle distribution WASM with two local
 //! dispatchers. A slot here is a claim attempt, including a token refusal.
+pub mod scale;
 use super::{transfers, Scenario};
 use serde_json::{json, Value};
 use soroban_sdk::{
