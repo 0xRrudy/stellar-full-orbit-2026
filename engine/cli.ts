@@ -1,3 +1,5 @@
+import { historical } from "./trustlines.js";
+import { preflightReview } from "./preflight.js";
 import { diagnose } from "./diagnosis.js";
 import { totals } from "./cost.js";
 import { referenceExamples } from "./reference.js";
@@ -186,7 +188,8 @@ async function main() {
     candidate = "fifo",
     other = dir,
   ] = process.argv.slice(2);
-  const { report, transactions } = replay(loadArchive(dir));
+  const archive = loadArchive(dir);
+  const { report, transactions } = replay(archive);
   console.log(
     "Archived Testnet ·",
     report.count,
@@ -212,12 +215,23 @@ async function main() {
     process.exitCode = decision === "pass" ? 0 : decision === "hold" ? 1 : 2;
     return;
   }
+  const checks = {
+    fifo: historical(archive).snapshot,
+    healthy: historical(archive, "healthy").snapshot,
+  };
+  const gate = preflightReview(checks.fifo);
+  assert.equal(gate.status, "hold");
+  assert.equal(gate.recommendation?.retries, 0);
+  assert.equal(preflightReview(checks.healthy).status, "pass");
   if (cmd === "report") {
     selfTest(report);
     mkdirSync("public", { recursive: true });
     for (const file of ["archive.json", "SHA256SUMS"])
       copyFileSync(join(dir, file), join("public", file));
-    writeFileSync("public/report.json", JSON.stringify(report, null, 2));
+    writeFileSync(
+      "public/report.json",
+      JSON.stringify({ ...report, checks }, null, 2),
+    );
     writeFileSync(
       "public/summary.md",
       summary(select(report, "baseline"), select(report, "fifo")),
@@ -282,7 +296,13 @@ async function main() {
       "· duplicate rejected",
     );
   }
-  console.log("Report · npm run dev → Try a policy");
+  console.log(
+    "Preflight · actual enrollment XDR · blocked row",
+    gate.spec.blocked.join(", "),
+    "· maximum immediate retries",
+    gate.recommendation?.retries,
+  );
+  console.log("Report · npm run dev → Preflight");
   console.log("Demo checks passed. The FIFO candidate remains on hold.");
 }
 main().catch((err) => {

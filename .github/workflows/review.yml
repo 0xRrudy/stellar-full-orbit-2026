@@ -26,6 +26,7 @@ jobs:
           npm test
           npm run demo
           npm run demo -- evidence/repeat
+          npm run preflight
           npm run portable
       - name: Confirm pass, hold and recheck exit codes
         run: |

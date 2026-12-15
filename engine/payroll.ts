@@ -4,7 +4,7 @@ import { parseScenarios, valid } from "./scenarios.js";
 
 // The output is built from decimal amounts and positional labels only.
 // Do not pass parser exceptions to callers. They can include the original row.
-export function readAmounts(input: string) {
+function parseRows(input: string) {
   valid(new TextEncoder().encode(input).length <= 65536, "CSV exceeds 64 KiB");
   let table: string[][];
   try {
@@ -39,7 +39,30 @@ export function readAmounts(input: string) {
     "Unsupported CSV header",
   );
   valid(table.length >= 1 && table.length <= 1000, "Use 1–1,000 data rows");
+  return { header, table };
+}
+export function readAmounts(input: string) {
+  const { header, table } = parseRows(input);
   return table.map((row) => row[header.indexOf("amount")]);
+}
+export function readDestinations(input: string) {
+  const { header, table } = parseRows(input);
+  valid(
+    header.includes("walletAddress"),
+    "Supply a walletAddress and amount column",
+  );
+  valid(
+    table.length <= 100,
+    "A single Testnet read supports up to 100 instructions",
+  );
+  valid(
+    table.every((r) => !r[header.indexOf("walletAddressMemo")]),
+    "Memo routing is unsupported",
+  );
+  return table.map((row) => ({
+    address: row[header.indexOf("walletAddress")],
+    amount: row[header.indexOf("amount")],
+  }));
 }
 export function payrollGroups(input: string) {
   const amounts = readAmounts(input);

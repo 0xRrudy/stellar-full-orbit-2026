@@ -154,6 +154,11 @@ function lines(d: Decoded, asset: Asset) {
   return changes;
 }
 
+// Decode the actual ledger writes independently of the queue policy flags.
+export function enrollmentLines(item: RecordXDR, asset: Asset) {
+  return lines(decode(item), asset);
+}
+
 function validateSetup(a: Archive, r: Run, read: (t: RecordXDR) => Decoded) {
   const spec = plan[r.id],
     asset = new Asset("DEMO", a.issuer);
