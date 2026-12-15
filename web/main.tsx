@@ -4,12 +4,16 @@ import { Panel } from "./ReviewPanel";
 import { Lab } from "./Lab";
 import { Evidence } from "./Evidence";
 import { assess } from "../engine/review";
-import { type Report } from "../engine/evidence";
+import { type Report as Archived } from "../engine/evidence";
+import { Preflight, type Checks } from "./Preflight";
+import { validateSnapshot } from "../engine/preflight";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { Download, ExternalLink, Orbit } from "lucide-react";
 import "./style.css";
 import mark from "./mark.svg?inline";
+
+type Report = Archived & { checks: Checks };
 
 function App({ data }: { data: Report }) {
   const current = () =>
@@ -51,7 +55,7 @@ function App({ data }: { data: Report }) {
                 ? "Local Soroban host"
                 : "Stellar Testnet"}
           </div>
-          {page === "lab" || page === "policy" ? (
+          {page === "lab" || page === "policy" || page === "preflight" ? (
             <span className="recorded">Local files only</span>
           ) : (
             <>
@@ -124,6 +128,7 @@ function App({ data }: { data: Report }) {
                 {
                   {
                     fifo: "Queue",
+                    preflight: "Check",
                     split: "Batch",
                     atomic: "Atomic",
                     healthy: "Healthy",
@@ -139,7 +144,9 @@ function App({ data }: { data: Report }) {
         </div>
       </nav>
       <main className="wrap" key={page}>
-        {page === "policy" ? (
+        {page === "preflight" ? (
+          <Preflight data={data} />
+        ) : page === "policy" ? (
           <PolicyLab />
         ) : page === "lab" ? (
           <Lab />
@@ -152,7 +159,11 @@ function App({ data }: { data: Report }) {
       <footer className="wrap">
         <span>
           Test assets only ·{" "}
-          {page === "policy" ? "Local policy simulation" : "Archived results"}
+          {page === "policy"
+            ? "Local policy simulation"
+            : page === "preflight"
+              ? "Read-only checks"
+              : "Archived results"}
         </span>
         <a
           href="https://github.com/0xRrudy/stellar-full-orbit-2026"
@@ -174,6 +185,8 @@ fetch(file("report.json"))
   })
   .then((data: Report) => {
     data.runs = data.runs.map((r) => assess(r));
+    validateSnapshot(data.checks.fifo);
+    validateSnapshot(data.checks.healthy);
     if (
       data.runs.length !== 5 ||
       data.runs.some(

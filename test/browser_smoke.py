@@ -34,6 +34,46 @@ def review(browser, html, width, height):
     expect(find(".costcard")).to_contain_text("0.0047832")
     find(".costcard .toggle button").last.click()
     expect(find(".costcard")).to_contain_text("0.0069369")
+    find(".explain button").click()
+    expect(find(".pfresult")).to_contain_text("90 DEMO")
+    expect(find(".pfrecipients")).to_contain_text("Not authorized")
+    expect(find(".pfproof")).to_contain_text("90 → 0 DEMO")
+    find('.pfoptions button:has-text("One retry")').click()
+    expect(find(".pfresult")).to_contain_text("40 DEMO")
+    expect(find(".pfproof")).to_have_count(0)
+    find(".pfbudget select").select_option("5")
+    expect(find(".pfresult")).to_contain_text("3 of 3")
+    expect(find(".pftip")).to_contain_text("at most 1 extra retry")
+    find('.pfcontrols button:has-text("All ready")').click()
+    expect(find(".pfstress")).to_contain_text("3 of 4 trials")
+    find(".pftrials button").first.click()
+    expect(find(".pfalert")).to_contain_text("Simulation only")
+    expect(find(".pfresult")).to_contain_text("90 DEMO")
+    find(".pfapply").click()
+    expect(find(".pfresult")).to_contain_text("0 DEMO")
+    expect(find(".pfresult")).to_contain_text("3 of 3")
+    with page.expect_download() as export:
+        find(".pfdownload").click()
+    selected = json.loads(export.value.path().read_text())
+    proof = json.loads(Path("fixtures/bench/proof.json").read_text())
+    assert selected == proof["spec"]
+    find(".pfalert button").click()
+    expect(find(".pfresult")).to_contain_text("4 of 4")
+    snap = json.loads(Path("public/report.json").read_text())["checks"]["fifo"]
+    snap["rows"][1]["status"] = "missing"
+    snap["rows"][2]["status"] = "capacity"
+    def load_snapshot():
+        find(".preflight input[type=file]").set_input_files({
+            "name": "preflight.json", "mimeType": "application/json", "buffer": json.dumps(snap).encode()})
+    load_snapshot()
+    expect(find(".pfrecipients")).to_contain_text("1 of 4 ready")
+    expect(find(".pfrecipients")).to_contain_text("Limit too low")
+    expect(find(".pfrecipients")).to_contain_text("No trustline")
+    snap["rows"][0]["status"] = "fake"
+    load_snapshot()
+    expect(find(".preflight [role=alert]")).to_contain_text("Previous results retained")
+    expect(find(".pfresult")).to_contain_text("40 DEMO")
+    check_width()
     switch("policy")
     expect(find(".saved")).to_contain_text("90 DEMO")
     find(".simcontrols select").select_option("1")

@@ -15,7 +15,7 @@ import {
 } from "../engine/experiment";
 import { readAmounts } from "../engine/payroll";
 import { units } from "../engine/review";
-import { short } from "./common";
+import { save, short } from "./common";
 import small from "../fixtures/bench/run-10.json";
 import medium from "../fixtures/bench/run-100.json";
 import large from "../fixtures/bench/run-1000.json";
@@ -45,18 +45,6 @@ function parse(fields: Fields) {
     attempts: integer(fields.attempts),
   };
   return { spec, result: experiment(spec) };
-}
-function save(filename: string, data: unknown) {
-  const url = URL.createObjectURL(
-    new Blob([JSON.stringify(data) + "\n"], {
-      type: "application/json",
-    }),
-  );
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function validate(fields: Fields) {
   try {

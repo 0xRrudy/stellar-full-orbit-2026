@@ -60,7 +60,7 @@ export function Panel({
   go,
 }: {
   data: Report;
-  id: Exclude<Page, "evidence" | "lab" | "policy">;
+  id: Exclude<Page, "evidence" | "lab" | "policy" | "preflight">;
   go: (p: Page) => void;
 }) {
   const [recovery, setRecovery] = useState(false);
@@ -262,8 +262,9 @@ export function Panel({
           </h3>
           <p>{insight}</p>
         </div>
-        <button onClick={() => go("evidence")}>
-          Inspect evidence <ChevronRight />
+        <button onClick={() => go(id === "fifo" ? "preflight" : "evidence")}>
+          {id === "fifo" ? "Check before payout" : "Inspect evidence"}{" "}
+          <ChevronRight />
         </button>
       </div>
       {id === "fifo" && (

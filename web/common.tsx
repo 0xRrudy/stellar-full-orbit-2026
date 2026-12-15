@@ -2,6 +2,7 @@ import { type Step } from "../engine/review";
 import { useState, type ReactNode } from "react";
 import {
   Activity,
+  ClipboardCheck,
   SlidersHorizontal,
   FlaskConical,
   ArrowUpRight,
@@ -26,6 +27,7 @@ export const labels = {
 };
 export const pages = [
   ["fifo", "Queue regression", GitCompareArrows],
+  ["preflight", "Preflight", ClipboardCheck],
   ["split", "Smaller batch", Layers],
   ["atomic", "Atomic policy", LockKeyhole],
   ["healthy", "Healthy run", Activity],
@@ -85,3 +87,16 @@ export const phase = (s: Step, i: number) =>
     : s.phase === "window"
       ? "Call " + (i + 1)
       : "Recovery " + (i - 3);
+
+export function save(filename: string, data: unknown) {
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(data) + "\n"], {
+      type: "application/json",
+    }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

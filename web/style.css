@@ -1068,71 +1068,55 @@ body:has(dialog[open]) {
     height: 18px;
   }
 }
-@media (max-width: 365px) {
-  .tabs a {
-    font-size: 10px;
-    padding-inline: 2px;
-  }
-}
-@media (min-width: 741px) and (max-width: 1050px) {
+
+@media (min-width: 741px) {
   .tabs {
     gap: 16px;
+    justify-content: space-between;
+  }
+  .tabs a:last-child {
+    margin-left: 0;
+  }
+}
+@media (min-width: 741px) and (max-width: 1120px) {
+  .tabs {
+    gap: 6px;
   }
   .tabs a {
     font-size: 12px;
     gap: 5px;
   }
-}
-@media (min-width: 741px) and (max-width: 885px) {
-  .tabs {
-    justify-content: space-between;
-    gap: 6px;
-  }
-  .tabs a:last-child {
-    margin-left: 0;
-  }
   .tabs .count,
   .tabs a svg {
     display: none;
   }
 }
-@media (max-width: 405px) {
+@media (min-width: 741px) and (max-width: 845px) {
+  .tabs a {
+    font-size: 11px;
+  }
+}
+@media (max-width: 540px) {
   .tabs {
-    padding-inline: 10px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 2px 10px;
+    gap: 1px;
   }
   .tabs a {
-    padding-inline: 1px;
+    font-size: 11px;
+    padding: 8px 0;
+    gap: 4px;
+    justify-content: center;
+    flex-direction: row;
+    border: 0;
+    border-radius: 6px;
   }
-}
-@media (min-width: 1051px) and (max-width: 1160px) {
-  .tabs {
-    gap: 20px;
+  .tabs a[aria-current] {
+    background: #e6f6f2;
   }
-}
-@media (min-width: 741px) and (max-width: 1050px) {
-  .tabs {
-    justify-content: space-between;
-    gap: 6px;
-  }
-  .tabs a:last-child {
-    margin-left: 0;
-  }
-  .tabs .count,
-  .tabs a svg {
-    display: none;
-  }
-}
-@media (max-width: 450px) {
-  .tabs a {
-    padding-inline: 1px;
-    font-size: 10px;
-  }
-}
-@media (max-width: 349px) {
-  .tabs a {
-    font-size: 9.5px;
-  }
-  .tabs {
-    padding-inline: 6px;
+  .tabs svg {
+    width: 14px;
+    height: 14px;
   }
 }
