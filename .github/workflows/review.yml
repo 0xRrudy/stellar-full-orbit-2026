@@ -36,3 +36,42 @@ jobs:
           npm run compare -- evidence baseline atomic || status=$?
           test "$status" -eq 2
           cat public/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+  payout-diff:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the base evaluator, contract and policies
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+      - name: Check out the proposed contract
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install build tools
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup target add wasm32v1-none
+          cd "$RUNNER_TEMP"
+          archive=stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz
+          curl --fail --silent --show-error --location --retry 3 "https://github.com/stellar/stellar-cli/releases/download/v30.0.1/$archive" -o "$archive"
+          echo "48c70074020e09af0a3ebbd2bf62d53c9aec47935e49a112d3cd90fb4e37658f  $archive" | sha256sum -c -
+          mkdir payoutdiff-bin
+          tar -xzf "$archive" -C payoutdiff-bin stellar
+          echo "$RUNNER_TEMP/payoutdiff-bin" >> "$GITHUB_PATH"
+      - name: Evaluate the proposed WASM with the baseline policy
+        working-directory: baseline
+        run: |
+          npm ci
+          bash scripts/review-pr.sh ../candidate

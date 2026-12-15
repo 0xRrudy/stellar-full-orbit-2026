@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   readFileSync,
+  appendFileSync,
   writeFileSync,
   mkdirSync,
   mkdtempSync,
@@ -138,6 +139,8 @@ try {
     valid(adapter === "queue" || adapter === "grants", "Unknown adapter");
     const path = join(mkdtempSync(".local/review-"), "result");
     const check = run(base, candidate, source, adapter, path);
+    if (process.env.GITHUB_STEP_SUMMARY)
+      appendFileSync(process.env.GITHUB_STEP_SUMMARY, matrixMarkdown(check));
     console.log("Recording saved in " + path + ".json");
     process.exitCode =
       check.decision === "pass" ? 0 : check.decision === "hold" ? 1 : 2;
