@@ -13,4 +13,4 @@ base="$PWD"
   export CARGO_TARGET_DIR="$base/target"
   stellar contract build --locked --out-dir "$base/.local/merkle"
 )
-tsx engine/run-local.ts merkle "$@"
+tsx engine/run-local.ts "$@"

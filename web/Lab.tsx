@@ -19,6 +19,7 @@ import { roles } from "../engine/plan";
 import eligibility from "../fixtures/recordings/eligibility.json";
 import queue from "../fixtures/recordings/queue.json";
 import grants from "../fixtures/recordings/grants.json";
+import payrollCSV from "../fixtures/payroll.csv?raw";
 import merkle from "../fixtures/recordings/merkle.json";
 import { Dispatch, ReferenceLink } from "./Dispatch";
 import { CopyValue, short } from "./common";
@@ -35,7 +36,11 @@ function save(name: string, value: unknown) {
   const markdown = typeof value === "string";
   const url = URL.createObjectURL(
     new Blob([markdown ? value : JSON.stringify(value, null, 2) + "\n"], {
-      type: markdown ? "text/markdown" : "application/json",
+      type: name.endsWith(".csv")
+        ? "text/csv"
+        : markdown
+          ? "text/markdown"
+          : "application/json",
     }),
   );
   const link = document.createElement("a");
@@ -450,6 +455,12 @@ export function Lab() {
             </button>
           ))}
         </div>
+        {source.matrix.dispatch && (
+          <button onClick={() => save("payroll.csv", payrollCSV)}>
+            <Download />
+            Sample CSV
+          </button>
+        )}
         <button
           onClick={() => save("policies.json", source.matrix.raw.scenarios)}
         >
@@ -481,10 +492,20 @@ export function Lab() {
       <Results key={choice + "-" + revision} matrix={source.matrix} />
       <details className="card labhelp">
         <summary>
-          Run your own comparison <ChevronDown size={18} />
+          {source.matrix.dispatch
+            ? "Test a payroll CSV or custom policy"
+            : "Run your own comparison"}{" "}
+          <ChevronDown size={18} />
         </summary>
         {source.matrix.dispatch ? (
           <>
+            <p>
+              Download the sample CSV. Enter test amounts for 4 to 24 rows in
+              groups of four. You can delete every column except amount. Run
+              locally in the project folder, then open each group-N.json file
+              here. Reports retain amounts and row order.
+            </p>
+            <code>npm run payroll -- payroll.csv</code>
             <p>
               Run the pinned Stellar example with <b>npm run merkle</b>. To use
               different amounts or blocked recipients, download Policies, edit

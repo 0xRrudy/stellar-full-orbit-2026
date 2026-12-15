@@ -64,6 +64,9 @@ def review(browser, html, width, height):
         expect(find(".mapresult span")).to_have_text(f"{amount} DEMO")
     check_width()
     find('button:has-text("Stellar example")').click()
+    with page.expect_download() as example:
+        find('button:has-text("Sample CSV")').click()
+    assert example.value.path().read_bytes() == Path("fixtures/payroll.csv").read_bytes()
     expect(find(".route")).to_have_count(2)
     expect(find(".route").first).to_contain_text("90 DEMO paid")
     expect(find(".route").last.locator(".bad")).to_have_count(4)

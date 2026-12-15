@@ -1,3 +1,6 @@
+import { payrollGroups } from "./payroll.js";
+import { roles } from "./plan.js";
+import { units } from "./review.js";
 import assert from "node:assert/strict";
 import { referenceExamples, verifyLocalRun } from "./reference.js";
 import { spawnSync } from "node:child_process";
@@ -106,7 +109,77 @@ function run(
 try {
   const [cmd, ...args] = process.argv.slice(2);
   mkdirSync(".local", { recursive: true });
-  if (cmd === "merkle") {
+  if (cmd === "payroll") {
+    valid(args.length <= 1, "Usage: npm run payroll -- [instructions.csv]");
+    const sample = !args.length;
+    const path = args[0] ?? "fixtures/payroll.csv";
+    let csv: string;
+    try {
+      valid(statSync(path).size <= 65536, "Too large");
+      csv = readFileSync(path, "utf8");
+    } catch {
+      throw Error("Cannot open CSV. Supply a readable file up to 64 KiB.");
+    }
+    const groups = payrollGroups(csv);
+    const folder = mkdtempSync(".local/payroll-");
+    const wasm = ".local/merkle/soroban_merkle_distribution_contract.wasm";
+    const report = [
+      "# PayoutDiff · payroll review",
+      "",
+      "Every four consecutive rows form an independent local distribution. A–D follow CSV order. Contact, ID and verification fields are excluded. Amounts remain visible. Each row in the table below is a separate scenario in DEMO.",
+      "",
+      "| Input rows | Blocked | Newly late claims | Amount |",
+      "| --- | --- | --- | ---: |",
+    ];
+    let status = 0;
+    for (const [i, rows] of groups.entries()) {
+      const prefix = join(folder, "group-" + (i + 1));
+      const policy = prefix + "-policies.json";
+      writeFileSync(policy, JSON.stringify(rows, null, 2) + "\n");
+      const m = run(wasm, wasm, policy, "retry-first", prefix);
+      if (sample)
+        assert.deepEqual(
+          m.raw.observations,
+          referenceExamples().merkle.raw.observations,
+        );
+      for (const row of m.cases.filter(
+        (r) => r.policy.blocked.filter(Boolean).length === 1,
+      )) {
+        const withheld = roles.filter((_, index) => row.policy.blocked[index]);
+        const late = roles.filter((_, index) => row.delta[index] === "new");
+        report.push(
+          "| " +
+            (4 * i + 1) +
+            "–" +
+            (4 * i + 4) +
+            " | " +
+            withheld.join() +
+            " | " +
+            (row.newlyLate === null ? "Unknown" : late.join(", ") || "None") +
+            " | " +
+            (row.newlyLate === null ? "Unknown" : units(row.newlyLate)) +
+            " |",
+        );
+      }
+      if (m.decision === "hold") status = 1;
+      else if (m.decision === "recheck" && !status) status = 2;
+    }
+    report.push(
+      "",
+      "Review the retry order before release. For independent claims, try the next recipient after a refusal, retain the original liability and resubmit the unpaid claims after repair. See each group file for all 16 combinations and the exact WASM hash.",
+    );
+    const summary = report.join("\n") + "\n";
+    writeFileSync(join(folder, "summary.md"), summary);
+    console.log(summary);
+    console.log(
+      "Open each group-N.json in Build lab. Files saved in " + folder,
+    );
+    if (sample)
+      console.log(
+        "Payroll example reproduced. The retry-first policy remains on hold.",
+      );
+    else process.exitCode = status;
+  } else if (cmd === "merkle") {
     valid(args.length <= 1, "Usage: npm run merkle -- [policies.json]");
     const path = join(mkdtempSync(".local/dispatch-"), "merkle");
     const wasm = ".local/merkle/soroban_merkle_distribution_contract.wasm";

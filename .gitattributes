@@ -3,3 +3,4 @@ evidence/**/archive.json text eol=lf
 evidence/**/SHA256SUMS text eol=lf
 *.sh text eol=lf
 third_party/stellar/** text eol=lf
+fixtures/*.csv text eol=lf

@@ -1,0 +1,5 @@
+email,id,amount,verification
+person-a@example.invalid,demo-001,10,fictional-a
+person-b@example.invalid,demo-002,20,fictional-b
+person-c@example.invalid,demo-003,30,fictional-c
+person-d@example.invalid,demo-004,40,fictional-d
