@@ -101,3 +101,7 @@ The verifier uses committed operation events, excluding fee events and diagnosti
 | Repeat | `npm run compare:testnet -- .local/skip/review_queue.wasm .local/fifo/review_queue.wasm` |
 
 The revision in each archive identifies the checkout at collection. Compare the actual WASM digest for a build supplied from another checkout. A Git revision alone cannot establish which artifact was uploaded.
+
+## Optional browser test
+
+Build the offline HTML with `npm run portable`. In a Python environment with Playwright and Chromium installed, run `python3 test/browser_smoke.py`. Set `CHROMIUM_PATH` for an existing browser executable or install Playwright’s Chromium. Tested with Python Playwright 1.62.0. This test checks six viewport sizes with networking disabled. It covers claim inspection, missing evidence, recovery, the eligibility map, file imports and equality of downloaded data.

@@ -1,0 +1,96 @@
+"""Optional offline browser checks. Run from the project root after npm run portable."""
+import json
+import os
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+SIZES = [(1440, 980), (1024, 768), (900, 960), (768, 850), (390, 844), (320, 720)]
+
+
+def review(browser, html, width, height):
+    errors = []
+    page = browser.new_page(viewport={"width": width, "height": height}, offline=True)
+    page.set_default_timeout(5000)
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("requestfailed", lambda request: errors.append(request.url[:100]))
+    page.on("request", lambda r: errors.append(r.url[:100]) if r.url.startswith("http") else None)
+    page.set_content(html, wait_until="networkidle")
+    find = page.locator
+
+    def check_width():
+        assert page.evaluate("document.documentElement.scrollWidth") == width
+        assert find(".tabs").evaluate("el => el.scrollWidth === el.clientWidth")
+
+    def switch(name):
+        find(f'nav a[href="#{name}"]').click()
+        expect(find('nav a[aria-current="page"]')).to_have_attribute("href", "#" + name)
+        check_width()
+
+    check_width()
+    find('button[aria-label="Inspect claim C"]').click()
+    expect(find("dialog")).to_contain_text("+30 DEMO")
+    page.keyboard.press("Escape")
+    find("button.primary").click()
+    expect(find("h1")).to_contain_text("All four claims")
+    expect(find(".verdict")).to_contain_text("Hold release")
+    for name in ["split", "atomic", "healthy", "evidence"]:
+        switch(name)
+    find(".check button").click()
+    expect(find(".check")).to_contain_text("RECHECK")
+    find(".check button").click()
+    find(".filters select").select_option(label="FIFO")
+    find("input[type=search]").fill("call 4")
+    expect(find("tbody tr")).to_have_count(1)
+    expect(find("tbody tr")).to_contain_text("d76df1a")
+    find(".download").click()
+    with page.expect_download() as event:
+        find('.menu a[download="archive.json"]').click()
+    assert event.value.path().read_bytes() == Path("evidence/archive.json").read_bytes()
+
+    switch("lab")
+    expect(find("button.labrow")).to_have_count(9)
+    find('button.labrow:has-text("Blocked middle")').click()
+    expect(find(".labamount")).to_contain_text("70 DEMO")
+    for step in ["Repair 1", "Retry"]:
+        find(f'button[aria-label="{step}"]').click()
+        expect(find(".timeline-label")).to_contain_text(step)
+    find(".labamount button").click()
+    expect(find(".timeline-label")).to_contain_text("Call 3")
+    find('button:has-text("All 16")').click()
+    expect(find(".maptiles button")).to_have_count(16)
+    for role, amount in [("A", 0), ("B", 70), ("D", 30)]:
+        find(f'button[aria-label="Block {role}"]').click()
+        expect(find(".mapresult span")).to_have_text(f"{amount} DEMO")
+    check_width()
+    find('button:has-text("Grant rounds")').click()
+    expect(find("button.labrow")).to_have_count(3)
+    source = Path("fixtures/recordings/queue.json")
+    picker = find("input[type=file]")
+    picker.set_input_files(source)
+    expect(find(".filename")).to_contain_text("queue.json")
+    picker.set_input_files("fixtures/policies.json")
+    expect(find(".laberror")).to_be_visible()
+    expect(find("button.labrow")).to_have_count(9)
+    for name in ["Review", "Recording", "Policies"]:
+        with page.expect_download() as event:
+            find(f'.labcontrol>button:has-text("{name}")').click()
+        data = event.value.path().read_text(encoding="utf-8")
+        if name == "Review":
+            assert "HOLD" in data and "70 (C, D)" in data
+        else:
+            raw = json.loads(source.read_text(encoding="utf-8"))
+            assert json.loads(data) == (raw if name == "Recording" else raw["scenarios"])
+    check_width()
+    page.close()
+    assert not errors, errors
+    print(f"Offline interactions passed at {width} × {height}")
+
+
+if __name__ == "__main__":
+    document = Path("dist/PayoutDiff.html").read_text(encoding="utf-8")
+    with sync_playwright() as api:
+        chromium = api.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+        for size in SIZES:
+            review(chromium, document, *size)
+        chromium.close()
