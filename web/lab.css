@@ -1,0 +1,363 @@
+.lab {
+  font-variant-numeric: tabular-nums;
+}
+.labcontrol,
+.modulebar,
+.modulebar > span:not(.badge),
+.labamount,
+.stepstrip,
+.timeline-label,
+.timeline-label span,
+.labfoot,
+.finding,
+.labhelp summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.labcontrol {
+  gap: 20px;
+}
+.labcontrol .toggle {
+  margin-right: auto;
+}
+.labcontrol > button,
+.labamount button {
+  font-size: 12px;
+  font-weight: 580;
+  color: var(--link);
+  gap: 6px;
+}
+.labcontrol > button:hover,
+.labamount button:hover {
+  text-decoration: underline;
+}
+.labcontrol > button svg {
+  width: 15px;
+  height: 15px;
+}
+.modulebar {
+  margin: 20px 0 16px;
+  padding: 14px 20px;
+  background: #e8eef5;
+  border-radius: 11px;
+  font-size: 13px;
+}
+.modulebar strong {
+  margin-right: auto;
+  font-weight: 620;
+}
+.modulebar > span:not(.badge) {
+  gap: 7px;
+  font-size: 12px;
+  color: var(--sub);
+}
+.modulebar code {
+  color: var(--dark);
+}
+.labgrid {
+  display: grid;
+  grid-template-columns: 1.17fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.lab .lablist {
+  padding-block: 16px;
+  overflow: hidden;
+}
+.lablist .cardhead {
+  padding: 0 20px 9px;
+}
+.labscroll,
+.labtable {
+  overflow-x: auto;
+}
+.labrow {
+  display: grid;
+  grid-template-columns: minmax(108px, 1.9fr) 0.5fr 0.95fr 0.95fr 1fr;
+  padding: 0 20px;
+  width: 100%;
+  align-items: center;
+  gap: 6px;
+  text-align: right;
+  font-size: 13px;
+  min-height: 48px;
+  border-bottom: 1px solid #e9eef4;
+}
+.labrow span {
+  overflow-wrap: anywhere;
+}
+.labrow span:first-child {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+  font-weight: 550;
+}
+.labrow span:last-child {
+  font-weight: 630;
+}
+.labrow i {
+  color: #8797a7;
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+}
+.lab .green,
+.labrow .pass {
+  color: var(--teal);
+}
+.lab .red,
+.labrow .hold {
+  color: var(--red);
+}
+.labtitle,
+.lab .caps {
+  font-size: 11px;
+  font-weight: 550;
+  color: var(--sub);
+  min-height: 32px;
+}
+button.labrow:hover {
+  background: #f6f9fc;
+}
+button.labrow[aria-pressed="true"] {
+  background: #edf8f6;
+  box-shadow: inset 3px 0 var(--teal);
+}
+button.labrow:focus-visible {
+  outline-offset: -3px;
+}
+.lablist p {
+  margin: 14px 20px 0;
+  font-size: 12px;
+}
+.labdetail {
+  padding: 16px 21px 18px;
+  scroll-margin-top: 12px;
+}
+.labdetail h2,
+.filename {
+  overflow-wrap: anywhere;
+}
+.labdetail p,
+.labdetail small,
+.labhelp p {
+  font-size: 12px;
+  color: var(--sub);
+}
+.labdetail p {
+  margin: 1px 0 0;
+}
+.labamount,
+.timeline-label,
+.labfoot,
+.labhelp summary {
+  justify-content: space-between;
+}
+.labamount {
+  margin: 16px 0;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+}
+.labamount strong {
+  display: block;
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: -0.75px;
+  overflow-wrap: anywhere;
+}
+.labamount em {
+  font-size: 12px;
+  color: var(--sub);
+  font-weight: 550;
+  font-style: normal;
+  letter-spacing: 0;
+}
+.stepstrip {
+  gap: 6px;
+}
+.stepstrip button {
+  border-radius: 6px;
+  padding: 6px;
+  min-width: 33px;
+  justify-content: center;
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 630;
+  background: #f2f5f9;
+}
+.stepstrip .boundary {
+  box-shadow: inset 0 0 0 1px var(--teal);
+}
+.stepstrip button:hover,
+.stepstrip button[aria-pressed="true"] {
+  color: white;
+  background: var(--teal);
+}
+.timeline-label {
+  margin: 13px 0 5px;
+  font-size: 12px;
+}
+.timeline-label span {
+  color: var(--sub);
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.labdetail td {
+  height: 43px;
+  overflow-wrap: anywhere;
+}
+.labtable td:not(:first-child),
+.labtable th:not(:first-child) {
+  text-align: right;
+}
+.labdetail td:last-child {
+  text-transform: capitalize;
+  font-size: 12px;
+}
+.labfoot {
+  margin-top: 12px;
+  color: var(--sub);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.finding,
+.laberror {
+  background: #fff2ee;
+  color: var(--red);
+  font-size: 12px;
+  border-radius: 6px;
+  padding: 9px 12px;
+  margin-top: 14px;
+  gap: 7px;
+}
+.labhelp {
+  margin-top: 17px;
+  padding: 17px 20px;
+}
+.labhelp summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+.labhelp[open] svg {
+  transform: rotate(180deg);
+}
+.labhelp code {
+  display: block;
+  padding: 12px 14px;
+  border-radius: 5px;
+  background: var(--dark);
+  color: white;
+  font-size: 12px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 960px) {
+  .labgrid {
+    grid-template-columns: 1fr;
+  }
+  .modulebar strong {
+    width: calc(100% - 100px);
+  }
+  .labrow {
+    min-height: 40px;
+  }
+}
+@media (max-width: 740px) {
+  .labcontrol {
+    gap: 12px 17px;
+  }
+  .labcontrol .toggle {
+    width: 100%;
+  }
+  .labcontrol .toggle button {
+    flex: auto;
+    justify-content: center;
+  }
+  .modulebar {
+    gap: 7px;
+    padding: 12px;
+    margin-top: 14px;
+    font-size: 12px;
+  }
+  .modulebar strong {
+    width: auto;
+    max-width: calc(100% - 90px);
+  }
+  .modulebar > span:not(.badge) {
+    width: 100%;
+  }
+  .modulebar code {
+    margin-left: auto;
+  }
+  .lab .lablist,
+  .labdetail {
+    padding-block: 10px;
+  }
+  .labdetail,
+  .lablist .cardhead,
+  .labrow {
+    padding-inline: 12px;
+  }
+  .labrow {
+    font-size: 11px;
+    grid-template-columns: minmax(92px, 1.7fr) 28px 1fr 1fr 1.1fr;
+    gap: 4px;
+  }
+  .labrow span:first-child {
+    gap: 5px;
+  }
+  .labtitle {
+    font-size: 10px;
+  }
+  .lablist p {
+    margin: 9px 12px 2px;
+    font-size: 11px;
+  }
+  .labtable th,
+  .labtable td,
+  .labdetail td:last-child {
+    padding-inline: 2px;
+    font-size: 11px;
+  }
+  .labtable td {
+    max-width: 68px;
+  }
+  .labamount {
+    gap: 6px;
+  }
+}
+@media (max-width: 740px) {
+  .labrow {
+    grid-template-columns: minmax(88px, 1fr) 27px 36px 66px 66px;
+    min-width: 0;
+  }
+  .labrow span:nth-last-child(-n + 3) {
+    max-width: 72px;
+    font-size: 10.5px;
+  }
+  .labtable td:not(:last-child) {
+    white-space: nowrap;
+    max-width: none;
+  }
+  .labtable td:last-child {
+    min-width: 49px;
+  }
+}
+@media (max-width: 365px) {
+  .labrow {
+    grid-template-columns: minmax(62px, 1fr) 23px 25px 58px 58px;
+    min-width: 0;
+    padding-inline: 6px;
+    gap: 3px;
+  }
+  .labrow span:nth-last-child(-n + 3) {
+    font-size: 9.5px;
+  }
+  .labrow span:first-child {
+    font-size: 10px;
+  }
+}

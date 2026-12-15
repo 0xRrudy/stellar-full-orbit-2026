@@ -1,0 +1,382 @@
+import { useState, useRef, type ChangeEvent } from "react";
+import {
+  FileInput,
+  Download,
+  FlaskConical,
+  ArrowRight,
+  AlertCircle,
+  ChevronDown,
+} from "lucide-react";
+import {
+  reviewMatrix,
+  matrixMarkdown,
+  type Row,
+  type Matrix,
+} from "../engine/matrix";
+import { units } from "../engine/review";
+import { roles } from "../engine/plan";
+import queue from "../fixtures/recordings/queue.json";
+import grants from "../fixtures/recordings/grants.json";
+import { CopyValue, short } from "./common";
+import "./lab.css";
+
+const samples = [
+  { label: "Queue builds", matrix: reviewMatrix(queue) },
+  { label: "Grant rounds", matrix: reviewMatrix(grants) },
+];
+
+function save(name: string, value: unknown) {
+  const markdown = typeof value === "string";
+  const url = URL.createObjectURL(
+    new Blob([markdown ? value : JSON.stringify(value, null, 2) + "\n"], {
+      type: markdown ? "text/markdown" : "application/json",
+    }),
+  );
+  const link = document.createElement("a");
+  link.download = name;
+  link.href = url;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+const format = (n: string | null) => (n === null ? "Unknown" : units(n));
+function Badge({ value }: { value: string }) {
+  return (
+    <span
+      className={
+        "badge " +
+        (value === "pass" ? "good" : value === "hold" ? "bad" : "neutral")
+      }
+    >
+      <i />
+      {value.toUpperCase()}
+    </span>
+  );
+}
+function traceLabel(index: number, row: Row) {
+  const s = row.steps[1][index];
+  return s.phase === "window"
+    ? "Call " + (index + 1)
+    : s.phase === "retry"
+      ? "Retry"
+      : "Repair " + (index - row.policy.deadline + 1);
+}
+function Detail({ row }: { row: Row }) {
+  const { policy, candidate, base } = row;
+  const deadline = policy.deadline - 1;
+  const [idx, seek] = useState(deadline);
+  const active = row.steps[1][idx];
+  const baselineIndex =
+    active.phase === "retry"
+      ? row.steps[0].length - 1
+      : Math.min(idx, row.steps[0].length - 2);
+  const ref = row.steps[0][baselineIndex];
+  const earlier = active.phase === "recovery" && baselineIndex < idx;
+  const amount = (i: number) => active.balances[i];
+  const blocked = roles.filter((_, i) => policy.blocked[i]).join(", ");
+  const gaps = [...base.gaps, ...candidate.gaps];
+  return (
+    <section className="card labdetail">
+      <div className="cardhead">
+        <h2>{row.name}</h2>
+        <Badge value={row.decision} />
+      </div>
+      <p>
+        {policy.atomic ? "Atomic" : "Independent"} · Batch of {policy.batch} ·{" "}
+        {blocked ? "Blocked " + blocked : "All eligible"}
+      </p>
+      <div className="labamount">
+        <div>
+          <small>Newly late at call {policy.deadline}</small>
+          <strong
+            className={
+              row.newlyLate === null
+                ? ""
+                : row.newlyLate === "0"
+                  ? "green"
+                  : "red"
+            }
+          >
+            {format(row.newlyLate)} {row.newlyLate !== null && <em>DEMO</em>}
+          </strong>
+        </div>
+        <button onClick={() => seek(deadline)}>Jump to deadline</button>
+      </div>
+      <div className="stepstrip" aria-label="Inspect candidate call">
+        {row.steps[1].map((s, n) => (
+          <button
+            key={n}
+            title={traceLabel(n, row)}
+            aria-label={traceLabel(n, row)}
+            aria-pressed={idx === n}
+            className={n === deadline ? "boundary" : ""}
+            onClick={() => seek(n)}
+          >
+            {s.phase === "window"
+              ? n + 1
+              : s.phase === "retry"
+                ? "↻"
+                : "R" + (n - deadline)}
+          </button>
+        ))}
+      </div>
+      <div className="timeline-label">
+        <b>{traceLabel(idx, row)}</b>
+        <span>
+          Paid <b>{units(base.curve[baselineIndex])}</b>{" "}
+          <ArrowRight size={14} /> <b>{units(candidate.curve[idx])}</b> DEMO
+        </span>
+      </div>
+      {earlier && (
+        <small>Baseline had already settled. Showing its final balances.</small>
+      )}
+      <div className="labtable">
+        <table>
+          <thead>
+            <tr>
+              <th>Claim</th>
+              <th>Due</th>
+              <th>Base</th>
+              <th>New</th>
+              <th>Deadline</th>
+            </tr>
+          </thead>
+          <tbody>
+            {roles.map((role, i) => (
+              <tr key={role}>
+                <td>
+                  <span className="avatar">{role}</span>
+                </td>
+                <td>{units(policy.amounts[i])}</td>
+                <td>{units(ref.balances[i])}</td>
+                <td>{units(amount(i))}</td>
+                <td className={candidate.claims[i].late ? "red" : ""}>
+                  {row.delta[i] === "excluded"
+                    ? policy.atomic
+                      ? "Grouped"
+                      : "Blocked"
+                    : row.delta[i] === "new"
+                      ? "Newly late"
+                      : row.delta[i]}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="labfoot">
+        <span>
+          Held now <b>{units(active.reserve)}</b>
+        </span>
+        <span>
+          Paid on retry <b>{units(candidate.retryAmount)}</b>
+        </span>
+      </div>
+      {candidate.issues.length > 0 && (
+        <div className="finding">
+          <AlertCircle size={15} />
+          {candidate.issues.join(" · ")}
+        </div>
+      )}
+      {gaps.length > 0 && <p>Recheck · {gaps.join(" · ")}</p>}
+    </section>
+  );
+}
+function Results({ matrix }: { matrix: Matrix }) {
+  const [selected, select] = useState(0);
+  return (
+    <>
+      <section className="modulebar">
+        <Badge value={matrix.decision} />
+        <strong>
+          {matrix.regressions} of {matrix.cases.length} scenarios with new
+          delays
+        </strong>
+        {matrix.raw.builds.map((b, i) => (
+          <span key={i}>
+            {i ? "Candidate" : "Baseline"}{" "}
+            <code title={b.sha256}>{short(b.sha256)}</code>
+            <CopyValue value={b.sha256} />
+          </span>
+        ))}
+      </section>
+      <div className="labgrid">
+        <section className="card lablist">
+          <div className="labscroll">
+            <div className="cardhead">
+              <h2>Paired scenarios</h2>
+              <span className="caps">DEMO</span>
+            </div>
+            <div className="labrow labtitle">
+              <span>Scenario</span>
+              <span>Calls</span>
+              <span>Base</span>
+              <span>New</span>
+              <span>Newly late</span>
+            </div>
+            {matrix.cases.map((r, i) => {
+              const due = r.policy.deadline - 1;
+              return (
+                <button
+                  className="labrow"
+                  key={r.name}
+                  onClick={() => {
+                    select(i);
+                    if (window.matchMedia("(max-width: 960px)").matches)
+                      requestAnimationFrame(() =>
+                        document
+                          .querySelector(".labdetail")
+                          ?.scrollIntoView({ block: "start" }),
+                      );
+                  }}
+                  aria-pressed={i === selected}
+                >
+                  <span>
+                    <i className={r.decision} />
+                    {r.name}
+                  </span>
+                  <span>{r.policy.deadline}</span>
+                  <span>{format(r.base.curve[due])}</span>
+                  <span>{format(r.candidate.curve[due])}</span>
+                  <span
+                    className={
+                      r.newlyLate === "0"
+                        ? "green"
+                        : r.newlyLate === null
+                          ? ""
+                          : "red"
+                    }
+                  >
+                    {format(r.newlyLate)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <p>
+            Select a row to inspect individual claims. Each scenario starts with
+            a fresh reserve.
+          </p>
+        </section>
+        <Detail row={matrix.cases[selected]} key={selected} />
+      </div>
+    </>
+  );
+}
+export function Lab() {
+  const [choice, choose] = useState(0);
+  const [custom, setCustom] = useState<{
+    label: string;
+    matrix: Matrix;
+  } | null>(null);
+  const [revision, bump] = useState(0);
+  const [error, report] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const source = choice === 2 && custom ? custom : samples[choice];
+  const open = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      if (file.size > 2_000_000) throw Error("File exceeds 2 MB");
+      const matrix = reviewMatrix(JSON.parse(await file.text()));
+      setCustom({ matrix, label: file.name });
+      bump((v) => v + 1);
+      choose(2);
+      report("");
+    } catch (err) {
+      report(err instanceof Error ? err.message : "Invalid recording");
+    }
+  };
+  return (
+    <div className="lab">
+      <div className="headline">
+        <div>
+          <div className="kicker">
+            <FlaskConical size={15} />
+            Local replay · No network calls
+          </div>
+          <h1>Compare payout builds</h1>
+          <p>
+            Follow the same claims through two WASMs. Each row uses one policy
+            for both builds.
+          </p>
+        </div>
+        <input
+          ref={input}
+          hidden
+          type="file"
+          accept="application/json,.json"
+          onChange={open}
+        />
+        <button className="primary" onClick={() => input.current?.click()}>
+          <FileInput />
+          Open local JSON
+        </button>
+      </div>
+      <div className="labcontrol">
+        <div className="toggle">
+          {[...samples, ...(custom ? [custom] : [])].map((v, i) => (
+            <button
+              key={i}
+              aria-pressed={i === choice}
+              title={v.label}
+              onClick={() => {
+                choose(i);
+                report("");
+              }}
+            >
+              {i === 2 ? "My file" : v.label}
+            </button>
+          ))}
+        </div>
+        <button
+          onClick={() => save("policies.json", source.matrix.raw.scenarios)}
+        >
+          <Download />
+          Policies
+        </button>
+        <button onClick={() => save("recording.json", source.matrix.raw)}>
+          <Download />
+          Recording
+        </button>
+        <button
+          onClick={() => save("review.md", matrixMarkdown(source.matrix))}
+        >
+          <Download />
+          Review
+        </button>
+      </div>
+      {error && (
+        <p className="laberror" role="alert">
+          Could not open file. {error}. The previous review is still displayed.
+        </p>
+      )}
+      {choice === 2 && (
+        <p className="filename">
+          Imported · {source.label}. Verdict recomputed from supplied
+          observations. Run the host to verify the WASM files.
+        </p>
+      )}
+      <Results key={choice + "-" + revision} matrix={source.matrix} />
+      <details className="card labhelp">
+        <summary>
+          Run your own comparison <ChevronDown size={18} />
+        </summary>
+        <p>
+          Download Policies and edit the amounts, blocked roles, batch size or
+          deadline. From the repository root, run the command below with your
+          compatible WASM files. Open the resulting JSON here. Files stay on
+          this device.
+        </p>
+        <code>
+          npm run gate -- base.wasm candidate.wasm policies.json{" "}
+          {source.matrix.raw.builds[1].adapter}
+        </code>
+        <p>
+          The pictured balances come from a local Stellar Asset Contract. The
+          Evidence tab contains the separate Testnet record.
+        </p>
+      </details>
+    </div>
+  );
+}

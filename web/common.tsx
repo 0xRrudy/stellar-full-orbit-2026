@@ -2,6 +2,7 @@ import { type Step } from "../engine/review";
 import { useState, type ReactNode } from "react";
 import {
   Activity,
+  FlaskConical,
   ArrowUpRight,
   Check,
   Copy,
@@ -27,6 +28,7 @@ export const pages = [
   ["split", "Smaller batch", Layers],
   ["atomic", "Atomic policy", LockKeyhole],
   ["healthy", "Healthy run", Activity],
+  ["lab", "Build lab", FlaskConical],
   ["evidence", "Evidence", Database],
 ] as const;
 export type Page = (typeof pages)[number][0];

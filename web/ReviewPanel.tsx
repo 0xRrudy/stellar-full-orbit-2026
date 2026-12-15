@@ -59,7 +59,7 @@ export function Panel({
   go,
 }: {
   data: Report;
-  id: Exclude<Page, "evidence">;
+  id: Exclude<Page, "evidence" | "lab">;
   go: (p: Page) => void;
 }) {
   const [recovery, setRecovery] = useState(false);
@@ -72,7 +72,7 @@ export function Panel({
   const late = required.filter((c) => c.late);
   const settled = run.claims.filter((c) => c.settled).length;
   const heading = recovery
-    ? "Recovery paid all four claims."
+    ? "All four claims are now paid."
     : {
         fifo: "Three claims missed the deadline.",
         split: "The smaller batch still met the deadline.",
@@ -86,7 +86,7 @@ export function Panel({
         split:
           "A could not receive DEMO. Processing one claim per call still paid B, C and D on time.",
         atomic:
-          "This policy requires one payment for the entire group. A could not receive DEMO until repair.",
+          "This policy requires all payments in one transaction. A could not receive DEMO until repair.",
         healthy:
           "All four recipients had authorized trustlines. Each received exactly the amount owed.",
       }[id];

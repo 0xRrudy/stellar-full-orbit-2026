@@ -1,5 +1,6 @@
 import { file, pages, type Page } from "./common";
 import { Panel } from "./ReviewPanel";
+import { Lab } from "./Lab";
 import { Evidence } from "./Evidence";
 import { assess } from "../engine/review";
 import { type Report } from "../engine/evidence";
@@ -42,59 +43,65 @@ function App({ data }: { data: Report }) {
           </a>
           <div className="network">
             <Orbit />
-            Stellar Testnet
+            {page === "lab" ? "Local Soroban host" : "Stellar Testnet"}
           </div>
-          <span className="recorded">
-            <i />
-            Recorded run{" "}
-            <span>
-              ·{" "}
-              {new Date(data.generated).toLocaleDateString("en-US", {
-                timeZone: "UTC",
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              })}
-            </span>
-          </span>
-          <div className="export">
-            <button
-              className="download"
-              aria-expanded={exporting}
-              onClick={() => toggle(!exporting)}
-            >
-              <Download />
-              Export
-            </button>
-            {exporting && (
-              <>
+          {page === "lab" ? (
+            <span className="recorded">Local files only</span>
+          ) : (
+            <>
+              <span className="recorded">
+                <i />
+                Recorded run{" "}
+                <span>
+                  ·{" "}
+                  {new Date(data.generated).toLocaleDateString("en-US", {
+                    timeZone: "UTC",
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </span>
+              </span>
+              <div className="export">
                 <button
-                  className="backdrop"
-                  tabIndex={-1}
-                  aria-label="Close export menu"
-                  onClick={() => toggle(false)}
-                />
-                <div className="menu">
-                  {Object.entries({
-                    "Report data": "report.json",
-                    "XDR archive": "archive.json",
-                    "SHA-256 checksum": "SHA256SUMS",
-                    "FIFO review": "summary.md",
-                  }).map(([name, filename]) => (
-                    <a
-                      key={filename}
-                      download={filename}
-                      href={file(filename)}
+                  className="download"
+                  aria-expanded={exporting}
+                  onClick={() => toggle(!exporting)}
+                >
+                  <Download />
+                  Export
+                </button>
+                {exporting && (
+                  <>
+                    <button
+                      className="backdrop"
+                      tabIndex={-1}
+                      aria-label="Close export menu"
                       onClick={() => toggle(false)}
-                    >
-                      {name}
-                      <Download size={15} />
-                    </a>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
+                    />
+                    <div className="menu">
+                      {Object.entries({
+                        "Report data": "report.json",
+                        "XDR archive": "archive.json",
+                        "SHA-256 checksum": "SHA256SUMS",
+                        "FIFO review": "summary.md",
+                      }).map(([name, filename]) => (
+                        <a
+                          key={filename}
+                          download={filename}
+                          href={file(filename)}
+                          onClick={() => toggle(false)}
+                        >
+                          {name}
+                          <Download size={15} />
+                        </a>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+            </>
+          )}
         </div>
       </header>
       <nav>
@@ -114,6 +121,7 @@ function App({ data }: { data: Report }) {
                     split: "Batch",
                     atomic: "Atomic",
                     healthy: "Healthy",
+                    lab: "Lab",
                     evidence: "Evidence",
                   }[v]
                 }
@@ -124,7 +132,9 @@ function App({ data }: { data: Report }) {
         </div>
       </nav>
       <main className="wrap" key={page}>
-        {page === "evidence" ? (
+        {page === "lab" ? (
+          <Lab />
+        ) : page === "evidence" ? (
           <Evidence data={data} />
         ) : (
           <Panel data={data} id={page} go={go} />

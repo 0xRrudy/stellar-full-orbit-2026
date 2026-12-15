@@ -1074,3 +1074,33 @@ body:has(dialog[open]) {
     padding-inline: 2px;
   }
 }
+@media (min-width: 741px) and (max-width: 1050px) {
+  .tabs {
+    gap: 16px;
+  }
+  .tabs a {
+    font-size: 12px;
+    gap: 5px;
+  }
+}
+@media (min-width: 741px) and (max-width: 885px) {
+  .tabs {
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .tabs a:last-child {
+    margin-left: 0;
+  }
+  .tabs .count,
+  .tabs a svg {
+    display: none;
+  }
+}
+@media (max-width: 405px) {
+  .tabs {
+    padding-inline: 10px;
+  }
+  .tabs a {
+    padding-inline: 1px;
+  }
+}
