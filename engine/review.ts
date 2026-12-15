@@ -8,7 +8,7 @@ import {
 import { amounts, limit, plan, roles, type Case } from "./plan.js";
 
 export type Ref = { hash: string; ledger: number; time: number; order: number };
-export type Step = Ref & Observation;
+export type Step = Ref & Observation & { cost?: import("./cost.js").CallCost };
 export type Trace = {
   id: Case;
   vault: string;

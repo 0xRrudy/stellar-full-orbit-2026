@@ -1,3 +1,5 @@
+import { diagnose } from "./diagnosis.js";
+import { totals } from "./cost.js";
 import { referenceExamples } from "./reference.js";
 import assert from "node:assert/strict";
 import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
@@ -57,6 +59,7 @@ function selfTest(report: Report) {
 }
 function summary(a: Review, b: Review) {
   const result = compare(a, b);
+  const finding = diagnose(a, b);
   return [
     "## PayoutDiff · " +
       result.decision.toUpperCase() +
@@ -93,6 +96,20 @@ function summary(a: Review, b: Review) {
         " |"
       );
     }),
+    "",
+    "**" + finding.title + "** · " + finding.detail + " " + finding.action,
+    "",
+    "Processing fees through the deadline · " +
+      totals(a).charged +
+      " → " +
+      totals(b).charged +
+      " stroops",
+    "",
+    "Instruction limits in the envelopes · " +
+      totals(a).instructionLimit +
+      " → " +
+      totals(b).instructionLimit +
+      " (budgets)",
     "",
     "Compared cases only · " +
       a.digest.slice(0, 12) +

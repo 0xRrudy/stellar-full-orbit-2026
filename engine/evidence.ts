@@ -254,6 +254,45 @@ function reserve(d: Decoded, a: Archive, r: Run, previous?: bigint): bigint {
   throw Error("No recorded SAC reserve");
 }
 
+// Result fees are charged stroops. The instructions in the signed envelope
+// are a budget, not a measurement of consumed instructions.
+function processCost(item: RecordXDR) {
+  const envelope = xdr.TransactionEnvelope.fromXdr(item.envelope, "base64");
+  const meta = xdr.TransactionMeta.fromXdr(item.meta, "base64");
+  assert(
+    envelope.type === "envelopeTypeTx" &&
+      envelope.v1.tx.ext.type === "sorobanData",
+    "Missing resource budget",
+  );
+  assert(
+    meta.type === "v4" && meta.v4.sorobanMeta?.ext.type === "v1",
+    "Missing Soroban fees",
+  );
+  const f = meta.v4.sorobanMeta.ext.v1;
+  const resource =
+    f.totalNonRefundableResourceFeeCharged +
+    f.totalRefundableResourceFeeCharged;
+  const charged = xdr.TransactionResult.fromXdr(
+    item.result,
+    "base64",
+  ).feeCharged;
+  const instructionLimit =
+    envelope.v1.tx.ext.sorobanData.resources.instructions;
+  assert(
+    f.totalNonRefundableResourceFeeCharged >= 0n &&
+      f.totalRefundableResourceFeeCharged >= 0n &&
+      charged >= resource &&
+      charged <= BigInt(envelope.v1.tx.fee) &&
+      instructionLimit > 0,
+    "Invalid transaction costs",
+  );
+  return {
+    charged: String(charged),
+    resource: String(resource),
+    instructionLimit,
+  };
+}
+
 function inspect(a: Archive, r: Run, read: (t: RecordXDR) => Decoded) {
   const digest = validateSetup(a, r, read);
   let held = capital;
@@ -315,6 +354,7 @@ function inspect(a: Archive, r: Run, read: (t: RecordXDR) => Decoded) {
     );
     return {
       ...ref(item),
+      cost: processCost(item),
       phase,
       balances: balances.map(String),
       reserve: String(held),

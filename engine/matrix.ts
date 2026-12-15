@@ -1,3 +1,4 @@
+import { diagnose } from "./diagnosis.js";
 import { validateDispatch, upstreamLink, type Dispatch } from "./dispatch.js";
 import { compare, evaluate, units } from "./review.js";
 import { roles } from "./plan.js";
@@ -134,7 +135,8 @@ export function matrixMarkdown(matrix: Matrix) {
         ].join(" | ") +
         " |",
     );
-    if (row.decision !== "pass" || row.base.issues.length)
+    if (row.decision !== "pass" || row.base.issues.length) {
+      const reason = diagnose(row.base, row.candidate);
       details.push(
         "- **" +
           row.name +
@@ -149,8 +151,15 @@ export function matrixMarkdown(matrix: Matrix) {
               .filter((_, i) =>
                 ["improved", "existing"].includes(row.delta[i]),
               ),
-          ].join(" · "),
+          ].join(" · ") +
+          " — " +
+          reason.title +
+          ". " +
+          reason.detail +
+          " " +
+          reason.action,
       );
+    }
   }
   return [
     ...header,
