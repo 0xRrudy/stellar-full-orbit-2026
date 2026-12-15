@@ -1,5 +1,5 @@
 import { historical } from "./trustlines.js";
-import { preflightReview } from "./preflight.js";
+import { preflightReview, challenge } from "./preflight.js";
 import { diagnose } from "./diagnosis.js";
 import { totals } from "./cost.js";
 import { referenceExamples } from "./reference.js";
@@ -301,6 +301,24 @@ async function main() {
     gate.spec.blocked.join(", "),
     "· maximum immediate retries",
     gate.recommendation?.retries,
+  );
+  const chosen = challenge(checks.healthy);
+  const proof = JSON.parse(readFileSync("fixtures/bench/proof.json", "utf8"));
+  assert.deepEqual(proof.spec, chosen.plan);
+  assert.equal(proof.sha256, merkle.raw.builds[0].sha256);
+  const checked = checkHost(proof);
+  assert.equal(checked.before.lateAmount, chosen.late);
+  assert.equal(checked.after.decision, "pass");
+  console.log(
+    "All ready ·",
+    chosen.affected,
+    "of",
+    chosen.count,
+    "single refusals delay other claims · worst row",
+    chosen.trial,
+    "·",
+    units(chosen.late),
+    "→ 0 DEMO late on the same local WASM",
   );
   console.log("Report · npm run dev → Preflight");
   console.log("Demo checks passed. The FIFO candidate remains on hold.");

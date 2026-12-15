@@ -24,6 +24,7 @@
     "lab": "bash scripts/build.sh && tsx engine/run-local.ts demo",
     "merkle": "bash scripts/merkle.sh merkle",
     "payroll": "bash scripts/merkle.sh payroll",
+    "prove": "bash scripts/merkle.sh prove",
     "preflight": "tsx engine/check-batch.ts",
     "experiment": "bash scripts/merkle.sh experiment",
     "benchmark": "bash scripts/merkle.sh benchmark",

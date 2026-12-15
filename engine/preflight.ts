@@ -185,3 +185,26 @@ export function preflightReview(snapshot: Snapshot) {
   ].join("\n");
   return { status, text, spec, recommendation };
 }
+
+// Compare the real readiness pattern and one additional refusal at a time.
+// Prefer the observed pattern on a tie. The clock and amounts stay fixed.
+export function challenge(snapshot: Snapshot) {
+  const actual = planFor(validateSnapshot(snapshot));
+  const current = experiment(actual);
+  valid(current.eligible > 0, "No eligible rows to test");
+  const { worst, affected, trials } = stress(actual);
+  const trial =
+    worst && BigInt(worst.amount) > BigInt(current.after.lateAmount)
+      ? worst
+      : null;
+  const selected = trial ? { ...actual, blocked: trial.blocked } : actual;
+  const { recommendation, result } = forecast(selected);
+  valid(recommendation, "No feasible plan at this cutoff");
+  return {
+    plan: recommendation,
+    trial: trial?.row ?? null,
+    affected,
+    count: trials.length,
+    late: result.before.lateAmount,
+  };
+}

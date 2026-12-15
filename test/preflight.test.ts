@@ -1,3 +1,4 @@
+import { challenge } from "../engine/preflight.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { xdr } from "@stellar/stellar-sdk";
@@ -73,14 +74,12 @@ test("a single read can return keys out of order and omit absent lines", async (
   const returned = await lookup(original, async (...keys) => {
     calls++;
     assert.equal(keys.length, 4);
-    const entries = keys
-      .slice(0, 3)
-      .map((key, i) => ({
-        key,
-        val: xdr.LedgerEntryData.trustline(
-          originalLines.get(original.rows[i].address)!,
-        ),
-      }));
+    const entries = keys.slice(0, 3).map((key, i) => ({
+      key,
+      val: xdr.LedgerEntryData.trustline(
+        originalLines.get(original.rows[i].address)!,
+      ),
+    }));
     return { entries: entries.reverse(), latestLedger: initial.ledger };
   });
   assert.equal(calls, 1);
@@ -194,4 +193,24 @@ test("retry ceiling meets the cutoff and the next larger setting fails for every
         }
       }
     }
+});
+
+test("challenge preserves actual blocks and chooses the greatest eligible amount still late", () => {
+  const allReady = historical(a, "healthy").snapshot;
+  const found = challenge(allReady);
+  assert.deepEqual(found.plan, sample(4));
+  assert.equal(found.trial, 1);
+  assert.equal(found.late, "900000000");
+  assert.equal(challenge(snapshot).trial, null);
+  const middle = {
+    ...allReady,
+    rows: allReady.rows.map((row, i) =>
+      i === 1 ? { ...row, status: "missing" as const } : row,
+    ),
+  };
+  assert.deepEqual(challenge(middle).plan.blocked, [2]);
+  assert.throws(
+    () => challenge({ ...snapshot, rows: snapshot.rows.slice(0, 1) }),
+    /No eligible/,
+  );
 });

@@ -1,4 +1,6 @@
-import { runExperiment } from "./host-experiment.js";
+import { loadArchive, replay } from "./evidence.js";
+import { historical } from "./trustlines.js";
+import { runExperiment, prove } from "./host-experiment.js";
 import { payrollGroups } from "./payroll.js";
 import { roles } from "./plan.js";
 import { units } from "./review.js";
@@ -110,7 +112,27 @@ function run(
 try {
   const [cmd, ...args] = process.argv.slice(2);
   mkdirSync(".local", { recursive: true });
-  if (
+  if (cmd === "prove") {
+    valid(args.length <= 1, "Usage: npm run prove -- [preflight.json]");
+    if (args.length) {
+      const file = statSync(args[0]);
+      valid(
+        file.isFile() && file.size <= 65536,
+        "Use a preflight file up to 64 KiB",
+      );
+      let snapshot;
+      try {
+        snapshot = JSON.parse(readFileSync(args[0], "utf8"));
+      } catch {
+        throw Error("Cannot read preflight JSON");
+      }
+      prove(snapshot);
+    } else {
+      const archive = loadArchive("evidence");
+      replay(archive);
+      prove(historical(archive, "healthy").snapshot);
+    }
+  } else if (
     cmd === "experiment" ||
     cmd === "benchmark" ||
     (cmd === "payroll" && args.some((a) => a.startsWith("--")))

@@ -1,3 +1,5 @@
+import { challenge, type Snapshot } from "./preflight.js";
+import { units } from "./review.js";
 import { parseArgs } from "node:util";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
@@ -144,4 +146,42 @@ export function runExperiment(args: string[], benchmark: boolean) {
           : 2;
   }
   console.log("Host results saved in " + folder);
+}
+
+export function prove(snapshot: Snapshot) {
+  const { plan, trial, affected, count, late } = challenge(snapshot);
+  const folder = mkdtempSync(".local/challenge-");
+  const description = [
+    "## PayoutDiff · retry check",
+    "",
+    "Source · Testnet " + snapshot.code + " · ledger " + snapshot.ledger,
+    "One extra refusal at a time · " +
+      affected +
+      " of " +
+      count +
+      " trials leave other recipients late under continuous retry.",
+    trial === null
+      ? "Replaying the supplied eligibility pattern."
+      : "Largest eligible delay · add a refusal at row " + trial + ".",
+    "The replay uses fictional DEMO and fresh recipients. It preserves row amounts and the " +
+      plan.attempts +
+      "-attempt deadline.",
+    "",
+  ].join("\n");
+  console.log(description);
+  if (process.env.GITHUB_STEP_SUMMARY)
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, description + "\n");
+  writeFileSync(join(folder, "plan.json"), JSON.stringify(plan) + "\n");
+  writeFileSync(join(folder, "selection.md"), description);
+  const measured = measure(plan, folder);
+  valid(
+    measured.before.lateAmount === late && measured.after.decision === "pass",
+    "Proposed policy failed to reproduce the comparison",
+  );
+  console.log(
+    "Local host · eligible amount late " +
+      units(late) +
+      " → 0 DEMO · paid once after recovery",
+  );
+  console.log("Files saved in " + folder);
 }

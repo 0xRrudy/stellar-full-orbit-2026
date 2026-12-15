@@ -90,5 +90,6 @@ jobs:
           npm run lab
           npm run merkle
           npm run payroll
+          npm run prove
           npm run benchmark
           cat .local/payroll-*/summary.md >> "$GITHUB_STEP_SUMMARY"
