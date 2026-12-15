@@ -159,3 +159,23 @@ test("RPC timing and key enumeration may change, transfers may not", () => {
   meta.v4.operations[0].events.pop();
   assert.notDeepEqual(updated(), comparable(item));
 });
+
+test("replaying with fresh accounts preserves claim outcomes and uses no old transactions", () => {
+  const second = replay(loadArchive("evidence/repeat"));
+  const previous = new Set(transactions.map((t) => t.hash));
+  assert.equal(second.transactions.length, 52);
+  assert(second.transactions.every((t) => !previous.has(t.hash)));
+  assert.notEqual(report.issuer, second.report.issuer);
+  report.runs.forEach((first, i) => {
+    const next = second.report.runs[i];
+    assert.notEqual(first.vault, next.vault);
+    assert.notDeepEqual(first.addresses, next.addresses);
+    assert.equal(first.digest, next.digest);
+    assert.deepEqual(first.claims, next.claims);
+    assert.deepEqual(first.curve, next.curve);
+  });
+  assert.deepEqual(
+    compare(baseline, second.report.runs[1]),
+    compare(baseline, candidate),
+  );
+});
