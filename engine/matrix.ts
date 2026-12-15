@@ -82,6 +82,22 @@ export function reviewMatrix(input: unknown) {
 export type Matrix = ReturnType<typeof reviewMatrix>;
 export type Row = Matrix["cases"][number];
 
+// Reassess the same observations in reverse when returning to a prior queue build.
+export function reverseQueue({ raw }: Matrix) {
+  valid(
+    raw.builds.every((b) => b.adapter === "queue"),
+    "Two queue builds required",
+  );
+  return reviewMatrix({
+    ...raw,
+    builds: [...raw.builds].reverse(),
+    observations: raw.observations.map(([base, candidate]) => [
+      candidate,
+      base,
+    ]),
+  });
+}
+
 export function matrixMarkdown(matrix: Matrix) {
   const [a, b] = matrix.raw.builds;
   const header = [

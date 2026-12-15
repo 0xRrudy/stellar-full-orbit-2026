@@ -148,3 +148,25 @@ test("diagnosis distinguishes a blocked prefix, recovery, funding and missing ev
     /violation/,
   );
 });
+
+test("a distribution with no eligible recipient cannot certify on-time payment", () => {
+  const result = experiment({ ...sample(4), blocked: [1, 2, 3, 4] });
+  assert.equal(result.after.decision, "recheck");
+  assert.equal(result.eligible, 0);
+  assert.equal(result.after.held, "1000000000");
+  assert.match(result.note, /No eligible/);
+});
+test("import rejects unexpected metadata and internally inconsistent CPU reports", () => {
+  const extra = bench(10);
+  Object.assign(extra.spec, { email: "test@example.invalid" });
+  assert.throws(() => checkHost(extra));
+  for (const patch of [
+    { peak: 1 },
+    { cpu: [100, 0, 1] },
+    { root: ["0".repeat(64)] },
+  ]) {
+    const raw = bench(10);
+    Object.assign(raw.readings[0], patch);
+    assert.throws(() => checkHost(raw));
+  }
+});

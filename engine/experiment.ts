@@ -11,7 +11,20 @@ export type Experiment = {
   retries: number | "always";
 };
 export const limit = 4000;
+function fields(value: unknown, names: string[]) {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.keys(value).length === names.length &&
+    names.every((k) => Object.hasOwn(value, k))
+  );
+}
 export function prepare(spec: Experiment) {
+  valid(
+    fields(spec, ["amounts", "attempts", "blocked", "retries"]),
+    "Invalid plan fields",
+  );
   valid(
     spec &&
       Array.isArray(spec.amounts) &&
@@ -107,7 +120,11 @@ function execute(input: ReturnType<typeof prepare>, retry: number) {
     held: total((i) => !settled[i]),
     paid: total((i) => settled[i]),
     repeated,
-    decision: late.length ? "hold" : "pass",
+    decision: input.blocked.every(Boolean)
+      ? "recheck"
+      : late.length
+        ? "hold"
+        : "pass",
   };
 }
 
@@ -126,7 +143,7 @@ export function experiment(spec: Experiment) {
       : immediate.late.length
         ? "Even moving on immediately leaves unpaid claims. Allow at least " +
           minimum +
-          " attempts in this order or reconsider the cutoff."
+          " attempts with 0 extra retries or reconsider the cutoff."
         : lateAfter
           ? "Repeated attempts use the available slots. Set extra retries to 0 to pay all eligible claims within the cutoff."
           : lateBefore
@@ -166,7 +183,9 @@ export type HostComparison = {
 };
 export function checkHost(record: HostComparison) {
   valid(
-    record?.format === "payoutdiff.experiment.v1" &&
+    fields(record, ["format", "spec", "readings", "sha256"]) &&
+      record.format === "payoutdiff.experiment.v1" &&
+      typeof record.sha256 === "string" &&
       /^[a-f0-9]{64}$/.test(record.sha256) &&
       Array.isArray(record.readings) &&
       record.readings.length === 2,
@@ -176,7 +195,21 @@ export function checkHost(record: HostComparison) {
   for (const [idx, r] of record.readings.entries()) {
     const expected = idx === 0 ? result.before : result.after;
     valid(
-      r && /^[a-f0-9]{64}$/.test(r.root) && record.readings[0].root === r.root,
+      fields(r, [
+        "root",
+        "order",
+        "settled",
+        "held",
+        "cpu",
+        "peak",
+        "windowMs",
+        "totalMs",
+        "retry",
+        "finalReserve",
+      ]) &&
+        typeof r.root === "string" &&
+        /^[a-f0-9]{64}$/.test(r.root) &&
+        record.readings[0].root === r.root,
       "Merkle root mismatch",
     );
     valid(
@@ -195,6 +228,10 @@ export function checkHost(record: HostComparison) {
         [...r.cpu, r.peak, r.windowMs, r.totalMs].every(
           (v) => Number.isSafeInteger(v) && v >= 0,
         ) &&
+        Number.isSafeInteger(r.cpu.reduce((total, c) => total + c, 0)) &&
+        r.cpu[1] > 0 === expected.settled.includes(false) &&
+        r.peak <= Math.max(...r.cpu) &&
+        r.peak >= r.cpu[2] &&
         r.cpu[0] > 0 &&
         r.cpu[2] > 0 &&
         r.peak > 0 &&
@@ -214,9 +251,8 @@ export function hostMarkdown(record: HostComparison) {
       spec.amounts.length +
       " recipients · " +
       spec.attempts +
-      " attempt cutoff · " +
-      spec.retries +
-      " extra retries",
+      " attempts allowed · extra retries set to " +
+      spec.retries,
     "",
     "Shared WASM `" + record.sha256 + "`",
     "",

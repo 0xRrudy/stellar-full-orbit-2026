@@ -2,7 +2,9 @@ import { diagnose } from "./diagnosis.js";
 import { totals } from "./cost.js";
 import { referenceExamples } from "./reference.js";
 import assert from "node:assert/strict";
-import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { reverseQueue } from "./matrix.js";
+import { sample, checkHost } from "./experiment.js";
+import { readFileSync, copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 import { isDeepStrictEqual } from "node:util";
@@ -255,7 +257,32 @@ async function main() {
     merkle.cases.length,
     "with new delays",
   );
-  console.log("Report · npm run dev → Build lab → All 16");
+  const restored = reverseQueue(queue);
+  assert.equal(restored.decision, "pass");
+  console.log(
+    "Return to the recorded skip build ·",
+    restored.cases.length,
+    "of",
+    restored.cases.length,
+    "passed",
+  );
+  for (const n of [10, 100, 1000]) {
+    const record = JSON.parse(
+      readFileSync("fixtures/bench/run-" + n + ".json", "utf8"),
+    );
+    assert.deepEqual(record.spec, sample(n));
+    assert.equal(record.sha256, merkle.raw.builds[0].sha256);
+    const result = checkHost(record);
+    assert.equal(result.before.late.length, n - 1);
+    assert.equal(result.after.late.length, 0);
+    console.log(
+      n,
+      "recipients · first blocked · on time 0 →",
+      result.eligible,
+      "· duplicate rejected",
+    );
+  }
+  console.log("Report · npm run dev → Try a policy");
   console.log("Demo checks passed. The FIFO candidate remains on hold.");
 }
 main().catch((err) => {

@@ -1,3 +1,4 @@
+import { PolicyLab } from "./PolicyLab";
 import { file, pages, type Page } from "./common";
 import { Panel } from "./ReviewPanel";
 import { Lab } from "./Lab";
@@ -17,6 +18,7 @@ function App({ data }: { data: Report }) {
   const [exporting, toggle] = useState(false);
   useEffect(() => {
     const update = () => {
+      toggle(false);
       show(current());
       window.scrollTo(0, 0);
     };
@@ -43,9 +45,13 @@ function App({ data }: { data: Report }) {
           </a>
           <div className="network">
             <Orbit />
-            {page === "lab" ? "Local Soroban host" : "Stellar Testnet"}
+            {page === "policy"
+              ? "Browser WASM"
+              : page === "lab"
+                ? "Local Soroban host"
+                : "Stellar Testnet"}
           </div>
-          {page === "lab" ? (
+          {page === "lab" || page === "policy" ? (
             <span className="recorded">Local files only</span>
           ) : (
             <>
@@ -122,6 +128,7 @@ function App({ data }: { data: Report }) {
                     atomic: "Atomic",
                     healthy: "Healthy",
                     lab: "Lab",
+                    policy: "Try",
                     evidence: "Evidence",
                   }[v]
                 }
@@ -132,7 +139,9 @@ function App({ data }: { data: Report }) {
         </div>
       </nav>
       <main className="wrap" key={page}>
-        {page === "lab" ? (
+        {page === "policy" ? (
+          <PolicyLab />
+        ) : page === "lab" ? (
           <Lab />
         ) : page === "evidence" ? (
           <Evidence data={data} />
@@ -141,7 +150,10 @@ function App({ data }: { data: Report }) {
         )}
       </main>
       <footer className="wrap">
-        <span>Test assets only · Archived results</span>
+        <span>
+          Test assets only ·{" "}
+          {page === "policy" ? "Local policy simulation" : "Archived results"}
+        </span>
         <a
           href="https://github.com/0xRrudy/stellar-full-orbit-2026"
           target="_blank"

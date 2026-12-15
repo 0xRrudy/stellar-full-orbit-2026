@@ -60,11 +60,6 @@ function options(args: string[]): Experiment {
     } catch {
       throw Error("Invalid plan JSON");
     }
-    valid(
-      spec &&
-        Object.keys(spec).sort().join() === "amounts,attempts,blocked,retries",
-      "Invalid plan fields",
-    );
     return spec;
   }
   valid(
@@ -141,7 +136,12 @@ export function runExperiment(args: string[], benchmark: boolean) {
     }
   } else {
     const report = measure(options(args), folder);
-    process.exitCode = report.after.decision === "pass" ? 0 : 1;
+    process.exitCode =
+      report.after.decision === "pass"
+        ? 0
+        : report.after.decision === "hold"
+          ? 1
+          : 2;
   }
   console.log("Host results saved in " + folder);
 }

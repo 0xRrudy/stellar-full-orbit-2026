@@ -1104,3 +1104,35 @@ body:has(dialog[open]) {
     padding-inline: 1px;
   }
 }
+@media (min-width: 1051px) and (max-width: 1160px) {
+  .tabs {
+    gap: 20px;
+  }
+}
+@media (min-width: 741px) and (max-width: 1050px) {
+  .tabs {
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .tabs a:last-child {
+    margin-left: 0;
+  }
+  .tabs .count,
+  .tabs a svg {
+    display: none;
+  }
+}
+@media (max-width: 450px) {
+  .tabs a {
+    padding-inline: 1px;
+    font-size: 10px;
+  }
+}
+@media (max-width: 349px) {
+  .tabs a {
+    font-size: 9.5px;
+  }
+  .tabs {
+    padding-inline: 6px;
+  }
+}

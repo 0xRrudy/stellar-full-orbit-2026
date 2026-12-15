@@ -2,6 +2,7 @@ import { type Step } from "../engine/review";
 import { useState, type ReactNode } from "react";
 import {
   Activity,
+  SlidersHorizontal,
   FlaskConical,
   ArrowUpRight,
   Check,
@@ -28,6 +29,7 @@ export const pages = [
   ["split", "Smaller batch", Layers],
   ["atomic", "Atomic policy", LockKeyhole],
   ["healthy", "Healthy run", Activity],
+  ["policy", "Try a policy", SlidersHorizontal],
   ["lab", "Build lab", FlaskConical],
   ["evidence", "Evidence", Database],
 ] as const;

@@ -1,3 +1,4 @@
+import { Correction, Costs } from "./Correction";
 import { labels, type Page, Link } from "./common";
 import { Chart } from "./Chart";
 import { Ledger, Claim } from "./Ledger";
@@ -59,7 +60,7 @@ export function Panel({
   go,
 }: {
   data: Report;
-  id: Exclude<Page, "evidence" | "lab">;
+  id: Exclude<Page, "evidence" | "lab" | "policy">;
   go: (p: Page) => void;
 }) {
   const [recovery, setRecovery] = useState(false);
@@ -265,6 +266,14 @@ export function Panel({
           Inspect evidence <ChevronRight />
         </button>
       </div>
+      {id === "fifo" && (
+        <Correction
+          before={run}
+          after={data.runs[0]}
+          simulate={() => go("policy")}
+        />
+      )}
+      <Costs runs={data.runs} />
       <div className="source">
         <span>
           <Box />
