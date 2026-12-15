@@ -1,0 +1,96 @@
+.merklelink,
+.rootproof,
+.routetitle,
+.attempts > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.merklelink {
+  color: var(--link);
+  font-weight: 580;
+  font-size: 12px;
+}
+.merklelink:hover {
+  text-decoration: underline;
+}
+.dispatch .toggle {
+  margin: 18px 0 21px;
+  flex-wrap: wrap;
+}
+.dispatch .toggle button {
+  justify-content: center;
+  flex: auto;
+}
+.route {
+  margin: 0 0 21px;
+}
+.routetitle {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.routetitle b {
+  font-weight: 610;
+}
+.routetitle span {
+  color: var(--sub);
+  font-size: 12px;
+}
+.attempts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin: 8px 0;
+}
+.attempts small {
+  grid-column: 1 / -1;
+  padding: 18px 0;
+}
+.attempts > div {
+  flex-direction: column;
+  border-radius: 8px;
+  justify-content: center;
+  gap: 2px;
+  min-height: 60px;
+  padding: 7px 3px;
+  text-align: center;
+}
+.attempts b {
+  font-size: 15px;
+}
+.attempts span {
+  font-size: 11px;
+  max-width: 100%;
+  font-weight: 570;
+  overflow-wrap: anywhere;
+}
+.dispatchnote {
+  padding: 12px 14px;
+  background: #f2f6fa;
+  font-size: 12px;
+  line-height: 1.55;
+  border-radius: 8px;
+}
+.rootproof {
+  margin-top: 12px;
+  color: var(--sub);
+  font-size: 12px;
+}
+.rootproof code {
+  margin-left: auto;
+  color: var(--dark);
+}
+@media (max-width: 460px) {
+  .dispatch .toggle button {
+    padding-inline: 4px;
+    font-size: 10px;
+  }
+  .attempts {
+    gap: 4px;
+  }
+  .attempts span {
+    font-size: 10px;
+  }
+}

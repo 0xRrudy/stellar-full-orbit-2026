@@ -19,12 +19,15 @@ import { roles } from "../engine/plan";
 import eligibility from "../fixtures/recordings/eligibility.json";
 import queue from "../fixtures/recordings/queue.json";
 import grants from "../fixtures/recordings/grants.json";
+import merkle from "../fixtures/recordings/merkle.json";
+import { Dispatch, ReferenceLink } from "./Dispatch";
 import { CopyValue, short } from "./common";
 import "./lab.css";
 
 const samples = [
   { label: "Queue builds", matrix: reviewMatrix(queue) },
   { label: "All 16", matrix: reviewMatrix(eligibility) },
+  { label: "Stellar example", matrix: reviewMatrix(merkle) },
   { label: "Grant rounds", matrix: reviewMatrix(grants) },
 ];
 
@@ -283,9 +286,10 @@ function Results({ matrix }: { matrix: Matrix }) {
           {matrix.regressions} of {matrix.cases.length} scenarios with new
           delays
         </strong>
-        {matrix.raw.builds.map((b, i) => (
+        {matrix.dispatch && <ReferenceLink />}
+        {matrix.raw.builds.slice(0, matrix.dispatch ? 1 : 2).map((b, i) => (
           <span key={i}>
-            {i ? "Candidate" : "Baseline"}{" "}
+            {matrix.dispatch ? "Shared WASM" : i ? "Candidate" : "Baseline"}{" "}
             <code title={b.sha256}>{short(b.sha256)}</code>
             <CopyValue value={b.sha256} />
           </span>
@@ -308,7 +312,7 @@ function Results({ matrix }: { matrix: Matrix }) {
               </div>
               <div className="labrow labtitle">
                 <span>Scenario</span>
-                <span>Calls</span>
+                <span>{matrix.dispatch ? "Tries" : "Calls"}</span>
                 <span>Base</span>
                 <span>New</span>
                 <span>Newly late</span>
@@ -358,7 +362,11 @@ function Results({ matrix }: { matrix: Matrix }) {
             </p>
           </section>
         )}
-        <Detail row={matrix.cases[selected]} key={selected} />
+        {matrix.dispatch ? (
+          <Dispatch row={matrix.cases[selected]} key={selected} />
+        ) : (
+          <Detail row={matrix.cases[selected]} key={selected} />
+        )}
       </div>
     </>
   );
@@ -396,11 +404,23 @@ export function Lab() {
             <FlaskConical size={15} />
             Local replay · No network calls
           </div>
-          <h1>Compare payout builds</h1>
-          <p>
-            Follow the same claims through two WASMs. Each row uses one policy
-            for both builds.
-          </p>
+          {source.matrix.dispatch ? (
+            <>
+              <h1>One contract, two retry policies</h1>
+              <p>
+                Both schedulers call the same Merkle distribution WASM. Only the
+                order of claims changes.
+              </p>
+            </>
+          ) : (
+            <>
+              <h1>Compare payout builds</h1>
+              <p>
+                Follow the same claims through two WASMs. Each row uses one
+                policy for both builds.
+              </p>
+            </>
+          )}
         </div>
         <input
           ref={input}
@@ -463,16 +483,34 @@ export function Lab() {
         <summary>
           Run your own comparison <ChevronDown size={18} />
         </summary>
-        <p>
-          Download Policies and edit the amounts, blocked roles, batch size or
-          deadline. From the repository root, run the command below with your
-          compatible WASM files. Open the resulting JSON here. Files stay on
-          this device.
-        </p>
-        <code>
-          npm run gate -- base.wasm candidate.wasm policies.json{" "}
-          {source.matrix.raw.builds[1].adapter}
-        </code>
+        {source.matrix.dispatch ? (
+          <>
+            <p>
+              Run the pinned Stellar example with <b>npm run merkle</b>. To use
+              different amounts or blocked recipients, download Policies, edit
+              the JSON and run the command below. Keep four attempts, batch size
+              one and independent claims. Open the new JSON here.
+            </p>
+            <code>npm run merkle -- policies.json</code>
+            <p>
+              These dispatchers were written for PayoutDiff. The example
+              contract has no built-in payout scheduler.
+            </p>
+          </>
+        ) : (
+          <>
+            <p>
+              Download Policies and edit the amounts, blocked roles, batch size
+              or deadline. From the repository root, run the command below with
+              your compatible WASM files. Open the resulting JSON here. Files
+              stay on this device.
+            </p>
+            <code>
+              npm run gate -- base.wasm candidate.wasm policies.json{" "}
+              {source.matrix.raw.builds[1].adapter}
+            </code>
+          </>
+        )}
         <p>
           The pictured balances come from a local Stellar Asset Contract. The
           Evidence tab contains the separate Testnet record.
