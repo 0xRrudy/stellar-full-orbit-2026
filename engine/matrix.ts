@@ -1,0 +1,127 @@
+import { compare, evaluate, units } from "./review.js";
+import { roles } from "./plan.js";
+import { parseScenarios, valid, type Observation } from "./scenarios.js";
+
+export type ModuleRef = { adapter: "queue" | "grants"; sha256: string };
+export type Recording = {
+  format: "payoutdiff.host.v1";
+  builds: [ModuleRef, ModuleRef];
+  scenarios: unknown;
+  observations: [Observation[], Observation[]][];
+};
+
+export function reviewMatrix(input: unknown) {
+  const raw = input as Recording;
+  valid(
+    raw?.format === "payoutdiff.host.v1" &&
+      Array.isArray(raw.builds) &&
+      raw.builds.length === 2,
+    "Expected a local PayoutDiff recording",
+  );
+  for (const build of raw.builds) {
+    valid(
+      ["queue", "grants"].includes(build.adapter) &&
+        typeof build.sha256 === "string" &&
+        /^[a-f0-9]{64}$/.test(build.sha256),
+      "Invalid module reference",
+    );
+  }
+  const scenarios = parseScenarios(raw.scenarios);
+  valid(
+    Array.isArray(raw.observations) &&
+      raw.observations.length === scenarios.length,
+    "Missing scenario observations",
+  );
+  const cases = scenarios.map(({ name, policy }, i) => {
+    if (raw.builds.some((b) => b.adapter === "grants"))
+      valid(
+        !policy.atomic && policy.batch === 4,
+        "Grants require an independent full scan",
+      );
+    const pair = raw.observations[i];
+    valid(
+      Array.isArray(pair) && pair.length === 2,
+      "Both observations required",
+    );
+    const a = evaluate(policy, pair[0]),
+      b = evaluate(policy, pair[1]);
+    const diff = compare(a, b);
+    return { name, policy, base: a, candidate: b, steps: pair, ...diff };
+  });
+  const holds = cases.filter((c) => c.decision === "hold").length;
+  const gaps = cases.filter((c) => c.decision === "recheck").length;
+  const regressions = cases.filter((c) => c.delta.includes("new")).length;
+  const decision = holds ? "hold" : gaps ? "recheck" : "pass";
+  return { raw, cases, decision, holds, gaps, regressions };
+}
+export type Matrix = ReturnType<typeof reviewMatrix>;
+export type Row = Matrix["cases"][number];
+
+export function matrixMarkdown(matrix: Matrix) {
+  const [a, b] = matrix.raw.builds;
+  const header = [
+    "## PayoutDiff · " + matrix.decision.toUpperCase(),
+    "",
+    "Local Soroban host · " +
+      matrix.cases.length +
+      " paired scenarios · " +
+      matrix.regressions +
+      " with newly late claims",
+    "",
+    "Baseline (" + a.adapter + ") `" + a.sha256 + "`",
+    "",
+    "Candidate (" + b.adapter + ") `" + b.sha256 + "`",
+    "",
+    "| Scenario | Calls | Blocked | Base paid | Candidate paid | Newly late | Verdict |",
+    "| --- | ---: | --- | ---: | ---: | --- | --- |",
+  ];
+  const details: string[] = [];
+  for (const row of matrix.cases) {
+    const blocked =
+      roles.filter((_, i) => row.policy.blocked[i]).join(", ") || "None";
+    const due = row.policy.deadline - 1;
+    const fresh = roles.filter((_, i) => row.delta[i] === "new").join(", ");
+    const amount =
+      row.newlyLate === null
+        ? "Unconfirmed"
+        : units(row.newlyLate) + (fresh ? " (" + fresh + ")" : "");
+    header.push(
+      "| " +
+        [
+          row.name,
+          row.policy.deadline,
+          blocked,
+          units(row.base.curve[due]),
+          units(row.candidate.curve[due]),
+          amount,
+          row.decision.toUpperCase(),
+        ].join(" | ") +
+        " |",
+    );
+    if (row.decision !== "pass" || row.base.issues.length)
+      details.push(
+        "- **" +
+          row.name +
+          "** · " +
+          [
+            ...row.base.issues.map((x) => "base " + x),
+            ...row.candidate.issues.map((x) => "candidate " + x),
+            ...row.base.gaps,
+            ...row.candidate.gaps,
+            ...roles
+              .map((role, i) => role + " " + row.delta[i])
+              .filter((_, i) =>
+                ["improved", "existing"].includes(row.delta[i]),
+              ),
+          ].join(" · "),
+      );
+  }
+  return [
+    ...header,
+    "",
+    ...details,
+    "",
+    "Amounts are DEMO per scenario. Rows are independent experiments. No network transactions were sent.",
+    "",
+  ].join("\n");
+}

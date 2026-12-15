@@ -1,13 +1,14 @@
-import { amounts, capital, limit, plan, roles, type Case } from "./plan.js";
+import {
+  integer,
+  valid as requireData,
+  validateObservations,
+  type Policy,
+  type Observation,
+} from "./scenarios.js";
+import { amounts, limit, plan, roles, type Case } from "./plan.js";
 
 export type Ref = { hash: string; ledger: number; time: number; order: number };
-export type Step = Ref & {
-  phase: "window" | "recovery" | "retry";
-  transfers: { index: number; amount: string }[];
-  balances: string[];
-  reserve: string;
-  paid: number;
-};
+export type Step = Ref & Observation;
 export type Trace = {
   id: Case;
   vault: string;
@@ -21,72 +22,71 @@ export function units(n: bigint | string) {
   const frac = (x % 10000000n).toString().padStart(7, "0").replace(/0+$/, "");
   return (x / 10000000n).toString() + (frac ? "." + frac : "");
 }
-function requireData(ok: unknown, reason: string): asserts ok {
-  if (!ok) throw Error(reason);
-}
-function integer(s: string) {
-  requireData(
-    typeof s === "string" && /^(0|[1-9]\d{0,37})$/.test(s),
-    "Invalid amount",
-  );
-  return BigInt(s);
-}
-
 // Each claim has a single, distinct destination. Only confirmed SAC movements
 // advance its payment clock. The immutable deadline precedes repair and retry.
 export function assess(trace: Trace) {
   const spec = plan[trace.id];
-  const issues = new Set<string>();
-  const gaps = new Set<string>();
-  const paid = roles.map(() => 0n);
-  const first = roles.map(() => 0);
-  const curve: string[] = [];
   const seen = new Set<string>();
-  const mandatory = roles.map(
-    (_, i) => !spec.frozen || (!spec.atomic && i !== 0),
-  );
-  const window = trace.steps.filter((s) => s.phase === "window");
-  const recovery = trace.steps.filter((s) => s.phase === "recovery");
-  const retry = trace.steps.filter((s) => s.phase === "retry");
+  for (const step of trace.steps) {
+    requireData(!seen.has(step.hash), "Repeated transaction");
+    seen.add(step.hash);
+  }
   requireData(
-    window.length === limit &&
-      retry.length === 1 &&
-      recovery.length <= limit &&
-      (spec.frozen
-        ? trace.setup.repair && recovery.length > 0
-        : !trace.setup.repair && !recovery.length),
+    spec.frozen ? !!trace.setup.repair : !trace.setup.repair,
     "Incomplete call sequence",
-  );
-  const ordered = [...window, ...recovery, ...retry];
-  requireData(
-    ordered.length === trace.steps.length &&
-      ordered.every((s, i) => s === trace.steps[i]),
-    "Phases out of order",
   );
   requireData(
     new Set(trace.addresses).size === roles.length &&
       trace.addresses.length === roles.length,
     "Ambiguous claim ownership",
   );
-  for (const [j, step] of trace.steps.entries()) {
-    requireData(!seen.has(step.hash), "Repeated transaction");
-    seen.add(step.hash);
-    requireData(
-      Array.isArray(step.transfers) && step.balances.length === roles.length,
-      "Missing balances or events",
-    );
+  const policy: Policy = {
+    amounts,
+    blocked: roles.map((_, i) => spec.frozen && i === 0),
+    deadline: limit,
+    batch: spec.batch,
+    atomic: spec.atomic,
+  };
+  return { ...trace, ...evaluate(policy, trace.steps) };
+}
+
+// The local host and the XDR decoder supply the same observed payment facts.
+// Only the XDR path accepts transaction hashes and ledger positions.
+export function evaluate(spec: Policy, steps: Observation[]) {
+  validateObservations(steps);
+  const { amounts, blocked, deadline, atomic } = spec;
+  const capital = amounts.reduce((n, a) => n + integer(a), 0n);
+  const frozen = blocked.some(Boolean);
+  const issues = new Set<string>();
+  const gaps = new Set<string>();
+  const paid = roles.map(() => 0n);
+  const first = roles.map(() => 0);
+  const curve: string[] = [];
+  const mandatory = blocked.map((b) => !b && !(atomic && frozen));
+  const window = steps.filter((s) => s.phase === "window");
+  const recovery = steps.filter((s) => s.phase === "recovery");
+  const retry = steps.filter((s) => s.phase === "retry");
+  requireData(
+    window.length === deadline &&
+      retry.length === 1 &&
+      recovery.length <= limit &&
+      (frozen ? recovery.length > 0 : !recovery.length),
+    "Incomplete call sequence",
+  );
+  const ordered = [...window, ...recovery, ...retry];
+  requireData(
+    ordered.length === steps.length && ordered.every((s, i) => s === steps[i]),
+    "Phases out of order",
+  );
+  for (const [j, step] of steps.entries()) {
     if (step.phase === "retry" && step.transfers.length)
       issues.add("Additional transfer on retry");
     for (const movement of step.transfers) {
       const i = movement.index;
-      requireData(
-        Number.isInteger(i) && i >= 0 && i < roles.length,
-        "Unattributed transfer",
-      );
       if (first[i]) issues.add(roles[i] + " paid twice");
       if (movement.amount !== amounts[i])
         issues.add(roles[i] + " amount differs from claim");
-      if (i === 0 && step.phase === "window" && spec.frozen)
+      if (blocked[i] && step.phase === "window")
         issues.add("Payment to ineligible recipient");
       paid[i] += integer(movement.amount);
       first[i] ||= j + 1;
@@ -127,7 +127,7 @@ export function assess(trace: Trace) {
     const onTime = BigInt(received) >= BigInt(due);
     const shortfall = onTime ? "0" : String(BigInt(due) - BigInt(received));
     const settled = BigInt(final.balances[i]) >= BigInt(due);
-    if (!settled && recovery.length < limit && spec.frozen)
+    if (!settled && recovery.length < limit && frozen)
       gaps.add("Incomplete recovery");
     else if (!settled) issues.add("Incomplete final settlement");
     return {
@@ -145,7 +145,7 @@ export function assess(trace: Trace) {
   if (claims.some((c) => c.late)) issues.add("Deadline missed");
   const verdict = issues.size ? "hold" : gaps.size ? "recheck" : "pass";
   return {
-    ...trace,
+    policy: spec,
     curve,
     claims,
     verdict,
@@ -159,10 +159,15 @@ export function assess(trace: Trace) {
 }
 export type Review = ReturnType<typeof assess>;
 
-export function compare(a: Review, b: Review) {
-  const left = plan[a.id],
-    right = plan[b.id];
-  if (left.atomic !== right.atomic || left.frozen !== right.frozen)
+export type Assessment = ReturnType<typeof evaluate>;
+export function compare(a: Assessment, b: Assessment) {
+  const left = a.policy,
+    right = b.policy;
+  if (
+    left.atomic !== right.atomic ||
+    left.deadline !== right.deadline ||
+    left.blocked.some((value, i) => value !== right.blocked[i])
+  )
     throw Error("Policies or eligibility differ");
   const incomplete = !!(a.gaps.length || b.gaps.length);
   const delta = b.claims.map((c, i) => {

@@ -1,0 +1,5 @@
+[
+  {"name":"Community grants","policy":"independent","batch":4,"deadline":1,"blocked":["B"],"amounts":["18.25","22.5","15","44.25"]},
+  {"name":"Two approvals pending","policy":"independent","batch":4,"deadline":2,"blocked":["A","D"],"amounts":["8","12.5","55","24.5"]},
+  {"name":"Everyone approved","policy":"independent","batch":4,"deadline":1,"blocked":[],"amounts":["8","12.5","55","24.5"]}
+]

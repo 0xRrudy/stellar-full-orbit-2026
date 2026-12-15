@@ -1,0 +1,11 @@
+[
+  {"name":"Blocked first","policy":"independent","batch":4,"deadline":4,"blocked":["A"],"amounts":["10","20","30","40"]},
+  {"name":"One at a time","policy":"independent","batch":1,"deadline":4,"blocked":["A"],"amounts":["10","20","30","40"]},
+  {"name":"Atomic batch","policy":"atomic","batch":4,"deadline":4,"blocked":["A"],"amounts":["10","20","30","40"]},
+  {"name":"All eligible","policy":"independent","batch":4,"deadline":4,"blocked":[],"amounts":["10","20","30","40"]},
+  {"name":"Blocked middle","policy":"independent","batch":2,"deadline":3,"blocked":["B"],"amounts":["10","20","30","40"]},
+  {"name":"Blocked last","policy":"independent","batch":4,"deadline":1,"blocked":["D"],"amounts":["10","20","30","40"]},
+  {"name":"Two blocked","policy":"independent","batch":2,"deadline":2,"blocked":["A","C"],"amounts":["10","20","30","40"]},
+  {"name":"Two per call","policy":"independent","batch":2,"deadline":2,"blocked":["C"],"amounts":["10","20","30","40"]},
+  {"name":"Uneven awards","policy":"independent","batch":4,"deadline":1,"blocked":["C"],"amounts":["10.0000001","12.5","25","52.4999999"]}
+]

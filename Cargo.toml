@@ -12,6 +12,8 @@ crate-type = ["cdylib", "rlib"]
 soroban-sdk = "=30.0.0"
 
 [dev-dependencies]
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
 soroban-sdk = { version = "=30.0.0", features = ["testutils"] }
 
 [profile.release]
@@ -28,3 +30,8 @@ debug = 0
 [features]
 # Controlled comparison build. Stop at the first refusal instead of advancing.
 fifo = []
+
+[workspace]
+members = ["fixtures/rewards"]
+default-members = ["."]
+resolver = "2"
