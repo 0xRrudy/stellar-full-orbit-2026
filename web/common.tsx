@@ -1,0 +1,83 @@
+import { type Step } from "../engine/review";
+import { useState, type ReactNode } from "react";
+import {
+  Activity,
+  ArrowUpRight,
+  Check,
+  Copy,
+  Database,
+  GitCompareArrows,
+  Layers,
+  LockKeyhole,
+} from "lucide-react";
+
+type Embedded = { files?: Record<string, string> };
+export function file(name: string) {
+  return (globalThis as Embedded).files?.[name] ?? "./" + name;
+}
+export const labels = {
+  baseline: "Baseline",
+  fifo: "FIFO",
+  split: "Smaller batch",
+  atomic: "Atomic batch",
+  healthy: "Healthy run",
+};
+export const pages = [
+  ["fifo", "Queue regression", GitCompareArrows],
+  ["split", "Smaller batch", Layers],
+  ["atomic", "Atomic policy", LockKeyhole],
+  ["healthy", "Healthy run", Activity],
+  ["evidence", "Evidence", Database],
+] as const;
+export type Page = (typeof pages)[number][0];
+export const short = (s: string) => s.slice(0, 7) + "…" + s.slice(-6);
+const explorer = (key: string, kind = "tx") =>
+  "https://stellar.expert/explorer/testnet/" + kind + "/" + key;
+export function Link({
+  id,
+  kind = "tx",
+  children,
+}: {
+  id: string;
+  kind?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <a
+      className="out"
+      target="_blank"
+      rel="noreferrer"
+      title={id}
+      href={explorer(id, kind)}
+    >
+      {children ?? short(id)} <ArrowUpRight size={14} />
+    </a>
+  );
+}
+export function CopyValue({ value }: { value: string }) {
+  const [copied, set] = useState(false);
+  return (
+    <button
+      className="icon"
+      title="Copy full ID"
+      aria-label="Copy full ID"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(value);
+          set(true);
+          setTimeout(() => set(false), 1200);
+        } catch {
+          window.prompt("Copy this ID", value);
+        }
+      }}
+    >
+      {copied ? <Check /> : <Copy />}
+    </button>
+  );
+}
+export const phase = (s: Step, i: number) =>
+  s.phase === "retry"
+    ? "Retry"
+    : s.phase === "window"
+      ? "Call " + (i + 1)
+      : "Recovery " + (i - 3);

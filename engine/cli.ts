@@ -178,6 +178,7 @@ async function main() {
     return;
   }
   if (cmd === "report") {
+    selfTest(report);
     mkdirSync("public", { recursive: true });
     for (const file of ["archive.json", "SHA256SUMS"])
       copyFileSync(join(dir, file), join("public", file));
