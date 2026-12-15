@@ -19,7 +19,8 @@
     "report": "tsx engine/cli.ts report",
     "predev": "npm run report",
     "prebuild": "npm run report",
-    "portable": "npm run build && node scripts/portable.mjs"
+    "portable": "npm run build && node scripts/portable.mjs",
+    "compare:testnet": "bash scripts/compare.sh"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.2.8",

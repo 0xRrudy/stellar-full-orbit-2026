@@ -44,7 +44,21 @@ function result(tx: RecordXDR) {
     throw Error("Missing Soroban outcome");
   return scValToNative(meta.v4.sorobanMeta.returnValue);
 }
+// A reviewer can replace the two build inputs without editing the policy.
+// The two slot names are stable across archives for backwards-compatible replay.
+const paths = process.argv.slice(2);
 async function collect() {
+  if (paths.length !== 0 && paths.length !== 2)
+    throw Error("Supply both baseline and candidate WASM paths");
+  const modules = {
+    skip: readFileSync(paths[0] ?? ".local/skip/review_queue.wasm"),
+    fifo: readFileSync(paths[1] ?? ".local/fifo/review_queue.wasm"),
+  };
+  for (const wasm of Object.values(modules)) {
+    if (wasm.subarray(0, 8).toString("hex") !== "0061736d01000000")
+      throw Error("Expected a WebAssembly module");
+  }
+  console.log("Baseline", hash(modules.skip), "candidate", hash(modules.fifo));
   const started = new Date().toISOString();
   const protocol = await testnet();
   console.log("Stellar Testnet, protocol", protocol);
@@ -82,8 +96,8 @@ async function collect() {
     operator,
     op.createStellarAssetContract({ asset }),
   );
-  async function upload(build: string) {
-    const wasm = readFileSync(".local/" + build + "/review_queue.wasm");
+  async function upload(build: keyof typeof modules) {
+    const wasm = modules[build];
     const tx = await submit(build, operator, op.uploadContractWasm({ wasm }));
     return { digest: hash(wasm), tx };
   }
@@ -197,7 +211,7 @@ export type Run = Archive["runs"][number];
 
 collect()
   .then((archive) => {
-    const dir = ".local/latest";
+    const dir = paths.length ? ".local/comparison" : ".local/latest";
     mkdirSync(dir, { recursive: true });
     const data = JSON.stringify(archive, null, 2) + "\n";
     writeFileSync(dir + "/archive.json.partial", data);

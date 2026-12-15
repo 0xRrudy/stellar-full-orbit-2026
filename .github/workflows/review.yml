@@ -1,0 +1,38 @@
+name: Payout review
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Test both queue implementations
+        run: |
+          rustup update stable --no-self-update
+          cargo +stable test --locked
+          cargo +stable test --locked --features fifo
+      - name: Check the evaluator and replay the archived demo
+        run: |
+          npm test
+          npm run demo
+          npm run portable
+      - name: Confirm pass, hold and recheck exit codes
+        run: |
+          npm run compare -- evidence baseline split
+          status=0
+          npm run compare -- evidence baseline fifo || status=$?
+          test "$status" -eq 1
+          status=0
+          npm run compare -- evidence baseline atomic || status=$?
+          test "$status" -eq 2
+          cat public/summary.md >> "$GITHUB_STEP_SUMMARY"
