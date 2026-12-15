@@ -15,7 +15,7 @@ npm ci
 npm run demo
 ```
 
-The demo replays 52 archived Testnet transactions, checks the five expected outcomes and prints a release review. **The demo succeeds when the FIFO change is correctly put on hold.** It performs no network calls after installation.
+The demo replays 52 archived Testnet transactions, checks the five expected outcomes and prints a release review. It also recomputes three sets of **local** Soroban comparisons from the included recordings. **The demo succeeds when the FIFO change is correctly put on hold.** It performs no network calls after installation.
 
 For the interactive report, run `npm run dev` and follow the printed local URL. Or run `npm run portable` and open `dist/PayoutDiff.html` offline. Select claim C, open **View recovery**, then compare **Smaller batch** and **Atomic policy**. The Evidence tab lists every transaction and lets you simulate a missing transfer event without editing the archive.
 
@@ -35,6 +35,46 @@ A contract owes A, B, C and D 10, 20, 30 and 40 DEMO. The issuer temporarily dea
 
 Every run finished with 100 DEMO paid and zero extra on retry. The 90 DEMO represents delayed payments. The experiment observed no loss. Waiting can be correct under an atomic policy, so the tool refuses comparisons across policies or different starting eligibility.
 
+## Try a different blocked recipient
+
+Open **Build lab → All 16**. Clear the selection and block B. Both versions pay A. The baseline skips B and pays C and D. FIFO stops at B, leaving 70 DEMO newly late. Select D alone and the delay disappears because everyone ahead of D can still be paid. Select **R1** to inspect balances after repair. The deadline column stays fixed.
+
+![The 16 eligibility combinations, with only B blocked and two late claims](docs/eligibility.png)
+
+Each tile replays two WASMs run in separate local Soroban hosts. All 16 authorization combinations share a four-call deadline, independent claims, a four-item batch and the same amounts. In this fixture FIFO delays at least one eligible claim in 11 combinations. These counts measure test coverage. They cannot estimate how frequently real users will be affected.
+
+| Local recording | What varies | Result |
+| --- | --- | --- |
+| [Queue builds](fixtures/policies.json) | Batches, deadlines, atomic policy, exact decimal amounts | 6 holds, 3 passes |
+| [All 16](fixtures/eligibility.json) | Every subset of blocked recipients | 11 holds, 5 passes |
+| [Grant rounds](fixtures/grants.json) | Separate grant contract with its own interface and storage | 3 passes |
+
+The sets overlap. Each row starts fresh, so adding the delayed amounts would double-count claims. The grant contract is a second example built for this project. The local runner uses a Stellar Asset Contract in the SDK test environment. It mocks authorization during setup and repair and clears user authorization for payout calls. The [tests](test/matrix.test.ts) match the five recorded Testnet cases to local events, balances, reserves and paid flags at every call.
+
+## Compare two local builds
+
+With Node 24, Bash, Rust stable and [Stellar CLI](https://developers.stellar.org/docs/tools/cli) available, run the following after `npm ci`. The tested toolchain was rustc 1.100.1 with Stellar CLI 30.0.1. The CLI and Cargo may download dependencies on first use.
+
+```sh
+rustup target add wasm32v1-none
+npm run lab
+```
+
+This builds three contracts and runs 28 paired tests. It checks fresh observations against the local recordings. It prints the directory containing the new JSON files and Markdown summaries. Open a JSON file using **Build lab → Open local JSON**. The file is processed in the browser. To try your own amounts or deadline, download **Policies**, edit the JSON and pass its path as the third argument to `gate`.
+
+```sh
+# Compare two compatible builds. The intentionally blocking candidate exits 1.
+npm run gate -- .local/skip/review_queue.wasm .local/fifo/review_queue.wasm fixtures/policies.json
+
+# Use the second contract interface. The sample exits 0.
+npm run gate -- .local/skip/review_queue.wasm .local/grants/grant_round.wasm fixtures/grants.json grants
+
+# From a baseline checkout, compare the default build in another source tree.
+bash scripts/review-pr.sh ../candidate
+```
+
+For a payroll release, put the agreed batch size, deadline and blocked roles in the base branch. Inspect any newly late employees or existing violations in the review. Rebuild after the fix and look for a pass with the previously delayed claims marked `improved`. The [PR workflow](.github/workflows/review.yml) builds the base and head revisions separately and uses the base evaluator and policies. It writes a job summary without sending Stellar transactions. See the [integration guide](docs/integration.md) for setup, assumptions and adapter boundaries.
+
 ## Check the Testnet evidence
 
 The [first archive](evidence/archive.json) covers ledgers 6259785–6259798 on December 15, 2026 UTC. The [repeat](evidence/repeat/archive.json) uses a new issuer, contracts and accounts. Each contains 52 signed transaction envelopes with results and metadata, including 20 payout events. Both runs produced the same claim outcomes.
@@ -49,7 +89,7 @@ The [first archive](evidence/archive.json) covers ledgers 6259785–6259798 on D
 
 `npm run verify` queries the public Testnet RPC. `npm run verify -- evidence/repeat` checks the second archive. RPC history expires and Testnet resets can remove records. An unavailable transaction yields **RECHECK**. The archived demo remains usable. Offline checks establish consistency and source signatures. Only the live lookup corroborates inclusion independently.
 
-## Use the release check
+## Compare archived Testnet cases
 
 ```sh
 npm run compare -- evidence baseline split      # 0 · pass
@@ -60,9 +100,9 @@ npm run compare -- evidence baseline fifo evidence/repeat
 
 The last command compares across independent runs by logical claim ID. A hold is a review recommendation. The tool never merges a change. CI runs the two Rust variants, offline checks, exit-code assertions and report build. It does not submit transactions on pull requests.
 
-## Run a fresh experiment
+## Optional public Testnet experiment
 
-Use Bash, Node 24, Rust stable with the `wasm32v1-none` target and [Stellar CLI](https://developers.stellar.org/docs/tools/cli). Tested with rustc 1.100.1 and Stellar CLI 30.0.1. After `npm ci`, run the following.
+Use the local build prerequisites above. These commands publish contracts and transactions to Stellar Testnet.
 
 ```sh
 rustup target add wasm32v1-none
@@ -84,6 +124,6 @@ Read [the integration and verification guide](docs/integration.md) for the requi
 
 This is a controlled review fixture. It assumes four unique destinations, one issued asset, full funding and no outside transfers. The FIFO build intentionally reproduces a queue regression. Anyone can trigger processing, and the caller cannot redirect a payment. The example measures call counts. It makes no estimate of elapsed time or production risk. The evidence-gap interaction is simulated and explicitly labelled. The five archived scenarios used real Stellar Testnet transactions.
 
-An earlier AI-assisted practice project informed the architecture and scenario selection. PayoutDiff was implemented in this repository with Codex assistance. The deadline model, claim-level comparison, recovery checks, XDR replay, report and both recorded runs were built here. No source files, compiled contracts or transaction records were imported from the practice repository. The comparison uses two build variants of the same Rust source.
+An earlier AI-assisted practice project informed the architecture and scenario selection. PayoutDiff was implemented in this repository with Codex assistance. The deadline model, claim-level comparison, recovery checks, XDR replay, report and both recorded runs were built here. No source files, compiled contracts or transaction records were imported from the practice repository. The queue comparison uses two build variants of the same Rust source. The local grant example uses a separate implementation.
 
 [MIT license](LICENSE)

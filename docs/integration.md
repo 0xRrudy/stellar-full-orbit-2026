@@ -1,6 +1,47 @@
 # Reviewing a queue change
 
-## A practical workflow
+## Start with the local review
+
+The release owner defines a policy before comparing revisions. Suppose a payroll queue must settle every eligible claim within three processing calls, while the second recipient is temporarily unauthorized. Put this array in `payroll.json`.
+
+```json
+[
+  {
+    "name": "Payroll with B blocked",
+    "policy": "independent",
+    "batch": 2,
+    "deadline": 3,
+    "blocked": ["B"],
+    "amounts": ["10", "20", "30", "40"]
+  }
+]
+```
+
+Run `npm ci`, then `npm run lab` once to build the examples. Run the following from the baseline checkout.
+
+```sh
+npm run gate -- .local/skip/review_queue.wasm .local/fifo/review_queue.wasm payroll.json
+```
+
+The first call pays A. The baseline reaches C and D on the next call. The candidate stalls at B. The Markdown review identifies C and D and the 70 DEMO still owed to them. It excludes B’s 20 DEMO from the delay amount. The command saves both files in a new `.local/review-*/` directory even when the verdict is HOLD.
+
+![Per-claim, per-call inspection and the batch and deadline scenarios](build-lab.png)
+
+The [policy parser](../engine/scenarios.ts) accepts 1–24 uniquely named rows in a JSON array. Specify exactly four positive decimal strings with up to seven fractional digits and a total that fits an issued asset’s signed 64-bit units. Choose a batch of 1–4, a deadline of 1–8 calls and a subset of A–D. Atomic groups require batch 4. For the eligibility map, provide all 16 distinct subsets with identical remaining policy fields. A normal table is used for partial or mixed coverage.
+
+For each build and policy the [host](../examples/runner.rs) creates new accounts, a revocable Stellar Asset Contract and a funded instance. It observes committed transfer events, balances, the reserve and the stored paid mask. Only setup and issuer operations use mocked authorization. It restores all blocked recipients after the window, allows up to four recovery calls and then retries once. An invocation that aborts stops the local run with RECHECK. In particular an atomic refusal after earlier transfers rolls back the invocation. See [the rollback test](../src/test.rs).
+
+The baseline uses the queue interface below. The local `grants` candidate adapter supports the [second fixture](../fixtures/rewards/src/lib.rs) with constructor `(Vec<(Address, i128)>, Address)` and `distribute() -> u32`. It checks the returned mask against the stored `sent` value. This adapter requires independent claims and full scans. To add a new interface, implement its deployment, call and state checks in the host, extend the adapter selection and define supported policies. Preserve the independent event and balance checks.
+
+Local files contain module hashes, input policies and observed movements in the `payoutdiff.host.v1` format. The report accepts files up to 2 MB and recalculates the verdict from those inputs. A file can be edited. To establish that it describes the intended modules, build the reviewed revisions yourself, check their SHA-256 hashes and rerun the host. The local environment does not model fees, network congestion, finality or public signing.
+
+## Pull request checks
+
+Run `bash scripts/review-pr.sh ../candidate` from the baseline checkout after installing dependencies. Use clean checkouts with reviewed build scripts. The default `review_queue` package is built with each tree’s own Cargo lockfile. The check uses [the baseline policies](../fixtures/policies.json), executable and evaluator. Changing policy alongside the candidate cannot silently change those inputs in the standard workflow. As with any CI build, review changes to workflows and build scripts themselves.
+
+The GitHub workflow expects the baseline branch to already contain the runner. On pull requests it checks out both SHAs with read-only permissions and writes the verdict to the job summary. A first import into an empty repository needs to establish the baseline before this check can run. CI runs without wallet keys. Branch protection and any merge decision remain with the repository owner.
+
+## Optional Testnet review
 
 1. Keep the policy in [engine/plan.ts](../engine/plan.ts) under review. Use the same trusted evaluator for both builds. A policy change needs its own review.
 2. Build the two revisions you intend to compare. Record their hashes and source revisions. For this fixture, `bash scripts/build.sh` builds the default and FIFO variants.
