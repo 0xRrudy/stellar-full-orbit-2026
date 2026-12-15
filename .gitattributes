@@ -1,0 +1,4 @@
+# Archive hashes cover the exact UTF-8 bytes produced by the collector.
+evidence/**/archive.json text eol=lf
+evidence/**/SHA256SUMS text eol=lf
+*.sh text eol=lf

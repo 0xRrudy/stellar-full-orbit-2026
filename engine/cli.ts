@@ -73,7 +73,17 @@ function summary(a: Review, b: Review) {
     "| Claim | Due | Base | Candidate | Change |",
     "|---|---:|---|---|---|",
     ...roles.map((role, i) => {
-      const status = (r: Review) => (r.claims[i].onTime ? "Paid" : "Held");
+      const status = (r: Review) => {
+        const { received, due } = r.claims[i];
+        if (received === due) return "Paid";
+        if (received === "0") return "Held";
+        return (
+          units(received) +
+          (BigInt(received) < BigInt(due)
+            ? " received (partial)"
+            : " received (overpaid)")
+        );
+      };
       return (
         "| " +
         [role, units(amounts[i]), status(a), status(b), result.delta[i]].join(
@@ -82,6 +92,11 @@ function summary(a: Review, b: Review) {
         " |"
       );
     }),
+    "",
+    "Compared cases only · " +
+      a.digest.slice(0, 12) +
+      " → " +
+      b.digest.slice(0, 12),
     "",
     "Candidate after repair or final call · " +
       units(b.curve.at(-2)!) +

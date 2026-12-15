@@ -73,10 +73,66 @@ test("a missing event with full balances is inconclusive", () => {
   assert.equal(compare(baseline, r).newlyLate, null);
   assert.equal(compare(r, candidate).decision, "hold");
 });
-test("an atomic group may never be paid in parts", () => {
+test("a missing event cannot establish a partial atomic payment", () => {
   const t = run("atomic");
   t.steps[4].transfers.pop();
-  assert(assess(t).issues.includes("Partial atomic group"));
+  const r = assess(t);
+  assert.equal(r.verdict, "recheck");
+  assert.deepEqual(r.issues, []);
+  assert(r.gaps.includes("D ledger and events disagree"));
+});
+test("actual partial atomic settlement is a violation, even if completed later", () => {
+  const t = run("atomic");
+  const partial = structuredClone(t.steps[4]);
+  partial.hash = "simulated-partial";
+  partial.balances[3] = "0";
+  partial.reserve = "400000000";
+  partial.paid = 7;
+  partial.transfers.pop();
+  t.steps[4].transfers = t.steps[4].transfers.slice(3);
+  t.steps.splice(4, 0, partial);
+  const r = assess(t);
+  assert.equal(r.verdict, "hold");
+  assert.deepEqual(r.issues, ["Partial atomic group"]);
+  assert.deepEqual(r.gaps, []);
+});
+test("overpayment cannot offset or inflate another claim's shortfall", () => {
+  const t = run("baseline");
+  // A is ineligible. C receives 31 instead of 30 and D receives 39 instead of 40.
+  for (const s of t.steps) {
+    s.balances[2] = "310000000";
+    s.balances[3] = "390000000";
+    s.paid &= ~8;
+    for (const movement of s.transfers)
+      movement.amount = s.balances[movement.index];
+  }
+  const last = t.steps[4];
+  for (let i = 1; i < 4; i++)
+    t.steps.splice(-1, 0, {
+      ...last,
+      hash: "simulated-wait-" + i,
+      transfers: [],
+    });
+  const r = assess(t);
+  assert.equal(r.verdict, "hold");
+  assert(r.issues.includes("C overpaid"));
+  assert(!r.claims[2].late);
+  assert(r.claims[3].late);
+  assert.deepEqual(r.gaps, []);
+  assert.equal(compare(baseline, r).newlyLate, "10000000");
+});
+test("a partial payment is prohibited but only the unpaid amount is delayed", () => {
+  const t = run("baseline");
+  for (const s of t.steps.slice(0, 4)) {
+    s.balances[2] = "250000000";
+    s.reserve = "150000000";
+    s.paid &= ~4;
+  }
+  t.steps[0].transfers.find((m) => m.index === 2)!.amount = "250000000";
+  t.steps[4].transfers.push({ index: 2, amount: "50000000" });
+  const r = assess(t);
+  assert.equal(r.verdict, "hold");
+  assert.equal(compare(baseline, r).newlyLate, "50000000");
 });
 test("a second settlement on retry fails even with the original balances", () => {
   const t = run("fifo");

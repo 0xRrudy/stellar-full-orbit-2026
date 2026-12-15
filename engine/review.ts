@@ -75,12 +75,6 @@ export function assess(trace: Trace) {
       Array.isArray(step.transfers) && step.balances.length === roles.length,
       "Missing balances or events",
     );
-    if (
-      spec.atomic &&
-      step.transfers.length !== 0 &&
-      step.transfers.length !== roles.length
-    )
-      issues.add("Partial atomic group");
     if (step.phase === "retry" && step.transfers.length)
       issues.add("Additional transfer on retry");
     for (const movement of step.transfers) {
@@ -99,6 +93,14 @@ export function assess(trace: Trace) {
     }
     const balance = step.balances.map(integer);
     const total = balance.reduce((a, b) => a + b, 0n);
+    // The ledger establishes partial settlement. A missing event on its own
+    // is an evidence gap, even if three of the four receipts are present.
+    if (
+      spec.atomic &&
+      balance.some((value) => value > 0n) &&
+      !balance.every((value, i) => value === BigInt(amounts[i]))
+    )
+      issues.add("Partial atomic group");
     const held = integer(step.reserve);
     if (total + held !== capital) issues.add("Funds do not balance");
     let liabilities = 0n;
@@ -107,7 +109,8 @@ export function assess(trace: Trace) {
         gaps.add(roles[i] + " ledger and events disagree");
       const closed = (step.paid & (1 << i)) !== 0;
       if (!closed) liabilities += BigInt(amounts[i]);
-      if (closed !== (received === BigInt(amounts[i])))
+      const paidInFull = received >= BigInt(amounts[i]);
+      if (closed !== paidInFull)
         issues.add(roles[i] + " settlement state differs from balance");
       if (received > BigInt(amounts[i])) issues.add(roles[i] + " overpaid");
     }
@@ -119,14 +122,19 @@ export function assess(trace: Trace) {
   const final = recovery.at(-1) ?? end;
   const claims = roles.map((role, i) => {
     const due = amounts[i];
-    const onTime = end.balances[i] === due;
-    const settled = final.balances[i] === due;
+    const received = end.balances[i];
+    // Overpayment is a separate violation. Keep it out of the late amount.
+    const onTime = BigInt(received) >= BigInt(due);
+    const shortfall = onTime ? "0" : String(BigInt(due) - BigInt(received));
+    const settled = BigInt(final.balances[i]) >= BigInt(due);
     if (!settled && recovery.length < limit && spec.frozen)
       gaps.add("Incomplete recovery");
     else if (!settled) issues.add("Incomplete final settlement");
     return {
       role,
       due,
+      received,
+      shortfall,
       required: mandatory[i],
       onTime,
       settled,
@@ -171,7 +179,7 @@ export function compare(a: Review, b: Review) {
     return c.late ? "new" : "on time";
   });
   const late = b.claims.reduce(
-    (sum, c, i) => (delta[i] === "new" ? sum + BigInt(c.due) : sum),
+    (sum, c, i) => (delta[i] === "new" ? sum + BigInt(c.shortfall) : sum),
     0n,
   );
   return {
