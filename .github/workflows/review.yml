@@ -25,6 +25,7 @@ jobs:
         run: |
           npm test
           npm run demo
+          npm run demo -- evidence/repeat
           npm run portable
       - name: Confirm pass, hold and recheck exit codes
         run: |
@@ -58,7 +59,8 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - name: Install build tools
+      - &install-stellar
+        name: Install build tools
         run: |
           rustup update stable --no-self-update
           rustup default stable
@@ -75,3 +77,24 @@ jobs:
         run: |
           npm ci
           bash scripts/review-pr.sh ../candidate
+
+  local-host:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - *install-stellar
+      - name: Build and compare the four local WASMs
+        run: |
+          npm ci
+          npm run lab
+          npm run merkle
+          npm run payroll
+          cat .local/payroll-*/summary.md >> "$GITHUB_STEP_SUMMARY"
