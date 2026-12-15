@@ -1,8 +1,12 @@
+import { validateDispatch, upstreamLink, type Dispatch } from "./dispatch.js";
 import { compare, evaluate, units } from "./review.js";
 import { roles } from "./plan.js";
 import { parseScenarios, valid, type Observation } from "./scenarios.js";
 
-export type ModuleRef = { adapter: "queue" | "grants"; sha256: string };
+export type ModuleRef = {
+  adapter: "queue" | "grants" | Dispatch;
+  sha256: string;
+};
 export type Recording = {
   format: "payoutdiff.host.v1";
   builds: [ModuleRef, ModuleRef];
@@ -20,12 +24,21 @@ export function reviewMatrix(input: unknown) {
   );
   for (const build of raw.builds) {
     valid(
-      ["queue", "grants"].includes(build.adapter) &&
+      build &&
+        ["queue", "grants", "rotate", "retry-first"].includes(build.adapter) &&
         typeof build.sha256 === "string" &&
         /^[a-f0-9]{64}$/.test(build.sha256),
       "Invalid module reference",
     );
   }
+  const [left, right] = raw.builds;
+  const dispatch = left.adapter === "rotate" && right.adapter === "retry-first";
+  valid(
+    dispatch
+      ? left.sha256 === right.sha256
+      : left.adapter === "queue" && ["grants", "queue"].includes(right.adapter),
+    "Incompatible module pair",
+  );
   const scenarios = parseScenarios(raw.scenarios);
   valid(
     Array.isArray(raw.observations) &&
@@ -45,6 +58,17 @@ export function reviewMatrix(input: unknown) {
     );
     const a = evaluate(policy, pair[0]),
       b = evaluate(policy, pair[1]);
+    if (dispatch) {
+      const root = validateDispatch(pair[0], policy, "rotate");
+      valid(
+        root === validateDispatch(pair[1], policy, "retry-first"),
+        "Paired Merkle roots differ",
+      );
+    } else
+      valid(
+        pair.every((steps) => steps.every((s) => s.claim === undefined)),
+        "Unexpected claim annotations",
+      );
     const diff = compare(a, b);
     return { name, policy, base: a, candidate: b, steps: pair, ...diff };
   });
@@ -52,7 +76,7 @@ export function reviewMatrix(input: unknown) {
   const gaps = cases.filter((c) => c.decision === "recheck").length;
   const regressions = cases.filter((c) => c.delta.includes("new")).length;
   const decision = holds ? "hold" : gaps ? "recheck" : "pass";
-  return { raw, cases, decision, holds, gaps, regressions };
+  return { raw, cases, decision, holds, gaps, regressions, dispatch };
 }
 export type Matrix = ReturnType<typeof reviewMatrix>;
 export type Row = Matrix["cases"][number];
@@ -72,7 +96,19 @@ export function matrixMarkdown(matrix: Matrix) {
     "",
     "Candidate (" + b.adapter + ") `" + b.sha256 + "`",
     "",
-    "| Scenario | Calls | Blocked | Base paid | Candidate paid | Newly late | Verdict |",
+    ...(matrix.dispatch
+      ? [
+          "The same Merkle distribution WASM was used twice. Only the local dispatch order changed. Refused attempts count toward this deadline.",
+          "",
+          "[Reference contract](" +
+            upstreamLink +
+            ") · Local scheduling experiment",
+          "",
+        ]
+      : []),
+    "| Scenario | " +
+      (matrix.dispatch ? "Attempts" : "Calls") +
+      " | Blocked | Base paid | Candidate paid | Newly late | Verdict |",
     "| --- | ---: | --- | ---: | ---: | --- | --- |",
   ];
   const details: string[] = [];

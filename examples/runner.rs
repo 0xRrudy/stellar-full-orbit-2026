@@ -1,5 +1,6 @@
 //! Local, ephemeral Soroban host. No RPC, account secrets or network submission.
 //! Accept a pair of WASMs and a policy array on stdin. Emit observations, never verdicts.
+mod merkle;
 use review_queue::{Queue, ReviewQueueClient};
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -196,10 +197,23 @@ fn run(wasm: &[u8], adapter: Adapter, spec: &Scenario) -> Value {
 fn main() {
     let args: std::vec::Vec<_> = env::args().skip(1).collect();
     assert_eq!(args.len(), 4, "BASE.wasm queue CANDIDATE.wasm queue|grants");
-    let inputs: [_; 2] =
-        [0, 2].map(|i| (fs::read(&args[i]).unwrap(), Adapter::resolve(&args[i + 1])));
     let specs: std::vec::Vec<Scenario> = serde_json::from_reader(io::stdin()).unwrap();
     assert!((1..=24).contains(&specs.len()));
+    if args[1] == "rotate" && args[3] == "retry-first" {
+        assert_eq!(
+            args[0], args[2],
+            "Use the same contract for both dispatchers"
+        );
+        let wasm = fs::read(&args[0]).unwrap();
+        let output: std::vec::Vec<_> = specs
+            .iter()
+            .map(|spec| [false, true].map(|retry| merkle::run(&wasm, spec, retry)))
+            .collect();
+        println!("{}", serde_json::to_string(&output).unwrap());
+        return;
+    }
+    let inputs: [_; 2] =
+        [0, 2].map(|i| (fs::read(&args[i]).unwrap(), Adapter::resolve(&args[i + 1])));
     let mut output = std::vec::Vec::new();
     for spec in &specs {
         let pair = inputs

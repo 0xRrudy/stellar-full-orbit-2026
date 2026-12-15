@@ -1,4 +1,5 @@
-import { verifyLocalRun } from "./reference.js";
+import assert from "node:assert/strict";
+import { referenceExamples, verifyLocalRun } from "./reference.js";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
@@ -41,13 +42,22 @@ function run(
   valid(statSync(source).size <= 65536, "Policy too large");
   const scenarios = JSON.parse(readFileSync(source, "utf8"));
   const specs = parseScenarios(scenarios);
+  const dispatch = adapter === "retry-first";
+  if (dispatch)
+    valid(
+      specs.every(
+        (s) =>
+          !s.policy.atomic && s.policy.batch === 1 && s.policy.deadline === 4,
+      ),
+      "Merkle distribution requires independent claims, batch 1 and deadline 4",
+    );
   if (adapter === "grants")
     valid(
       specs.every((s) => !s.policy.atomic && s.policy.batch === 4),
       "Grants require an independent full scan",
     );
   const builds: [ModuleRef, ModuleRef] = [
-    checkBuild(base, "queue"),
+    checkBuild(base, dispatch ? "rotate" : "queue"),
     checkBuild(candidate, adapter),
   ];
   const proc = spawnSync(
@@ -60,7 +70,7 @@ function run(
       "runner",
       "--",
       base,
-      "queue",
+      builds[0].adapter,
       candidate,
       adapter,
     ],
@@ -96,7 +106,38 @@ function run(
 try {
   const [cmd, ...args] = process.argv.slice(2);
   mkdirSync(".local", { recursive: true });
-  if (cmd === "demo") {
+  if (cmd === "merkle") {
+    valid(args.length <= 1, "Usage: npm run merkle -- [policies.json]");
+    const path = join(mkdtempSync(".local/dispatch-"), "merkle");
+    const wasm = ".local/merkle/soroban_merkle_distribution_contract.wasm";
+    const review = run(
+      wasm,
+      wasm,
+      args[0] ?? "fixtures/merkle.json",
+      "retry-first",
+      path,
+    );
+    console.log("Recording saved in " + path + ".json");
+    if (args.length) {
+      process.exitCode =
+        review.decision === "pass" ? 0 : review.decision === "hold" ? 1 : 2;
+    } else {
+      const expected = referenceExamples().merkle.raw;
+      assert.deepEqual(review.raw.scenarios, expected.scenarios);
+      assert.deepEqual(
+        review.raw.observations,
+        expected.observations,
+        "Merkle example differs from the archived observations",
+      );
+      if (review.raw.builds[0].sha256 !== expected.builds[0].sha256)
+        console.log(
+          "The WASM hash changed. All observed attempts still match.",
+        );
+      console.log(
+        "Dispatcher example reproduced. The retry-first policy remains on hold.",
+      );
+    }
+  } else if (cmd === "demo") {
     const baseline = ".local/skip/review_queue.wasm";
     const dir = mkdtempSync(".local/lab-");
     const first = run(

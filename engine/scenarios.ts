@@ -10,6 +10,7 @@ export type Policy = {
 };
 export type Scenario = { name: string; policy: Policy };
 export type Observation = {
+  claim?: import("./dispatch.js").Attempt;
   phase: "window" | "recovery" | "retry";
   transfers: { index: number; amount: string }[];
   balances: string[];

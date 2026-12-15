@@ -26,6 +26,8 @@ export function referenceExamples() {
   const queue = reference("queue", "policies", 9, 6);
   const grants = reference("grants", "grants", 3, 0);
   const eligibility = reference("eligibility", "eligibility", 16, 11);
+  const merkle = reference("merkle", "merkle", 16, 11);
+  assert(merkle.dispatch && byEligibility(merkle));
   const order = byEligibility(eligibility);
   assert(order, "Incomplete coverage of trustline eligibility");
   assert.deepEqual(queue.raw.builds, eligibility.raw.builds);
@@ -34,7 +36,7 @@ export function referenceExamples() {
     units(eligibility.cases[order[mask]].newlyLate!),
   );
   assert.deepEqual(amounts, ["90", "70", "40", "0"]);
-  return { queue, grants, eligibility, amounts };
+  return { queue, grants, eligibility, amounts, merkle };
 }
 
 export function verifyLocalRun(

@@ -22,6 +22,7 @@
     "portable": "npm run build && node scripts/portable.mjs",
     "compare:testnet": "bash scripts/compare.sh",
     "lab": "bash scripts/build.sh && tsx engine/run-local.ts demo",
+    "merkle": "bash scripts/merkle.sh",
     "gate": "tsx engine/run-local.ts gate"
   },
   "dependencies": {

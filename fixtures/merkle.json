@@ -1,0 +1,18 @@
+[
+  {"name":"All eligible","policy":"independent","batch":1,"deadline":4,"blocked":[],"amounts":["10","20","30","40"]},
+  {"name":"Blocked A","policy":"independent","batch":1,"deadline":4,"blocked":["A"],"amounts":["10","20","30","40"]},
+  {"name":"Blocked B","policy":"independent","batch":1,"deadline":4,"blocked":["B"],"amounts":["10","20","30","40"]},
+  {"name":"Blocked AB","policy":"independent","batch":1,"deadline":4,"blocked":["A","B"],"amounts":["10","20","30","40"]},
+  {"name":"Blocked C","policy":"independent","batch":1,"deadline":4,"blocked":["C"],"amounts":["10","20","30","40"]},
+  {"name":"Blocked AC","policy":"independent","batch":1,"deadline":4,"blocked":["A","C"],"amounts":["10","20","30","40"]},
+  {"name":"Blocked BC","policy":"independent","batch":1,"deadline":4,"blocked":["B","C"],"amounts":["10","20","30","40"]},
+  {"name":"Blocked ABC","policy":"independent","batch":1,"deadline":4,"blocked":["A","B","C"],"amounts":["10","20","30","40"]},
+  {"name":"Blocked D","policy":"independent","batch":1,"deadline":4,"blocked":["D"],"amounts":["10","20","30","40"]},
+  {"name":"Blocked AD","policy":"independent","batch":1,"deadline":4,"blocked":["A","D"],"amounts":["10","20","30","40"]},
+  {"name":"Blocked BD","policy":"independent","batch":1,"deadline":4,"blocked":["B","D"],"amounts":["10","20","30","40"]},
+  {"name":"Blocked ABD","policy":"independent","batch":1,"deadline":4,"blocked":["A","B","D"],"amounts":["10","20","30","40"]},
+  {"name":"Blocked CD","policy":"independent","batch":1,"deadline":4,"blocked":["C","D"],"amounts":["10","20","30","40"]},
+  {"name":"Blocked ACD","policy":"independent","batch":1,"deadline":4,"blocked":["A","C","D"],"amounts":["10","20","30","40"]},
+  {"name":"Blocked BCD","policy":"independent","batch":1,"deadline":4,"blocked":["B","C","D"],"amounts":["10","20","30","40"]},
+  {"name":"Blocked ABCD","policy":"independent","batch":1,"deadline":4,"blocked":["A","B","C","D"],"amounts":["10","20","30","40"]}
+]

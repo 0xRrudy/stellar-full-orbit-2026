@@ -209,7 +209,7 @@ async function main() {
   report.runs.forEach(describe);
   console.log(summary(select(report, "baseline"), select(report, "fifo")));
   selfTest(report);
-  const { queue, grants, eligibility, amounts } = referenceExamples();
+  const { queue, grants, eligibility, amounts, merkle } = referenceExamples();
   console.log("\nLocal Soroban recordings · replay only");
   console.log(
     "Queue policies ·",
@@ -231,6 +231,13 @@ async function main() {
     "DEMO newly late",
   );
   console.log("Grant adapter ·", grants.cases.length, "paired tests passed");
+  console.log(
+    "Stellar Merkle example · same WASM, two dispatchers ·",
+    merkle.regressions,
+    "of",
+    merkle.cases.length,
+    "with new delays",
+  );
   console.log("Report · npm run dev → Build lab → All 16");
   console.log("Demo checks passed. The FIFO candidate remains on hold.");
 }

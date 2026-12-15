@@ -1,0 +1,5346 @@
+{
+  "format": "payoutdiff.host.v1",
+  "builds": [
+    {
+      "sha256": "c10bd740a1b6cf53388bc0b8c7815faa86a7c206cd759364910692efeba000e3",
+      "adapter": "rotate"
+    },
+    {
+      "sha256": "c10bd740a1b6cf53388bc0b8c7815faa86a7c206cd759364910692efeba000e3",
+      "adapter": "retry-first"
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "All eligible",
+      "policy": "independent",
+      "batch": 1,
+      "deadline": 4,
+      "blocked": [],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked A",
+      "policy": "independent",
+      "batch": 1,
+      "deadline": 4,
+      "blocked": [
+        "A"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked B",
+      "policy": "independent",
+      "batch": 1,
+      "deadline": 4,
+      "blocked": [
+        "B"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked AB",
+      "policy": "independent",
+      "batch": 1,
+      "deadline": 4,
+      "blocked": [
+        "A",
+        "B"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked C",
+      "policy": "independent",
+      "batch": 1,
+      "deadline": 4,
+      "blocked": [
+        "C"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked AC",
+      "policy": "independent",
+      "batch": 1,
+      "deadline": 4,
+      "blocked": [
+        "A",
+        "C"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked BC",
+      "policy": "independent",
+      "batch": 1,
+      "deadline": 4,
+      "blocked": [
+        "B",
+        "C"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked ABC",
+      "policy": "independent",
+      "batch": 1,
+      "deadline": 4,
+      "blocked": [
+        "A",
+        "B",
+        "C"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked D",
+      "policy": "independent",
+      "batch": 1,
+      "deadline": 4,
+      "blocked": [
+        "D"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked AD",
+      "policy": "independent",
+      "batch": 1,
+      "deadline": 4,
+      "blocked": [
+        "A",
+        "D"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked BD",
+      "policy": "independent",
+      "batch": 1,
+      "deadline": 4,
+      "blocked": [
+        "B",
+        "D"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked ABD",
+      "policy": "independent",
+      "batch": 1,
+      "deadline": 4,
+      "blocked": [
+        "A",
+        "B",
+        "D"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked CD",
+      "policy": "independent",
+      "batch": 1,
+      "deadline": 4,
+      "blocked": [
+        "C",
+        "D"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked ACD",
+      "policy": "independent",
+      "batch": 1,
+      "deadline": 4,
+      "blocked": [
+        "A",
+        "C",
+        "D"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked BCD",
+      "policy": "independent",
+      "batch": 1,
+      "deadline": 4,
+      "blocked": [
+        "B",
+        "C",
+        "D"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked ABCD",
+      "policy": "independent",
+      "batch": 1,
+      "deadline": 4,
+      "blocked": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    }
+  ],
+  "observations": [
+    [
+      [
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "window",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "window",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "window",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "window",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 2,
+          "phase": "window",
+          "reserve": "800000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 6,
+          "phase": "window",
+          "reserve": "500000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 14,
+          "phase": "window",
+          "reserve": "100000000",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "recovery",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 3,
+          "phase": "recovery",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "recovery",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 5,
+          "phase": "window",
+          "reserve": "600000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 13,
+          "phase": "window",
+          "reserve": "200000000",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 3,
+          "phase": "recovery",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "recovery",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 4,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 12,
+          "phase": "window",
+          "reserve": "300000000",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 13,
+          "phase": "recovery",
+          "reserve": "200000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "recovery",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 3,
+          "phase": "recovery",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "recovery",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 11,
+          "phase": "window",
+          "reserve": "300000000",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "recovery",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 2,
+          "phase": "window",
+          "reserve": "800000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 2,
+          "phase": "window",
+          "reserve": "800000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "0",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 10,
+          "phase": "window",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 11,
+          "phase": "recovery",
+          "reserve": "300000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "recovery",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 3,
+          "phase": "recovery",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "recovery",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 9,
+          "phase": "window",
+          "reserve": "500000000",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 11,
+          "phase": "recovery",
+          "reserve": "300000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 3,
+          "phase": "recovery",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "recovery",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 8,
+          "phase": "window",
+          "reserve": "600000000",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 9,
+          "phase": "recovery",
+          "reserve": "500000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 11,
+          "phase": "recovery",
+          "reserve": "300000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "recovery",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 3,
+          "phase": "recovery",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "recovery",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "window",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 7,
+          "phase": "window",
+          "reserve": "400000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "window",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 7,
+          "phase": "window",
+          "reserve": "400000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 2,
+          "phase": "window",
+          "reserve": "800000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 6,
+          "phase": "window",
+          "reserve": "500000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 6,
+          "phase": "window",
+          "reserve": "500000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "recovery",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "recovery",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 3,
+          "phase": "recovery",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "recovery",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 5,
+          "phase": "window",
+          "reserve": "600000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 5,
+          "phase": "window",
+          "reserve": "600000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "recovery",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 3,
+          "phase": "recovery",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "recovery",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 4,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 4,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 5,
+          "phase": "recovery",
+          "reserve": "600000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "recovery",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "recovery",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 3,
+          "phase": "recovery",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "recovery",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "recovery",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "recovery",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 2,
+          "phase": "window",
+          "reserve": "800000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 2,
+          "phase": "window",
+          "reserve": "800000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 2,
+          "phase": "window",
+          "reserve": "800000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 3,
+          "phase": "recovery",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "recovery",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "recovery",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 3,
+          "phase": "recovery",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "recovery",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 3,
+          "phase": "recovery",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "recovery",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 3,
+          "phase": "recovery",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "recovery",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "recovery",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 3,
+          "phase": "recovery",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "recovery",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": false,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "blocked"
+          },
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 1,
+          "phase": "recovery",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 1,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 3,
+          "phase": "recovery",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 2,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 7,
+          "phase": "recovery",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 3,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "paid"
+          },
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "claim": {
+            "authorized": true,
+            "index": 0,
+            "root": "1ebd86b7ce42bdf87800daf06ada305ceb4c782d411b37a10fb8059199a8e200",
+            "status": "already-claimed"
+          },
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ]
+  ]
+}

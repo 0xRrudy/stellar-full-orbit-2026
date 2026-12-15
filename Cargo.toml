@@ -33,5 +33,6 @@ fifo = []
 
 [workspace]
 members = ["fixtures/rewards"]
+exclude = ["third_party/stellar/merkle_distribution"]
 default-members = ["."]
 resolver = "2"
