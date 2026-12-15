@@ -125,3 +125,26 @@ export function matrixMarkdown(matrix: Matrix) {
     "",
   ].join("\n");
 }
+
+// Only switch between independently recorded observations. No interpolation.
+export function byEligibility(matrix: Matrix) {
+  if (matrix.cases.length !== 16) return null;
+  const first = matrix.cases[0].policy;
+  const lookup = new Map<number, number>();
+  for (const [i, { policy: p }] of matrix.cases.entries()) {
+    if (
+      p.atomic !== first.atomic ||
+      p.batch !== first.batch ||
+      p.deadline !== first.deadline ||
+      p.amounts.join() !== first.amounts.join()
+    )
+      return null;
+    const mask = p.blocked.reduce(
+      (bits, blocked, bit) => (blocked ? bits | (1 << bit) : bits),
+      0,
+    );
+    if (lookup.has(mask)) return null;
+    lookup.set(mask, i);
+  }
+  return Array.from({ length: 16 }, (_, mask) => lookup.get(mask)!);
+}

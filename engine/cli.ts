@@ -1,3 +1,4 @@
+import { referenceExamples } from "./reference.js";
 import assert from "node:assert/strict";
 import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -208,6 +209,29 @@ async function main() {
   report.runs.forEach(describe);
   console.log(summary(select(report, "baseline"), select(report, "fifo")));
   selfTest(report);
+  const { queue, grants, eligibility, amounts } = referenceExamples();
+  console.log("\nLocal Soroban recordings · replay only");
+  console.log(
+    "Queue policies ·",
+    queue.holds,
+    "holds in",
+    queue.cases.length,
+    "paired tests",
+  );
+  console.log(
+    "Eligibility ·",
+    eligibility.regressions,
+    "of",
+    eligibility.cases.length,
+    "combinations delayed additional claims",
+  );
+  console.log(
+    "Blocked A / B / C / D individually ·",
+    amounts.join(" / "),
+    "DEMO newly late",
+  );
+  console.log("Grant adapter ·", grants.cases.length, "paired tests passed");
+  console.log("Report · npm run dev → Build lab → All 16");
   console.log("Demo checks passed. The FIFO candidate remains on hold.");
 }
 main().catch((err) => {

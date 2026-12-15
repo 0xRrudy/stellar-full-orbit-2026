@@ -1,0 +1,3213 @@
+{
+  "format": "payoutdiff.host.v1",
+  "builds": [
+    {
+      "sha256": "ed959c7ba87f077234c27d13e0da6650bf574e3617878c36712911f1290bff2b",
+      "adapter": "queue"
+    },
+    {
+      "sha256": "c14f3a989a039b9453815375972e3d71595b9379051a74b2fdbe754bae051fb2",
+      "adapter": "queue"
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "All eligible",
+      "policy": "independent",
+      "batch": 4,
+      "deadline": 4,
+      "blocked": [],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked A",
+      "policy": "independent",
+      "batch": 4,
+      "deadline": 4,
+      "blocked": [
+        "A"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked B",
+      "policy": "independent",
+      "batch": 4,
+      "deadline": 4,
+      "blocked": [
+        "B"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked AB",
+      "policy": "independent",
+      "batch": 4,
+      "deadline": 4,
+      "blocked": [
+        "A",
+        "B"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked C",
+      "policy": "independent",
+      "batch": 4,
+      "deadline": 4,
+      "blocked": [
+        "C"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked AC",
+      "policy": "independent",
+      "batch": 4,
+      "deadline": 4,
+      "blocked": [
+        "A",
+        "C"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked BC",
+      "policy": "independent",
+      "batch": 4,
+      "deadline": 4,
+      "blocked": [
+        "B",
+        "C"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked ABC",
+      "policy": "independent",
+      "batch": 4,
+      "deadline": 4,
+      "blocked": [
+        "A",
+        "B",
+        "C"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked D",
+      "policy": "independent",
+      "batch": 4,
+      "deadline": 4,
+      "blocked": [
+        "D"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked AD",
+      "policy": "independent",
+      "batch": 4,
+      "deadline": 4,
+      "blocked": [
+        "A",
+        "D"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked BD",
+      "policy": "independent",
+      "batch": 4,
+      "deadline": 4,
+      "blocked": [
+        "B",
+        "D"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked ABD",
+      "policy": "independent",
+      "batch": 4,
+      "deadline": 4,
+      "blocked": [
+        "A",
+        "B",
+        "D"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked CD",
+      "policy": "independent",
+      "batch": 4,
+      "deadline": 4,
+      "blocked": [
+        "C",
+        "D"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked ACD",
+      "policy": "independent",
+      "batch": 4,
+      "deadline": 4,
+      "blocked": [
+        "A",
+        "C",
+        "D"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked BCD",
+      "policy": "independent",
+      "batch": 4,
+      "deadline": 4,
+      "blocked": [
+        "B",
+        "C",
+        "D"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    },
+    {
+      "name": "Blocked ABCD",
+      "policy": "independent",
+      "batch": 4,
+      "deadline": 4,
+      "blocked": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "amounts": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ]
+    }
+  ],
+  "observations": [
+    [
+      [
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "window",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "window",
+          "reserve": "0",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "window",
+          "reserve": "0",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "window",
+          "reserve": "0",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "window",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "window",
+          "reserve": "0",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "window",
+          "reserve": "0",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "window",
+          "reserve": "0",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 14,
+          "phase": "window",
+          "reserve": "100000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 14,
+          "phase": "window",
+          "reserve": "100000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 14,
+          "phase": "window",
+          "reserve": "100000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 14,
+          "phase": "window",
+          "reserve": "100000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 13,
+          "phase": "window",
+          "reserve": "200000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 13,
+          "phase": "window",
+          "reserve": "200000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 13,
+          "phase": "window",
+          "reserve": "200000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 13,
+          "phase": "window",
+          "reserve": "200000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 12,
+          "phase": "window",
+          "reserve": "300000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 12,
+          "phase": "window",
+          "reserve": "300000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 12,
+          "phase": "window",
+          "reserve": "300000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 12,
+          "phase": "window",
+          "reserve": "300000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "400000000"
+          ],
+          "paid": 11,
+          "phase": "window",
+          "reserve": "300000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "400000000"
+          ],
+          "paid": 11,
+          "phase": "window",
+          "reserve": "300000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "400000000"
+          ],
+          "paid": 11,
+          "phase": "window",
+          "reserve": "300000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "400000000"
+          ],
+          "paid": 11,
+          "phase": "window",
+          "reserve": "300000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "0",
+            "400000000"
+          ],
+          "paid": 10,
+          "phase": "window",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "0",
+            "400000000"
+          ],
+          "paid": 10,
+          "phase": "window",
+          "reserve": "400000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "0",
+            "400000000"
+          ],
+          "paid": 10,
+          "phase": "window",
+          "reserve": "400000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "0",
+            "400000000"
+          ],
+          "paid": 10,
+          "phase": "window",
+          "reserve": "400000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "400000000"
+          ],
+          "paid": 9,
+          "phase": "window",
+          "reserve": "500000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "400000000"
+          ],
+          "paid": 9,
+          "phase": "window",
+          "reserve": "500000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "400000000"
+          ],
+          "paid": 9,
+          "phase": "window",
+          "reserve": "500000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "400000000"
+          ],
+          "paid": 9,
+          "phase": "window",
+          "reserve": "500000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "400000000"
+          ],
+          "paid": 8,
+          "phase": "window",
+          "reserve": "600000000",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "400000000"
+          ],
+          "paid": 8,
+          "phase": "window",
+          "reserve": "600000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "400000000"
+          ],
+          "paid": 8,
+          "phase": "window",
+          "reserve": "600000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "400000000"
+          ],
+          "paid": 8,
+          "phase": "window",
+          "reserve": "600000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "paid": 7,
+          "phase": "window",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "paid": 7,
+          "phase": "window",
+          "reserve": "400000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "paid": 7,
+          "phase": "window",
+          "reserve": "400000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "paid": 7,
+          "phase": "window",
+          "reserve": "400000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "paid": 7,
+          "phase": "window",
+          "reserve": "400000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "paid": 7,
+          "phase": "window",
+          "reserve": "400000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "paid": 7,
+          "phase": "window",
+          "reserve": "400000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "paid": 7,
+          "phase": "window",
+          "reserve": "400000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "paid": 6,
+          "phase": "window",
+          "reserve": "500000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "paid": 6,
+          "phase": "window",
+          "reserve": "500000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "paid": 6,
+          "phase": "window",
+          "reserve": "500000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "300000000",
+            "0"
+          ],
+          "paid": 6,
+          "phase": "window",
+          "reserve": "500000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "300000000",
+            "0"
+          ],
+          "paid": 5,
+          "phase": "window",
+          "reserve": "600000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "300000000",
+            "0"
+          ],
+          "paid": 5,
+          "phase": "window",
+          "reserve": "600000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "300000000",
+            "0"
+          ],
+          "paid": 5,
+          "phase": "window",
+          "reserve": "600000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "300000000",
+            "0"
+          ],
+          "paid": 5,
+          "phase": "window",
+          "reserve": "600000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "300000000",
+            "0"
+          ],
+          "paid": 4,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            }
+          ]
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "300000000",
+            "0"
+          ],
+          "paid": 4,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "300000000",
+            "0"
+          ],
+          "paid": 4,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "300000000",
+            "0"
+          ],
+          "paid": 4,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "paid": 3,
+          "phase": "window",
+          "reserve": "700000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "300000000",
+              "index": 2
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "paid": 2,
+          "phase": "window",
+          "reserve": "800000000",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "paid": 2,
+          "phase": "window",
+          "reserve": "800000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "paid": 2,
+          "phase": "window",
+          "reserve": "800000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "200000000",
+            "0",
+            "0"
+          ],
+          "paid": 2,
+          "phase": "window",
+          "reserve": "800000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 1,
+          "phase": "window",
+          "reserve": "900000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ],
+      [
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "paid": 0,
+          "phase": "window",
+          "reserve": "1000000000",
+          "transfers": []
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "recovery",
+          "reserve": "0",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "index": 0
+            },
+            {
+              "amount": "200000000",
+              "index": 1
+            },
+            {
+              "amount": "300000000",
+              "index": 2
+            },
+            {
+              "amount": "400000000",
+              "index": 3
+            }
+          ]
+        },
+        {
+          "balances": [
+            "100000000",
+            "200000000",
+            "300000000",
+            "400000000"
+          ],
+          "paid": 15,
+          "phase": "retry",
+          "reserve": "0",
+          "transfers": []
+        }
+      ]
+    ]
+  ]
+}

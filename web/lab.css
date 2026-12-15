@@ -361,3 +361,108 @@ button.labrow:focus-visible {
     font-size: 10px;
   }
 }
+.labmap {
+  padding: 16px 22px 20px;
+  font-size: 12px;
+}
+.labmap .cardhead button {
+  color: var(--link);
+  font-weight: 570;
+}
+.labmap p {
+  margin: 2px 0;
+}
+.rolebuttons,
+.maptiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.rolebuttons {
+  margin: 16px 0;
+}
+.rolebuttons button {
+  justify-content: center;
+  padding: 11px 3px;
+  color: var(--teal);
+  border: 1px solid #a6dcd3;
+  border-radius: 8px;
+}
+.rolebuttons button[aria-pressed="true"] {
+  color: var(--red);
+  border-color: #f7a692;
+  background: #fff6f0;
+}
+.rolebuttons b {
+  font-size: 14px;
+}
+.mapresult,
+.maplabels {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.mapresult {
+  background: var(--dark);
+  color: white;
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-size: 14px;
+}
+.mapresult span {
+  color: #80ead6;
+  font-weight: 680;
+}
+.maplabels {
+  margin: 22px 1px 9px;
+  color: var(--sub);
+}
+.maptiles {
+  margin-bottom: 14px;
+}
+.maptiles button {
+  padding: 9px 13px;
+  border-radius: 8px;
+  justify-content: space-between;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.maptiles button:hover,
+.rolebuttons button:hover {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.maptiles button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--dark);
+}
+.maptiles button b {
+  font-size: 16px;
+}
+.maptiles span {
+  font-size: 11px;
+  font-weight: 580;
+}
+@media (max-width: 650px) {
+  .labmap {
+    padding: 12px;
+  }
+  .maptiles,
+  .rolebuttons {
+    gap: 5px;
+  }
+  .maptiles button,
+  .rolebuttons button {
+    flex-direction: column;
+    gap: 0;
+    padding: 5px 1px;
+    font-size: 10px;
+  }
+  .mapresult {
+    font-size: 12px;
+    padding: 12px;
+  }
+  .labcontrol .toggle {
+    flex-wrap: wrap;
+  }
+}

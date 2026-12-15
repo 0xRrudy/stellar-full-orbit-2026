@@ -9,12 +9,14 @@ import {
 } from "lucide-react";
 import {
   reviewMatrix,
+  byEligibility,
   matrixMarkdown,
   type Row,
   type Matrix,
 } from "../engine/matrix";
 import { units } from "../engine/review";
 import { roles } from "../engine/plan";
+import eligibility from "../fixtures/recordings/eligibility.json";
 import queue from "../fixtures/recordings/queue.json";
 import grants from "../fixtures/recordings/grants.json";
 import { CopyValue, short } from "./common";
@@ -22,6 +24,7 @@ import "./lab.css";
 
 const samples = [
   { label: "Queue builds", matrix: reviewMatrix(queue) },
+  { label: "All 16", matrix: reviewMatrix(eligibility) },
   { label: "Grant rounds", matrix: reviewMatrix(grants) },
 ];
 
@@ -181,8 +184,97 @@ function Detail({ row }: { row: Row }) {
     </section>
   );
 }
+function EligibilityMap({
+  matrix,
+  order,
+  selected,
+  select,
+}: {
+  matrix: Matrix;
+  order: number[];
+  selected: number;
+  select: (index: number) => void;
+}) {
+  const mask = order.indexOf(selected);
+  const current = matrix.cases[selected];
+  const delayed = roles.filter((_, i) => current.delta[i] === "new");
+  const single = order.filter(
+    (_, m) =>
+      m && !(m & (m - 1)) && matrix.cases[order[m]].delta.includes("new"),
+  );
+  return (
+    <section className="card labmap">
+      <div className="cardhead">
+        <h2>Who is blocked?</h2>
+        <button onClick={() => select(order[0])}>Clear all</button>
+      </div>
+      <p>Toggle trustline authorization to select a recorded run.</p>
+      <div className="rolebuttons">
+        {roles.map((role, i) => (
+          <button
+            key={role}
+            aria-label={"Block " + role}
+            aria-pressed={current.policy.blocked[i]}
+            onClick={() => select(order[mask ^ (1 << i)])}
+          >
+            <b>{role}</b>
+            {current.policy.blocked[i] ? "Blocked" : "Eligible"}
+          </button>
+        ))}
+      </div>
+      <div className="mapresult" aria-live="polite">
+        <strong>
+          {current.newlyLate === null
+            ? "Evidence incomplete"
+            : delayed.length
+              ? delayed.join(", ") +
+                (delayed.length === 1 ? " misses" : " miss") +
+                " the deadline"
+              : "No newly late claims"}
+        </strong>
+        <span>
+          {format(current.newlyLate)} {current.newlyLate !== null && "DEMO"}
+        </span>
+      </div>
+      <div className="maplabels">
+        <b>Blocked claims</b>
+        <span>Newly late · DEMO</span>
+      </div>
+      <div className="maptiles">
+        {order.map((index, bits) => {
+          const row = matrix.cases[index];
+          const label =
+            roles.filter((_, bit) => bits & (1 << bit)).join("") || "None";
+          return (
+            <button
+              key={bits}
+              aria-pressed={selected === index}
+              className={
+                row.newlyLate === null
+                  ? "neutral"
+                  : row.newlyLate === "0"
+                    ? "good"
+                    : "bad"
+              }
+              onClick={() => select(index)}
+            >
+              <span>{label}</span>
+              <b>{row.newlyLate === null ? "?" : format(row.newlyLate)}</b>
+            </button>
+          );
+        })}
+      </div>
+      <p>
+        {single.length} of 4 single-recipient blocks caused new delays. Each
+        tile represents one tested combination.
+      </p>
+    </section>
+  );
+}
+
 function Results({ matrix }: { matrix: Matrix }) {
-  const [selected, select] = useState(0);
+  const order = byEligibility(matrix);
+  const [selected, select] = useState(order?.[1] ?? 0);
   return (
     <>
       <section className="modulebar">
@@ -200,63 +292,72 @@ function Results({ matrix }: { matrix: Matrix }) {
         ))}
       </section>
       <div className="labgrid">
-        <section className="card lablist">
-          <div className="labscroll">
-            <div className="cardhead">
-              <h2>Paired scenarios</h2>
-              <span className="caps">DEMO</span>
-            </div>
-            <div className="labrow labtitle">
-              <span>Scenario</span>
-              <span>Calls</span>
-              <span>Base</span>
-              <span>New</span>
-              <span>Newly late</span>
-            </div>
-            {matrix.cases.map((r, i) => {
-              const due = r.policy.deadline - 1;
-              return (
-                <button
-                  className="labrow"
-                  key={r.name}
-                  onClick={() => {
-                    select(i);
-                    if (window.matchMedia("(max-width: 960px)").matches)
-                      requestAnimationFrame(() =>
-                        document
-                          .querySelector(".labdetail")
-                          ?.scrollIntoView({ block: "start" }),
-                      );
-                  }}
-                  aria-pressed={i === selected}
-                >
-                  <span>
-                    <i className={r.decision} />
-                    {r.name}
-                  </span>
-                  <span>{r.policy.deadline}</span>
-                  <span>{format(r.base.curve[due])}</span>
-                  <span>{format(r.candidate.curve[due])}</span>
-                  <span
-                    className={
-                      r.newlyLate === "0"
-                        ? "green"
-                        : r.newlyLate === null
-                          ? ""
-                          : "red"
-                    }
+        {order ? (
+          <EligibilityMap
+            matrix={matrix}
+            order={order}
+            selected={selected}
+            select={select}
+          />
+        ) : (
+          <section className="card lablist">
+            <div className="labscroll">
+              <div className="cardhead">
+                <h2>Paired scenarios</h2>
+                <span className="caps">DEMO</span>
+              </div>
+              <div className="labrow labtitle">
+                <span>Scenario</span>
+                <span>Calls</span>
+                <span>Base</span>
+                <span>New</span>
+                <span>Newly late</span>
+              </div>
+              {matrix.cases.map((r, i) => {
+                const due = r.policy.deadline - 1;
+                return (
+                  <button
+                    className="labrow"
+                    key={r.name}
+                    onClick={() => {
+                      select(i);
+                      if (window.matchMedia("(max-width: 960px)").matches)
+                        requestAnimationFrame(() =>
+                          document
+                            .querySelector(".labdetail")
+                            ?.scrollIntoView({ block: "start" }),
+                        );
+                    }}
+                    aria-pressed={i === selected}
                   >
-                    {format(r.newlyLate)}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <p>
-            Select a row to inspect individual claims. Each scenario starts with
-            a fresh reserve.
-          </p>
-        </section>
+                    <span>
+                      <i className={r.decision} />
+                      {r.name}
+                    </span>
+                    <span>{r.policy.deadline}</span>
+                    <span>{format(r.base.curve[due])}</span>
+                    <span>{format(r.candidate.curve[due])}</span>
+                    <span
+                      className={
+                        r.newlyLate === "0"
+                          ? "green"
+                          : r.newlyLate === null
+                            ? ""
+                            : "red"
+                      }
+                    >
+                      {format(r.newlyLate)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <p>
+              Select a row to inspect individual claims. Each scenario starts
+              with a fresh reserve.
+            </p>
+          </section>
+        )}
         <Detail row={matrix.cases[selected]} key={selected} />
       </div>
     </>
@@ -271,7 +372,7 @@ export function Lab() {
   const [revision, bump] = useState(0);
   const [error, report] = useState("");
   const input = useRef<HTMLInputElement>(null);
-  const source = choice === 2 && custom ? custom : samples[choice];
+  const source = choice === samples.length && custom ? custom : samples[choice];
   const open = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
@@ -281,7 +382,7 @@ export function Lab() {
       const matrix = reviewMatrix(JSON.parse(await file.text()));
       setCustom({ matrix, label: file.name });
       bump((v) => v + 1);
-      choose(2);
+      choose(samples.length);
       report("");
     } catch (err) {
       report(err instanceof Error ? err.message : "Invalid recording");
@@ -325,7 +426,7 @@ export function Lab() {
                 report("");
               }}
             >
-              {i === 2 ? "My file" : v.label}
+              {i === samples.length ? "My file" : v.label}
             </button>
           ))}
         </div>
@@ -351,7 +452,7 @@ export function Lab() {
           Could not open file. {error}. The previous review is still displayed.
         </p>
       )}
-      {choice === 2 && (
+      {choice === samples.length && (
         <p className="filename">
           Imported · {source.label}. Verdict recomputed from supplied
           observations. Run the host to verify the WASM files.

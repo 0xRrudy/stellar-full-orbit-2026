@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   reviewMatrix,
+  byEligibility,
   matrixMarkdown,
   type Recording,
 } from "../engine/matrix.js";
@@ -131,4 +132,64 @@ test("local reports never present simulated calls as live transactions", () => {
   const text = matrixMarkdown(matrix);
   assert(text.includes("Local Soroban host") && text.includes("70 (C, D)"));
   assert(!text.includes("stellar.expert") && !text.includes("Testnet"));
+});
+test("all 16 eligibility patterns match the expected FIFO prefix, including no one eligible", () => {
+  const raw = read("recordings/eligibility");
+  assert.deepEqual(raw.scenarios, read("eligibility"));
+  const rows = reviewMatrix(raw);
+  assert.equal(rows.regressions, 11);
+  assert.equal(rows.holds, 11);
+  assert.equal(rows.gaps, 0);
+  const order = byEligibility(rows)!;
+  assert.equal(new Set(order).size, 16);
+  for (const [mask, index] of order.entries()) {
+    const row = rows.cases[index];
+    assert.equal(row.base.verdict, "pass");
+    assert.equal(row.candidate.retryAmount, "0");
+    assert(row.candidate.claims.every((c) => c.settled));
+    for (const [i, change] of row.delta.entries()) {
+      const blocked = Boolean(mask & (1 << i));
+      const earlierBlocked = Boolean(mask & ((1 << i) - 1));
+      assert.equal(
+        change,
+        blocked ? "excluded" : earlierBlocked ? "new" : "on time",
+      );
+    }
+  }
+});
+test("the eligibility map needs distinct masks and identical non-eligibility inputs", () => {
+  const m = reviewMatrix(read("recordings/eligibility"));
+  m.cases.reverse();
+  assert.equal(byEligibility(m)![1], 14);
+  m.cases[0].policy.batch = 2;
+  assert.equal(byEligibility(m), null);
+  m.cases[0] = m.cases[1];
+  assert.equal(byEligibility(m), null);
+  assert.equal(byEligibility(matrix), null);
+});
+test("fixing the reference FIFO clears the hold and identifies the three improved claims", () => {
+  const raw = queue();
+  raw.builds.reverse();
+  for (const pair of raw.observations) pair.reverse();
+  const m = reviewMatrix(raw);
+  assert.equal(m.decision, "pass");
+  assert.equal(m.regressions, 0);
+  assert.deepEqual(m.cases[0].delta, [
+    "excluded",
+    "improved",
+    "improved",
+    "improved",
+  ]);
+  assert.match(matrixMarkdown(m), /B improved/);
+});
+test("a pre-existing violation holds the release with zero newly late amount", () => {
+  const raw = queue();
+  raw.builds[0] = raw.builds[1];
+  for (const pair of raw.observations) pair[0] = pair[1];
+  const m = reviewMatrix(raw);
+  assert.equal(m.decision, "hold");
+  assert.equal(m.holds, 6);
+  assert.equal(m.regressions, 0);
+  assert.equal(m.cases[0].newlyLate, "0");
+  assert.equal(m.cases[0].delta[1], "existing");
 });

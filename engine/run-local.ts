@@ -1,3 +1,4 @@
+import { verifyLocalRun } from "./reference.js";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
@@ -112,17 +113,17 @@ try {
       "grants",
       join(dir, "grants"),
     );
-    valid(
-      first.cases.length === 9 &&
-        first.regressions === 6 &&
-        !first.gaps &&
-        first.holds === 6 &&
-        first.cases.every((c) => c.base.verdict === "pass") &&
-        second.decision === "pass",
-      "Unexpected example result",
+    const coverage = run(
+      baseline,
+      ".local/fifo/review_queue.wasm",
+      "fixtures/eligibility.json",
+      "queue",
+      join(dir, "eligibility"),
     );
+    verifyLocalRun(first, second, coverage);
+    console.log("All 28 pairs matched the stored local observations.");
     console.log(
-      "Local examples passed. FIFO remains on hold. Open either JSON in the report’s Build lab.",
+      "Local examples passed. FIFO remains on hold. Open a JSON file in the report’s Build lab.",
     );
     console.log("Recordings saved in " + dir);
   } else {
