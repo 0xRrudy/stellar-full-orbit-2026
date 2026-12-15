@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <title>PayoutDiff · Independent review exercise</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f4f7fa;
+        color: #102940;
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+      }
+      header {
+        background: #11273e;
+        color: white;
+        padding: 16px 5%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header strong {
+        font-size: 20px;
+      }
+      header span {
+        color: #7cf2d9;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        width: min(92%, 720px);
+        margin: 42px auto;
+      }
+      h1 {
+        line-height: 1.2;
+        font-size: clamp(28px, 4vw, 36px);
+        letter-spacing: -1px;
+      }
+      h2 {
+        font-size: 21px;
+      }
+      p {
+        color: #3b5268;
+      }
+      section,
+      fieldset {
+        background: white;
+        margin: 20px 0;
+        border: 1px solid #cfdeea;
+        padding: 22px;
+        border-radius: 14px;
+        min-width: 0;
+      }
+      legend {
+        font-weight: 750;
+        color: #006b60;
+        background: #f4f7fa;
+        padding: 0 7px;
+        border-radius: 3px;
+      }
+      label {
+        display: block;
+        font-size: 15px;
+        font-weight: 620;
+        margin-top: 14px;
+      }
+      input,
+      select,
+      textarea {
+        display: block;
+        margin: 6px 0 12px;
+        width: 100%;
+        background: white;
+        color: #102940;
+        padding: 10px;
+        border: 1px solid #9eb3c7;
+        border-radius: 6px;
+        font: inherit;
+      }
+      button {
+        border: none;
+        border-radius: 8px;
+        padding: 12px 19px;
+        background: #006b60;
+        color: white;
+        font: inherit;
+        font-weight: 650;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #004d44;
+      }
+      li {
+        margin-bottom: 10px;
+      }
+      small {
+        display: block;
+        color: #466179;
+        margin-top: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>PayoutDiff</strong><span id="clock">Local exercise</span>
+    </header>
+    <main>
+      <h1>Would you ship this payout change?</h1>
+      <section id="intro">
+        <p>
+          Open PayoutDiff.html in a second tab. Use the fictional examples to
+          make four review decisions. Allow about five minutes. The timer starts
+          when you choose Start.
+        </p>
+        <p>
+          Select “Unsure” if you cannot find an answer. A blank amount also
+          counts as unsure. The exercise runs offline. You can save the results
+          to a local file at the end. Nothing is sent.
+        </p>
+        <button id="start">Start review</button>
+      </section>
+      <form hidden autocomplete="off">
+        <fieldset>
+          <legend>1 · Queue regression</legend>
+          Four transactions succeeded. The cutoff is four calls.
+          <label
+            >Release decision
+            <select name="decision" required>
+              <option value="">Choose one</option>
+              <option>Pass</option>
+              <option>Hold</option>
+              <option>Unsure</option>
+            </select>
+          </label>
+          <label
+            >Which claims were newly late?
+            <select name="people" required>
+              <option value="">Choose one</option>
+              <option>None</option>
+              <option>A</option>
+              <option>B, C, D</option>
+              <option>A, B, C, D</option>
+              <option>Unsure</option>
+            </select>
+          </label>
+          <label
+            >How much was newly late in DEMO?<input
+              name="amount"
+              type="number"
+              min="0"
+              step="any"
+          /></label>
+        </fieldset>
+        <fieldset>
+          <legend>2 · Smaller batch</legend>
+          Check the first four calls for a batch that also paid zero on its
+          first call.
+          <label
+            >When were all eligible people paid?
+            <select name="batch" required>
+              <option value="">Choose one</option>
+              <option>Call 2</option>
+              <option>Call 3</option>
+              <option>Call 4</option>
+              <option>Only after repair</option>
+              <option>Unsure</option>
+            </select>
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>3 · Stellar example</legend>
+          In Build lab, select Stellar example and block only B.
+          <label
+            >At which attempt did the two dispatchers first choose different
+            people?
+            <select name="attempt" required>
+              <option value="">Choose one</option>
+              <option>1</option>
+              <option>2</option>
+              <option>3</option>
+              <option>4</option>
+              <option>Unsure</option>
+            </select>
+          </label>
+          <label
+            >What happened when the first claim was repeated after settlement?
+            <select name="duplicate" required>
+              <option value="">Choose one</option>
+              <option>Paid twice</option>
+              <option>Rejected</option>
+              <option>Unsure</option>
+            </select>
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>4 · Retry policy</legend>
+          Open Try a policy and choose Reset. Leave the first row blocked and
+          the cutoff at four attempts. Allow one extra retry.
+          <label
+            >How much eligible DEMO is still late under the proposed
+            policy?<input name="remaining" type="number" min="0" step="any"
+          /></label>
+          <label
+            >Optional · Where would this fit in a release review? What would
+            prevent you from using it?
+            <textarea
+              name="feedback"
+              maxlength="500"
+              rows="3"
+              placeholder="Omit names, contact details, secrets and payment data."
+            ></textarea>
+          </label>
+        </fieldset>
+        <button>Check my answers</button>
+      </form>
+      <section id="results" hidden>
+        <h2 tabindex="-1"></h2>
+        <ol></ol>
+        <p id="elapsed"></p>
+        <button id="save">Save answers and timing</button>
+        <small
+          >Includes your optional feedback. Review the JSON before sharing it.
+          This exercise measures comprehension only.</small
+        >
+      </section>
+    </main>
+    <script>
+      const get = (s) => document.querySelector(s);
+      const form = get("form");
+      let start, timer, firstResponse;
+      const seconds = () => Math.round((performance.now() - start) / 1000);
+      const tick = () => {
+        const elapsed = seconds();
+        get("#clock").textContent =
+          Math.floor(elapsed / 60) +
+          "m " +
+          String(elapsed % 60).padStart(2, "0") +
+          "s";
+      };
+      get("#start").onclick = () => {
+        get("#intro").hidden = true;
+        form.hidden = false;
+        start = performance.now();
+        tick();
+        timer = setInterval(tick, 1000);
+        form.elements.decision.focus();
+      };
+      form.elements.decision.onchange = (event) => {
+        if (event.target.value && !firstResponse)
+          firstResponse = { value: event.target.value, seconds: seconds() };
+      };
+      form.onsubmit = (event) => {
+        event.preventDefault();
+        clearInterval(timer);
+        tick();
+        const answers = Object.fromEntries(new FormData(form));
+        const checks = [
+          [
+            answers.decision === "Hold" &&
+              answers.people === "B, C, D" &&
+              Number(answers.amount) === 90,
+            "Hold FIFO. B, C and D are owed 90 DEMO at the deadline. A’s 10 is reserved.",
+          ],
+          [
+            answers.batch === "Call 4",
+            "The smaller batch pays D at call four, just in time.",
+          ],
+          [
+            answers.attempt === "3" && answers.duplicate === "Rejected",
+            "At attempt three one scheduler advances to C. The other retries B. The duplicate is rejected after repair.",
+          ],
+          [
+            Number(answers.remaining) === 40,
+            "The order is A, A, B, C. D is still owed 40 DEMO.",
+          ],
+        ];
+        const results = checks.map(([ok]) => ok);
+        const record = {
+          exercise: "payoutdiff.review.v1",
+          elapsedSeconds: seconds(),
+          firstResponse,
+          answers,
+          results,
+        };
+        get("h2").textContent =
+          results.filter(Boolean).length + " of 4 tasks correct";
+        for (const [ok, text] of checks) {
+          const row = document.createElement("li");
+          row.textContent = (ok ? "Correct · " : "Review · ") + text;
+          get("ol").append(row);
+        }
+        form.hidden = true;
+        get("#results").hidden = false;
+        get("h2").focus();
+        get("#elapsed").textContent =
+          "Elapsed time in seconds · " + record.elapsedSeconds;
+        get("#save").onclick = () => {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(
+            new Blob([JSON.stringify(record, null, 2)], {
+              type: "application/json",
+            }),
+          );
+          a.download = "payoutdiff-exercise.json";
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        };
+      };
+    </script>
+  </body>
+</html>

@@ -15,7 +15,7 @@ npm ci
 npm run demo
 ```
 
-The demo replays 52 archived Testnet transactions, checks the five expected outcomes and prints a release review. It also recomputes four sets of **local** Soroban comparisons from the included recordings. **The demo succeeds when the FIFO change is correctly put on hold.** It performs no network calls after installation.
+The demo replays 52 archived Testnet transactions, checks the five expected outcomes and prints a release review. It also recomputes four sets of **local** Soroban comparisons from the included recordings, checks the return to the original queue and replays three local scale experiments. **The demo succeeds when the FIFO change is correctly put on hold.** It performs no network calls after installation.
 
 For the interactive report, run `npm run dev` and follow the printed local URL. Or run `npm run portable` and open `dist/PayoutDiff.html` offline. Select claim C, open **View recovery**, then compare **Smaller batch** and **Atomic policy**. The Evidence tab lists every transaction and lets you simulate a missing transfer event without editing the archive. **Build lab → Stellar example** shows how the same contract can produce different payout outcomes when the caller changes the retry order.
 
@@ -34,6 +34,16 @@ A contract owes A, B, C and D 10, 20, 30 and 40 DEMO. The issuer temporarily dea
 | All trustlines authorized | 100 → 100 → 100 → 100 | 0 | Healthy control |
 
 Every run finished with 100 DEMO paid and zero extra on retry. The 90 DEMO represents delayed payments. The experiment observed no loss. Waiting can be correct under an atomic policy, so the tool refuses comparisons across policies or different starting eligibility.
+
+## Test a fix
+
+**Queue regression → Review 9 scenarios** shows what changes when the reviewer switches back to the recorded skip build. Six holds clear and all nine local scenarios pass. Compare the charged processing fees for the first four calls with the total through recovery and retry. The cheaper first four FIFO calls paid nobody.
+
+**Try a policy** runs a Rust scheduler in browser WebAssembly. Block A, set **Extra retries** to 1 and keep four attempts. D misses 40 DEMO. Set retries to 0 and all three eligible claims meet the same deadline. Download the plan and run it against the actual upstream contract in a local Soroban host. [Follow the walkthrough](docs/experiment.md) for CSV inputs, retry settings, verification and limits. An optional [offline review exercise](docs/pilot.html) tests four decisions.
+
+![Changing a retry policy in the offline scheduler](docs/policy.png)
+
+With the build prerequisites below, `npm run experiment -- --plan plan.json` checks a downloaded plan. `npm run benchmark` compares one distribution each at 10, 100 and 1,000 recipients. With the first row blocked and one attempt per recipient, moving on paid 999 eligible recipients on time in the largest local example. This experiment uses many separate claim calls.
 
 ## What if the contract stays the same?
 
@@ -144,7 +154,7 @@ Read [the integration and verification guide](docs/integration.md) for the requi
 
 ## Scope and prior work
 
-This is a controlled review fixture. It assumes four unique destinations, one issued asset, full funding and no outside transfers. The FIFO build intentionally reproduces a queue regression. Anyone can trigger processing, and the caller cannot redirect a payment. The example measures call counts. It makes no estimate of elapsed time or production risk. The evidence-gap interaction is simulated and explicitly labelled. The five archived scenarios used real Stellar Testnet transactions.
+The Testnet fixture and the fixed comparison suites assume four unique destinations, one issued asset, full funding and no outside transfers. The FIFO build intentionally reproduces a queue regression. Anyone can trigger processing, and the caller cannot redirect a payment. The configurable Merkle experiment supports 1–1,000 recipients. Deadlines count calls or attempts. Local timings do not predict network latency or production risk. The evidence-gap interaction is simulated and explicitly labelled. The five archived scenarios used real Stellar Testnet transactions.
 
 An earlier AI-assisted practice project informed the architecture and scenario selection. PayoutDiff was implemented in this repository with Codex assistance. The deadline model, claim-level comparison, recovery checks, XDR replay, report and both recorded runs were built here. No source files, compiled contracts or transaction records were imported from the practice repository. The queue comparison uses two build variants of the same Rust source. The local grant example uses a separate implementation.
 

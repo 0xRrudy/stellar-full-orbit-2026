@@ -146,10 +146,44 @@ def review(browser, html, width, height):
     print(f"Offline interactions passed at {width} × {height}")
 
 
+def exercise(browser):
+    """Synthetic responses test the exercise logic, without collecting user data."""
+    html = Path("docs/pilot.html").read_text(encoding="utf-8")
+    for width, correct in [(320, False), (1024, True)]:
+        page = browser.new_page(viewport={"width": width, "height": 720}, offline=True)
+        errors = []
+        page.set_default_timeout(3500)
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.on("request", lambda r: errors.append(r.url[:100]) if r.url.startswith("http") else None)
+        page.set_content(html)
+        page.locator("#start").click()
+        assert page.evaluate("document.documentElement.scrollWidth") == width
+        for key, value in [
+            ("decision", "Hold"), ("people", "B, C, D"), ("batch", "Call 4"),
+            ("attempt", "3"), ("duplicate", "Rejected"),
+        ]:
+            page.locator(f'[name="{key}"]').select_option(label=value if correct else "Unsure")
+        if correct:
+            page.locator('[name="amount"]').fill("90")
+            page.locator('[name="remaining"]').fill("40")
+        page.locator("form button").click()
+        expect(page.locator("#results h2")).to_have_text(f"{4 if correct else 0} of 4 tasks correct")
+        with page.expect_download() as saved:
+            page.locator("#save").click()
+        record = json.loads(saved.value.path().read_text())
+        assert record["results"] == [correct] * 4
+        assert record["firstResponse"]["value"] == ("Hold" if correct else "Unsure")
+        assert 0 <= record["firstResponse"]["seconds"] <= record["elapsedSeconds"]
+        page.close()
+        assert not errors, errors
+    print("Synthetic review exercise passed")
+
+
 if __name__ == "__main__":
     document = Path("dist/PayoutDiff.html").read_text(encoding="utf-8")
     with sync_playwright() as api:
         chromium = api.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+        exercise(chromium)
         for size in SIZES:
             review(chromium, document, *size)
         chromium.close()
