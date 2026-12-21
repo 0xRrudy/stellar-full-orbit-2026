@@ -1,5 +1,6 @@
+import { isStop, Walkthrough } from "./Walkthrough";
 import { PolicyLab } from "./PolicyLab";
-import { file, pages, type Page } from "./common";
+import { file, pages } from "./common";
 import { Panel } from "./ReviewPanel";
 import { Lab } from "./Lab";
 import { Evidence } from "./Evidence";
@@ -16,9 +17,13 @@ import mark from "./mark.svg?inline";
 type Report = Archived & { checks: Checks };
 
 function App({ data }: { data: Report }) {
-  const current = () =>
-    pages.find(([v]) => v === location.hash.slice(1))?.[0] ?? "fifo";
-  const [page, show] = useState<Page>(current);
+  const current = () => {
+    const route = location.hash.slice(1);
+    return isStop(route)
+      ? route
+      : (pages.find(([v]) => v === route)?.[0] ?? "fifo");
+  };
+  const [page, show] = useState(current);
   const [exporting, toggle] = useState(false);
   useEffect(() => {
     const update = () => {
@@ -36,7 +41,7 @@ function App({ data }: { data: Report }) {
       window.removeEventListener("keydown", escape);
     };
   }, []);
-  const go = (id: Page) => {
+  const go = (id: string) => {
     location.hash = id;
   };
   return (
@@ -49,13 +54,16 @@ function App({ data }: { data: Report }) {
           </a>
           <div className="network">
             <Orbit />
-            {page === "policy"
+            {page === "policy" || page === "review/try"
               ? "Browser WASM"
               : page === "lab"
                 ? "Local Soroban host"
                 : "Stellar Testnet"}
           </div>
-          {page === "lab" || page === "policy" || page === "preflight" ? (
+          {page === "lab" ||
+          page === "policy" ||
+          page === "review/try" ||
+          page === "preflight" ? (
             <span className="recorded">Local files only</span>
           ) : (
             <>
@@ -144,7 +152,9 @@ function App({ data }: { data: Report }) {
         </div>
       </nav>
       <main className="wrap" key={page}>
-        {page === "preflight" ? (
+        {isStop(page) ? (
+          <Walkthrough data={data} stop={page} />
+        ) : page === "preflight" ? (
           <Preflight data={data} />
         ) : page === "policy" ? (
           <PolicyLab />
@@ -159,7 +169,7 @@ function App({ data }: { data: Report }) {
       <footer className="wrap">
         <span>
           Test assets only ·{" "}
-          {page === "policy"
+          {page === "policy" || page === "review/try"
             ? "Local policy simulation"
             : page === "preflight"
               ? "Read-only checks"

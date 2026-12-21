@@ -14,6 +14,7 @@ import {
   CircleCheck,
   CirclePause,
   Clock3,
+  PlayCircle,
   Coins,
   Info,
   ShieldCheck,
@@ -75,7 +76,7 @@ export function Panel({
   const heading = recovery
     ? "All four claims are now paid."
     : {
-        fifo: "Three claims missed the deadline.",
+        fifo: "Four calls succeeded. Three claims were late.",
         split: "The smaller batch still met the deadline.",
         atomic: "The batch waited as a group.",
         healthy: "All four claims cleared on the first call.",
@@ -83,7 +84,7 @@ export function Panel({
   const subtitle = recovery
     ? "A’s trustline was restored after call 4. The original deadline decision stays in effect."
     : {
-        fifo: "A could not receive DEMO. The FIFO queue made B, C and D wait through all four calls.",
+        fifo: "A could not receive DEMO. FIFO stopped at A, leaving B, C and D waiting for 90 DEMO.",
         split:
           "A could not receive DEMO. Processing one claim per call still paid B, C and D on time.",
         atomic:
@@ -120,23 +121,31 @@ export function Panel({
           <h1>{heading}</h1>
           <p>{subtitle}</p>
         </div>
-        {plan[id].frozen ? (
-          <button className="primary" onClick={() => setRecovery(!recovery)}>
-            {recovery ? (
-              <>
-                <ArrowLeft /> Back to deadline
-              </>
-            ) : (
-              <>
-                View recovery <ArrowRight />
-              </>
-            )}
-          </button>
-        ) : (
-          <button className="primary" onClick={() => go("evidence")}>
-            Inspect evidence <ArrowRight />
-          </button>
-        )}
+        <div className="queueactions">
+          {id === "fifo" && (
+            <a className="guideopen" href="#review">
+              <PlayCircle size={16} />
+              60-second review
+            </a>
+          )}
+          {plan[id].frozen ? (
+            <button className="primary" onClick={() => setRecovery(!recovery)}>
+              {recovery ? (
+                <>
+                  <ArrowLeft /> Back to deadline
+                </>
+              ) : (
+                <>
+                  View recovery <ArrowRight />
+                </>
+              )}
+            </button>
+          ) : (
+            <button className="primary" onClick={() => go("evidence")}>
+              Inspect evidence <ArrowRight />
+            </button>
+          )}
+        </div>
       </div>
       <div className="card metrics">
         {recovery ? (

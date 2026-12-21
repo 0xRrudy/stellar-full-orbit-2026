@@ -170,3 +170,19 @@ test("import rejects unexpected metadata and internally inconsistent CPU reports
     assert.throws(() => checkHost(raw));
   }
 });
+
+test("a refusal in row two keeps its reserve outside the delayed amount", () => {
+  const amounts = readAmounts(readFileSync("fixtures/second-row.csv", "utf8"));
+  const cases = [
+    ["always", "82.5", "0", "87.5"],
+    [1, "61.25", "21.25", "66.25"],
+    [0, "0", "82.5", "5"],
+  ] as const;
+  for (const [retries, late, avoided, held] of cases) {
+    const result = experiment({ amounts, retries, attempts: 4, blocked: [2] });
+    assert.equal(units(result.after.lateAmount), late);
+    assert.equal(units(result.avoided), avoided);
+    assert.equal(units(result.after.held), held);
+    assert.equal(result.after.decision, retries === 0 ? "pass" : "hold");
+  }
+});

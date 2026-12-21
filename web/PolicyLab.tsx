@@ -16,6 +16,7 @@ import {
 import { readAmounts } from "../engine/payroll";
 import { units } from "../engine/review";
 import { save, short } from "./common";
+import alternate from "../fixtures/second-row.csv?raw";
 import small from "../fixtures/bench/run-10.json";
 import medium from "../fixtures/bench/run-100.json";
 import large from "../fixtures/bench/run-1000.json";
@@ -80,6 +81,12 @@ function Outcome({ spec, result }: ReturnType<typeof parse>) {
       </div>
       <div className="saved" aria-live="polite">
         <div>
+          <small>Still late</small>
+          <strong className={fixed.late.length ? "outstanding" : ""}>
+            {units(fixed.lateAmount)} <em>DEMO</em>
+          </strong>
+        </div>
+        <div>
           <small>Delay avoided</small>
           <strong>
             {units(result.avoided)} <em>DEMO</em>
@@ -92,6 +99,27 @@ function Outcome({ spec, result }: ReturnType<typeof parse>) {
           </strong>
         </div>
       </div>
+      <p className="blockednow">
+        <b>Blocked</b>{" "}
+        {spec.blocked.length
+          ? spec.blocked
+              .slice(0, 4)
+              .map(
+                (row) =>
+                  "Row " +
+                  row +
+                  (n === 4 ? " (" + name(row - 1, n) + ")" : "") +
+                  " · " +
+                  spec.amounts[row - 1] +
+                  " DEMO",
+              )
+              .join(", ")
+          : "None"}
+        {spec.blocked.length > 4
+          ? " + " + (spec.blocked.length - 4) + " more"
+          : ""}
+        {spec.blocked.length > 0 && <span>Excluded from the late amount</span>}
+      </p>
       {[result.before, result.after].map((r, i) => {
         const ratio = result.eligible
           ? (result.eligible - r.late.length) / result.eligible
@@ -269,11 +297,13 @@ function HostTable({
 export function PolicyLab() {
   const [fields, edit] = useState(() => specFields(sample(4)));
   const [message, say] = useState("");
+  const [csv, showCSV] = useState(false);
   const [host, showHost] = useState<HostComparison | null>(null);
   const picker = useRef<HTMLInputElement>(null);
   const current = validate(fields);
   const apply = (spec: Experiment, record: HostComparison | null = null) => {
     edit(specFields(spec));
+    showCSV(false);
     showHost(record);
     say("");
   };
@@ -299,6 +329,7 @@ export function PolicyLab() {
         };
         experiment(spec);
         apply(spec);
+        showCSV(true);
       } else {
         let data;
         try {
@@ -374,6 +405,25 @@ export function PolicyLab() {
               </button>
             ))}
           </div>
+          <button
+            className="textbutton secondrow"
+            onClick={() =>
+              apply({
+                amounts: readAmounts(alternate),
+                blocked: [2],
+                attempts: 4,
+                retries: 1,
+              })
+            }
+          >
+            Try decimal amounts · B blocked
+          </button>
+          {csv && (
+            <p className="csvhint" role="status">
+              CSV loaded. Only amounts were imported. The simulation starts with
+              row 1 blocked. Edit Blocked rows below to change it.
+            </p>
+          )}
           <label>
             Amounts in DEMO
             <textarea

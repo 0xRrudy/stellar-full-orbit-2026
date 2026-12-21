@@ -1,0 +1,349 @@
+.queueactions,
+.walkrail,
+.walkrail > span,
+.walkrail > div,
+.walkrail a,
+.milestones,
+.walkbar > div:first-child,
+.paytrack,
+.lateclaim,
+.walkbuttons {
+  display: flex;
+  align-items: center;
+}
+.queueactions {
+  align-self: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.guideopen {
+  color: var(--teal);
+  background: #e1f5ef;
+  font-size: 13px;
+  font-weight: 620;
+  border-radius: 8px;
+  padding: 11px 15px;
+  border: 1px solid #bce6db;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.guideopen:hover {
+  background: #c7f3e6;
+}
+.walk {
+  font-variant-numeric: tabular-nums;
+}
+.walkrail,
+.walkbar > div:first-child,
+.lateclaim,
+.walkbuttons {
+  justify-content: space-between;
+}
+.walkrail {
+  margin-bottom: 23px;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.walkrail > span,
+.walkrail a {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sub);
+  gap: 7px;
+}
+.walkrail > span {
+  color: var(--teal);
+}
+.walkrail > div {
+  gap: 16px;
+}
+.walkrail i {
+  background: #e6edf3;
+  border-radius: 50%;
+  font-style: normal;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+}
+.walkrail a[aria-current],
+.walkrail a:hover {
+  color: var(--teal);
+}
+.walkrail a[aria-current] i {
+  color: white;
+  background: var(--teal);
+}
+.walkgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 18px;
+  margin: 20px 0 15px;
+}
+.walkgrid > section {
+  padding: 22px 26px;
+  overflow-wrap: anywhere;
+}
+.walkgrid .cardhead > span {
+  color: var(--sub);
+  font-size: 12px;
+}
+.walk .verifyhead {
+  align-items: flex-start;
+  flex-direction: column;
+}
+.walk .verifyhead .primary {
+  align-self: flex-start;
+}
+.walk .verify details {
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+}
+.walk p {
+  font-size: 14px;
+}
+.walk .walknote,
+.walk .walkboundary {
+  font-size: 13px;
+}
+.walknote {
+  margin-top: 16px;
+}
+.walk .walknote b {
+  color: var(--dark);
+}
+.walkboundary a {
+  color: var(--link);
+  font-weight: 600;
+}
+.walk code {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.walkbar {
+  margin: 10px 0;
+}
+.walkbar b {
+  font-size: 13px;
+  font-weight: 580;
+}
+.walkbar strong {
+  font-size: 16px;
+}
+.paytrack {
+  margin-top: 4px;
+  height: 24px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #eaf0f5;
+}
+.paytrack span {
+  height: 100%;
+  text-align: center;
+  line-height: 24px;
+  font-weight: 660;
+  color: #fff;
+  font-size: 12px;
+  background: #03796e;
+  box-shadow: inset 1px 0 0 #ffffff77;
+  transition: width 0.23s ease-out;
+}
+.fifo .paytrack span {
+  background: #536b88;
+}
+.split .paytrack span {
+  background: #345fa6;
+}
+.milestones {
+  margin: 12px 0 16px;
+  gap: 4px;
+  border-radius: 9px;
+  background: #edf2f6;
+  padding: 4px;
+}
+.milestones button {
+  flex: 1;
+  justify-content: center;
+  padding: 8px 1px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #415c77;
+  font-weight: 570;
+}
+.milestones button[aria-pressed="true"] {
+  color: white;
+  background: var(--dark);
+  box-shadow: var(--shadow);
+}
+.milestones button:hover:not([aria-pressed="true"]) {
+  background: white;
+}
+.walkgrid .out {
+  font-size: 13px;
+  font-weight: 590;
+  margin-top: 12px;
+}
+.decisioncard h2 {
+  font-size: 29px;
+  letter-spacing: -1px;
+  margin: 10px 0 0;
+}
+.decisioncard p {
+  margin: 7px 0 13px;
+  font-size: 13px;
+}
+.lateclaim {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  gap: 8px;
+}
+.lateclaim b {
+  font-weight: 560;
+}
+.lateclaim span {
+  font-weight: 650;
+}
+.walkbuttons {
+  margin-top: 18px;
+  gap: 8px;
+}
+.walkbuttons .out {
+  font-weight: 580;
+  font-size: 13px;
+}
+.walkbuttons .primary {
+  align-self: center;
+}
+.foursteps,
+.rolechoices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  margin: 12px 0 18px;
+}
+.rolechoices button,
+.foursteps > div {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 3px;
+  align-items: center;
+  font-size: 12px;
+  border-radius: 8px;
+  gap: 3px;
+}
+.rolechoices button {
+  border: 1px solid var(--line);
+}
+.rolechoices button[aria-pressed="true"] {
+  background: #fff0e9;
+  color: #b43d1f;
+  border-color: #eb957f;
+}
+.rolechoices button:hover {
+  border-color: var(--dark);
+}
+.rolechoices b,
+.foursteps b {
+  font-size: 20px;
+}
+.proofcard h2 {
+  font-size: 18px;
+  margin: 0;
+  letter-spacing: -0.5px;
+}
+.proofcard .lateclaim a {
+  margin: 0;
+}
+@media (max-width: 1050px) {
+  .queueactions {
+    flex-direction: column;
+    align-items: flex-end;
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 900px) {
+  .queueactions {
+    align-self: flex-start;
+    flex-direction: row;
+    align-items: center;
+  }
+  .walkgrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .walkgrid > section {
+    padding: 18px;
+  }
+}
+@media (max-width: 600px) {
+  .walkrail {
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .walkrail > div {
+    gap: 5px;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .walkrail a {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .walkrail i {
+    height: 17px;
+    width: 17px;
+    font-size: 10px;
+  }
+  .walkgrid > section {
+    padding: 14px;
+  }
+  .walk .cardhead {
+    gap: 2px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .milestones:not(.retrychoices) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .milestones button {
+    font-size: 11px;
+  }
+  .rolechoices,
+  .foursteps {
+    gap: 5px;
+  }
+  .rolechoices button,
+  .foursteps > div {
+    font-size: 11px;
+  }
+  .foursteps small {
+    font-size: 10px;
+  }
+  .walkgrid .out {
+    font-size: 12px;
+  }
+  .walk .walkboundary {
+    font-size: 12px;
+  }
+  .walk p {
+    font-size: 13px;
+  }
+  .queueactions {
+    gap: 7px;
+  }
+  .queueactions .guideopen,
+  .queueactions .primary {
+    font-size: 12px;
+    padding: 10px 11px;
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paytrack span {
+    transition: none;
+  }
+}
