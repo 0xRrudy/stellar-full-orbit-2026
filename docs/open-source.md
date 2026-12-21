@@ -25,3 +25,17 @@ All figures are fictional DEMO. Row 1 still owns 100.01. After restoring authori
 Four controls shift eligibility while holding one retry fixed. Blocking row 2 delays row 3. Blocking only the final row passes, as does a fully eligible run. Blocking every destination yields RECHECK because there is nobody eligible to test. Each credit trace is compared to the independently executed browser scheduler, and the three main traces must match the saved observations exactly.
 
 The separate [Testnet queue review](review.md) counts four **successful processing calls**. This local test counts three **claim attempts**, including refusals. The two experiments answer the same release question with different contracts and clocks.
+
+## Same total, different recipient
+
+The final three trials in `npm run case` use separate synthetic amounts of **10, 45 and 45 DEMO**. Two equal claims make it possible to change who receives funds while holding the totals constant. These are independent local SDK runs of the same upstream contract. Setup and issuer authorizations use mocks. The [runner](../examples/merkle/scale.rs) submits explicit schedules from [the experiment](../engine/case.ts). No upstream contract code is changed.
+
+| Schedule | Attempt 1 | Attempt 2 | Attempt 3 | Held | Recovery | Repeat |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| [Baseline](../fixtures/equal/base.json) | 1 refused | 1 refused | 2 paid 45 | 55 | 1 and 3 receive 55 | 0 |
+| [Candidate](../fixtures/equal/change.json) | 1 refused | 1 refused | 3 paid 45 | 55 | 1 and 2 receive 55 | 0 |
+| [Fix](../fixtures/equal/fix.json) | 1 refused | 2 paid 45 | 3 paid 45 | 10 | 1 receives 10 | 0 |
+
+All three runs must reproduce the same [Merkle root](../fixtures/equal/reference.json) and the checked-in credit traces. The runner checks the submitted order, claim flags, asset transfers, actual balances and reserve, including a duplicate claim after recovery. The host comparison in [CI](../.github/workflows/review.yml) feeds newly recorded traces to the Action. The dashboard replays the saved results. Select **Compare traces → Try the fix** to repeat this comparison offline.
+
+A [separate test](../test/credit-diff.test.ts) checks all 27 possible three-attempt orders against each other under eight eligibility patterns. Those 5,832 comparisons use synthetic credit records and a separate set-based calculation. They measure evaluator behavior. Only the ten trials above execute the local contract in `npm run case`.

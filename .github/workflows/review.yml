@@ -229,3 +229,14 @@ jobs:
           test "$LATE" = failure-hold-1000300000
           test "$FIXED" = success-pass-0
           test "$INCOMPLETE" = failure-recheck
+      - name: Resolve the pinned Action as a consumer would
+        id: published
+        uses: 0xRrudy/stellar-full-orbit-2026@163027c4ed06f5d1df412739920c5dcd5c3153a5
+        with:
+          policy: fixtures/equal/policy.json
+          baseline: fixtures/equal/base.json
+          trace: fixtures/equal/fix.json
+      - name: Verify the published comparison outputs
+        env:
+          REVIEW: ${{ steps.published.outputs.decision }}-${{ steps.published.outputs.new-late-count }}-${{ steps.published.outputs.first-change }}
+        run: test "$REVIEW" = pass-0-2
