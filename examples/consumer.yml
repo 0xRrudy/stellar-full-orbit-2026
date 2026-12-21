@@ -22,4 +22,5 @@ jobs:
       - uses: ./base/.github/actions/payoutdiff
         with:
           policy: base/tests/payout-policy.json
+          baseline: base/tests/credits.json
           trace: proposed/tests/credits.json
