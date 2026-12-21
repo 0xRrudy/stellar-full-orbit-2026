@@ -117,9 +117,10 @@
       <h1>Would you ship this payout change?</h1>
       <section id="intro">
         <p>
-          Open PayoutDiff.html in a second tab. Use the fictional examples to
-          make four review decisions. Allow about five minutes. The timer starts
-          when you choose Start.
+          Keep PayoutDiff.html closed until you choose Start, then open it in a
+          second tab. Use the fictional examples to make four review decisions.
+          Allow about five minutes. The timer starts when you choose Start. You
+          can stop at any time.
         </p>
         <p>
           Select “Unsure” if you cannot find an answer. A blank amount also
@@ -159,6 +160,15 @@
               min="0"
               step="any"
           /></label>
+          <label
+            >Did someone help you with the first decision?
+            <select name="help" required>
+              <option value="">Choose one</option>
+              <option>No</option>
+              <option>Yes</option>
+              <option>Unsure</option>
+            </select>
+          </label>
         </fieldset>
         <fieldset>
           <legend>2 · Smaller batch</legend>
@@ -203,13 +213,25 @@
         </fieldset>
         <fieldset>
           <legend>4 · Retry policy</legend>
-          Open Try a policy and choose Reset. Leave the first row blocked and
-          the cutoff at four attempts. Allow one extra retry.
+          Open Try a policy. Load second-row.csv with the CSV button, or enter
+          12.5, 5, 21.25, 61.25. Block only row 2. Allow four attempts and one
+          extra retry.
           <label
             >How much eligible DEMO is still late under the proposed
             policy?<input name="remaining" type="number" min="0" step="any"
           /></label>
           <label
+            >Which setting pays every eligible person within those four
+            attempts?
+            <select name="repair" required>
+              <option value="">Choose one</option>
+              <option>Always</option>
+              <option>One extra retry</option>
+              <option>Move on immediately</option>
+              <option>Unsure</option>
+            </select>
+          </label>
+          <label>
             >Optional · Where would this fit in a release review? What would
             prevent you from using it?
             <textarea
@@ -236,8 +258,11 @@
     <script>
       const get = (s) => document.querySelector(s);
       const form = get("form");
-      let start, timer, firstResponse;
-      const seconds = () => Math.round((performance.now() - start) / 1000);
+      let start,
+        timer,
+        firstResponse,
+        firstCorrectSeconds = null;
+      const seconds = () => Math.ceil((performance.now() - start) / 1000);
       const tick = () => {
         const elapsed = seconds();
         get("#clock").textContent =
@@ -258,16 +283,25 @@
         if (event.target.value && !firstResponse)
           firstResponse = { value: event.target.value, seconds: seconds() };
       };
+      const correctDecision = ({ decision, people, amount }) =>
+        decision === "Hold" && people === "B, C, D" && Number(amount) === 90;
+      function recordCompleteDecision() {
+        if (
+          firstCorrectSeconds === null &&
+          correctDecision(Object.fromEntries(new FormData(form)))
+        )
+          firstCorrectSeconds = seconds();
+      }
+      form.addEventListener("input", recordCompleteDecision);
       form.onsubmit = (event) => {
+        recordCompleteDecision();
         event.preventDefault();
         clearInterval(timer);
         tick();
         const answers = Object.fromEntries(new FormData(form));
         const checks = [
           [
-            answers.decision === "Hold" &&
-              answers.people === "B, C, D" &&
-              Number(answers.amount) === 90,
+            correctDecision(answers),
             "Hold FIFO. B, C and D are owed 90 DEMO at the deadline. A’s 10 is reserved.",
           ],
           [
@@ -279,13 +313,20 @@
             "At attempt three one scheduler advances to C. The other retries B. The duplicate is rejected after repair.",
           ],
           [
-            Number(answers.remaining) === 40,
-            "The order is A, A, B, C. D is still owed 40 DEMO.",
+            Number(answers.remaining) === 61.25 &&
+              answers.repair === "Move on immediately",
+            "The order is A, B, B, C. D still needs 61.25 DEMO. Moving on pays D at attempt four and keeps 5 reserved for B.",
           ],
         ];
         const results = checks.map(([ok]) => ok);
         const record = {
-          exercise: "payoutdiff.review.v1",
+          exercise: "payoutdiff.review.v2",
+          firstCorrectSeconds,
+          independentWithin90:
+            results[0] &&
+            firstCorrectSeconds !== null &&
+            firstCorrectSeconds <= 90 &&
+            answers.help === "No",
           elapsedSeconds: seconds(),
           firstResponse,
           answers,
@@ -302,7 +343,15 @@
         get("#results").hidden = false;
         get("h2").focus();
         get("#elapsed").textContent =
-          "Elapsed time in seconds · " + record.elapsedSeconds;
+          "Total · " +
+          record.elapsedSeconds +
+          "s. First complete correct decision · " +
+          (firstCorrectSeconds === null
+            ? "not reached"
+            : firstCorrectSeconds + "s") +
+          ". Help on task one · " +
+          answers.help +
+          ".";
         get("#save").onclick = () => {
           const a = document.createElement("a");
           a.href = URL.createObjectURL(

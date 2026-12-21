@@ -227,6 +227,25 @@ def review(browser, html, width, height):
     print(f"Offline interactions passed at {width} × {height}")
 
 
+def missing_horizon(browser, html):
+    """An unavailable external endpoint must leave offline playback usable."""
+    page = browser.new_page(offline=True)
+    hits = []
+    def unavailable(route):
+        hits.append(route.request.url)
+        route.fulfill(status=503, headers={"Access-Control-Allow-Origin": "*"}, body="")
+    page.route("https://horizon-testnet.stellar.org/**", unavailable)
+    page.set_content(html, wait_until="networkidle")
+    page.locator('nav a[href="#evidence"]').click()
+    assert not hits
+    page.locator(".verify button").click()
+    expect(page.locator(".vstate")).to_contain_text("RECHECK")
+    assert hits == ["https://horizon-testnet.stellar.org/"]
+    expect(page.locator(".receipts tbody tr")).to_have_count(52)
+    page.close()
+    print("Unavailable Horizon leaves the saved receipts accessible")
+
+
 def exercise(browser):
     """Synthetic responses test the exercise logic, without collecting user data."""
     html = Path("docs/pilot.html").read_text(encoding="utf-8")
@@ -242,17 +261,24 @@ def exercise(browser):
         for key, value in [
             ("decision", "Hold"), ("people", "B, C, D"), ("batch", "Call 4"),
             ("attempt", "3"), ("duplicate", "Rejected"),
+            ("help", "No"), ("repair", "Move on immediately"),
         ]:
             page.locator(f'[name="{key}"]').select_option(label=value if correct else "Unsure")
         if correct:
             page.locator('[name="amount"]').fill("90")
-            page.locator('[name="remaining"]').fill("40")
+            page.locator('[name="remaining"]').fill("61.25")
         page.locator("form button").click()
         expect(page.locator("#results h2")).to_have_text(f"{4 if correct else 0} of 4 tasks correct")
         with page.expect_download() as saved:
             page.locator("#save").click()
         record = json.loads(saved.value.path().read_text())
         assert record["results"] == [correct] * 4
+        assert record["exercise"] == "payoutdiff.review.v2"
+        assert record["independentWithin90"] == correct
+        if correct:
+            assert record["firstResponse"]["seconds"] <= record["firstCorrectSeconds"] <= record["elapsedSeconds"]
+        else:
+            assert record["firstCorrectSeconds"] is None
         assert record["firstResponse"]["value"] == ("Hold" if correct else "Unsure")
         assert 0 <= record["firstResponse"]["seconds"] <= record["elapsedSeconds"]
         page.close()
@@ -265,6 +291,7 @@ if __name__ == "__main__":
     with sync_playwright() as api:
         chromium = api.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
         exercise(chromium)
+        missing_horizon(chromium, document)
         for size in SIZES:
             review(chromium, document, *size)
         chromium.close()
