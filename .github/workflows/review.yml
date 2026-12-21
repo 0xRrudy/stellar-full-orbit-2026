@@ -23,7 +23,10 @@ jobs:
           cargo +stable test --locked --features fifo
       - name: Check the evaluator and replay the archived demo
         run: |
+          npm run action:build
+          git diff --exit-code -- action/index.mjs
           npm test
+          npm run verify:offline
           npm run demo
           npm run demo -- evidence/repeat
           npm run preflight
@@ -91,5 +94,41 @@ jobs:
           npm run merkle
           npm run payroll
           npm run prove
+          npm run case
           npm run benchmark
           cat .local/payroll-*/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+  consumer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: ./
+        id: late
+        continue-on-error: true
+        with:
+          policy: fixtures/sdp/policy.json
+          trace: fixtures/sdp/retry.json
+      - uses: ./
+        id: fixed
+        with:
+          policy: fixtures/sdp/policy.json
+          trace: fixtures/sdp/move.json
+      - uses: ./
+        id: incomplete
+        continue-on-error: true
+        with:
+          policy: fixtures/sdp/policy.json
+          trace: fixtures/sdp/reference.json
+      - name: Check the three exit paths and shortfall
+        if: always()
+        env:
+          LATE: ${{ steps.late.outcome }}-${{ steps.late.outputs.decision }}-${{ steps.late.outputs.late-units }}
+          FIXED: ${{ steps.fixed.outcome }}-${{ steps.fixed.outputs.decision }}-${{ steps.fixed.outputs.late-count }}
+          INCOMPLETE: ${{ steps.incomplete.outcome }}-${{ steps.incomplete.outputs.decision }}
+        run: |
+          test "$LATE" = failure-hold-1000300000
+          test "$FIXED" = success-pass-0
+          test "$INCOMPLETE" = failure-recheck

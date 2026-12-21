@@ -4,3 +4,5 @@ evidence/**/SHA256SUMS text eol=lf
 *.sh text eol=lf
 third_party/stellar/** text eol=lf
 fixtures/*.csv text eol=lf
+evidence/**/horizon.json text eol=lf
+evidence/**/HORIZON.sha256 text eol=lf
