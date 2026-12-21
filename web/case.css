@@ -234,6 +234,25 @@
   color: var(--link);
   font-weight: 610;
 }
+.traceLinks {
+  display: flex;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+}
+@media (min-width: 901px) and (max-width: 1150px) {
+  .traceLinks {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+}
+@media (max-width: 390px) {
+  .traceLinks {
+    gap: 6px 12px;
+  }
+  .traceLinks a {
+    font-size: 12px;
+  }
+}
 .caselaunch:hover {
   text-decoration: underline;
 }
@@ -306,7 +325,7 @@
     flex: 0 0 auto;
     align-self: center;
   }
-  .withcase .caselaunch {
+  .withcase .traceLinks {
     grid-column: 1/-1;
     justify-self: end;
   }

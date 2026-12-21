@@ -131,3 +131,13 @@ export function save(filename: string, data: unknown) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+export function downloadText(name: string, body: string) {
+  const a = document.createElement("a");
+  a.download = name;
+  a.href = URL.createObjectURL(
+    new Blob([body], { type: "text/plain;charset=utf-8" }),
+  );
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}

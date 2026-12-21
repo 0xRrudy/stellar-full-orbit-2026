@@ -18,8 +18,8 @@ import {
 } from "../engine/credits";
 import { units } from "../engine/review";
 import { upstreamLink } from "../engine/dispatch";
-import { parseInput } from "../engine/input";
-import { save, CopyValue, short } from "./common";
+import { readCreditInput } from "../engine/credit-diff";
+import { save, CopyValue, short, downloadText } from "./common";
 import policyData from "../fixtures/sdp/policy.json";
 import continuous from "../fixtures/sdp/continuous.json";
 import retry from "../fixtures/sdp/retry.json";
@@ -37,28 +37,13 @@ const runs = [
   { id: "retry", label: "Retry once", trace: retry as Credits },
   { id: "move", label: "Move on", trace: move as Credits },
 ];
-function downloadText(name: string, body: string) {
-  const a = document.createElement("a");
-  a.download = name;
-  a.href = URL.createObjectURL(
-    new Blob([body], { type: "text/plain;charset=utf-8" }),
-  );
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
 function Trial() {
   const [rules, setRules] = useState(JSON.stringify(policy, null, 2));
   const [input, setInput] = useState(JSON.stringify(retry, null, 2));
   const [output, setOutput] = useState("");
   const assess = () => {
     try {
-      if (
-        [rules, input].some(
-          (text) => new TextEncoder().encode(text).length > 524288,
-        )
-      )
-        throw Error();
-      setOutput(creditSummary(parseInput(rules), parseInput(input)));
+      setOutput(creditSummary(readCreditInput(rules), readCreditInput(input)));
     } catch {
       setOutput(
         "RECHECK · Supply valid policy and trace JSON up to 512 KiB each. Check row numbers, attempt count and base-unit strings.",
@@ -309,6 +294,11 @@ export function OpenCase() {
           </p>
         </details>
       </section>
+      <div className="caselinks casesources">
+        <a className="out" href="#diff">
+          Compare two traces under one policy <ArrowRight size={16} />
+        </a>
+      </div>
       <Trial />
       <section className="casesources">
         <h2>Where the evidence comes from</h2>

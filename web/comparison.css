@@ -1,0 +1,353 @@
+.comparison .headline {
+  margin-bottom: 16px;
+}
+.comparison .headline .out {
+  flex-shrink: 0;
+}
+.comparison .casetoggle {
+  max-width: 515px;
+  background: #e5ecf3;
+}
+.diffcards {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+.diffhead,
+.diffpages,
+.diffdecision dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+.diffhead span,
+.diffpages {
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 550;
+}
+.diffhead span {
+  text-align: right;
+}
+.diffhead:first-child span {
+  color: var(--link);
+}
+.diffslots {
+  display: grid;
+  text-align: center;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 0 24px;
+  font-size: 13px;
+}
+.diffslots > span {
+  color: var(--sub);
+  font-weight: 550;
+  font-size: 12px;
+}
+.diffslots > span:first-child,
+.difftrack > b {
+  text-align: left;
+}
+.difftrack {
+  display: contents;
+}
+.difftrack > div {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e3ebf2;
+  background: #f6f9fc;
+  border-radius: 8px;
+  padding: 8px 3px;
+  gap: 1px;
+  align-self: stretch;
+  justify-content: center;
+}
+.difftrack b {
+  font-weight: 620;
+}
+.difftrack span {
+  color: var(--sub);
+  font-size: 12px;
+}
+.difftrack .green {
+  color: #087260;
+  font-weight: 620;
+}
+.difftrack .diverged {
+  border-color: #afc8f6;
+  background: #eef4ff;
+  color: #224c9e;
+}
+.diffslots > .difftrack:last-child .diverged {
+  border-color: #6d9aec;
+  background: #e1ecff;
+}
+.diffrows {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13px;
+  margin-top: 12px;
+}
+.diffrows :is(td, th) {
+  text-align: right;
+  padding: 10px 5px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 550;
+}
+.diffrows th:first-child {
+  text-align: left;
+  width: 20%;
+  padding-left: 2px;
+}
+.diffrows :is(td, th):last-child {
+  width: 31%;
+}
+.diffrows thead th {
+  color: var(--sub);
+  font-size: 12px;
+  padding-top: 0;
+}
+.diffrows td span {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 630;
+  border-radius: 5px;
+  padding: 3px 8px;
+}
+.diffrows tfoot :is(th, td) {
+  border: 0;
+  font-weight: 690;
+  padding-bottom: 0;
+}
+.diffrows tfoot td:last-child {
+  color: var(--sub);
+  font-weight: 540;
+  font-size: 12px;
+}
+.diffdecision.card {
+  background: #11283f;
+  color: white;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+}
+.diffdecision > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #d1dded;
+}
+.diffdecision h2 {
+  font-size: 38px;
+  letter-spacing: -1.4px;
+  margin-top: 12px;
+}
+.diffdecision h2 small {
+  font-size: 16px;
+  letter-spacing: -0.35px;
+  font-weight: 520;
+  color: #d8e5f1;
+}
+.diffdecision p {
+  color: #e0ebf7;
+  line-height: 1.6;
+}
+.diffdecision dl {
+  margin: 17px 0 22px;
+  font-size: 13px;
+}
+.diffdecision dl > div {
+  padding: 7px 0;
+  border-top: 1px solid #ffffff20;
+  align-items: baseline;
+}
+.diffdecision dt {
+  color: #c7d8e9;
+}
+.diffdecision dd {
+  margin: 0;
+  font-weight: 640;
+  text-align: right;
+}
+.difffix,
+.diffsummary {
+  justify-content: center;
+  padding: 11px 5px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 620;
+}
+.difffix {
+  background: #6ae3c8;
+  color: #0e3341;
+  margin-top: auto;
+}
+.difffix:hover {
+  background: #97f1dc;
+}
+.diffsummary {
+  color: #dcf4fc;
+  padding-bottom: 0;
+  margin-top: 5px;
+}
+.diffsummary:hover {
+  text-decoration: underline;
+}
+.diffpages {
+  margin-top: 14px;
+  color: var(--link);
+}
+.diffpages button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.diffinput {
+  margin-bottom: 16px;
+}
+.diffinput .casefields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.diffinput [role="alert"] {
+  color: var(--red);
+  margin-top: 12px;
+}
+@media (max-width: 960px) {
+  .diffcards {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+  .diffcards .card {
+    padding: 20px;
+  }
+}
+@media (max-width: 820px) {
+  .diffcards,
+  .diffinput .casefields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .diffinput textarea {
+    height: 130px;
+  }
+}
+@media (max-width: 540px) {
+  .comparison .card {
+    padding: 16px 13px;
+  }
+  .diffhead h2 {
+    font-size: 15px;
+  }
+  .diffhead span {
+    font-size: 11px;
+  }
+  .diffslots {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .difftrack > div {
+    padding: 7px 1px;
+  }
+  .difftrack span {
+    font-size: 10px;
+  }
+  .diffrows,
+  .diffrows thead th,
+  .diffrows tfoot td:last-child {
+    font-size: 11px;
+  }
+  .diffrows :is(td, th) {
+    padding: 9px 2px;
+  }
+  .diffrows td span {
+    font-size: 10px;
+    padding: 3px 5px;
+  }
+  .diffdecision h2 {
+    font-size: 32px;
+  }
+  .comparison .kicker {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 360px) {
+  .diffrows thead th {
+    font-size: 10px;
+  }
+  .diffrows td span {
+    padding: 3px 2px;
+  }
+  .comparison .kicker {
+    font-size: 11px;
+    gap: 5px;
+  }
+  .comparison .verdict {
+    font-size: 11px;
+  }
+}
+.diffrows tbody th small {
+  display: block;
+  color: var(--sub);
+  font-size: 11px;
+  font-weight: 450;
+}
+.diffrows tbody th {
+  font-size: 13px;
+  color: var(--dark);
+}
+.diffbrief {
+  display: none;
+}
+@media (max-width: 820px) {
+  .diffbrief {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 550;
+    padding: 10px 14px;
+  }
+  .diffbrief span {
+    text-align: right;
+  }
+}
+@media (max-width: 540px) {
+  .diffrows tbody th {
+    font-size: 11px;
+  }
+  .diffrows tbody th small {
+    font-size: 10px;
+  }
+}
+@media (min-width: 821px) and (max-height: 860px) {
+  .comparison .casetoggle {
+    margin: 8px 0 12px;
+  }
+  .comparison .headline {
+    margin-bottom: 12px;
+  }
+  .comparison .card {
+    padding: 17px 20px;
+  }
+  .diffslots {
+    margin: 8px 0 14px;
+  }
+  .diffslots .difftrack > div {
+    padding: 4px 2px;
+  }
+  .diffrows :is(td, th) {
+    padding-block: 5px;
+  }
+  .diffdecision dl {
+    margin: 10px 0 12px;
+  }
+  .diffdecision dl > div {
+    padding-block: 4px;
+  }
+  .diffdecision h2 {
+    margin-top: 5px;
+  }
+}

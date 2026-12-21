@@ -1,3 +1,4 @@
+import { CreditComparison } from "./CreditComparison";
 import { OpenCase } from "./OpenCase";
 import { isStop, Walkthrough } from "./Walkthrough";
 import { PolicyLab } from "./PolicyLab";
@@ -16,6 +17,7 @@ import mark from "./mark.svg?inline";
 function App({ data }: { data: Report }) {
   const current = () => {
     const route = location.hash.slice(1);
+    if (route === "diff") return "diff" as const;
     if (route === "case") return "case" as const;
     return isStop(route)
       ? route
@@ -56,13 +58,16 @@ function App({ data }: { data: Report }) {
           </a>
           <div className="network">
             <Orbit />
-            {page === "policy" || page === "review/try"
-              ? "Browser WASM"
-              : page === "lab" || page === "case"
-                ? "Local Soroban host"
-                : "Stellar Testnet"}
+            {page === "diff"
+              ? "Local comparison"
+              : page === "policy" || page === "review/try"
+                ? "Browser WASM"
+                : page === "lab" || page === "case"
+                  ? "Local Soroban host"
+                  : "Stellar Testnet"}
           </div>
-          {page === "case" ||
+          {page === "diff" ||
+          page === "case" ||
           page === "lab" ||
           page === "policy" ||
           page === "review/try" ||
@@ -158,6 +163,7 @@ function App({ data }: { data: Report }) {
         {(
           [
             "case",
+            "diff",
             "policy",
             "preflight",
             "lab",
@@ -168,7 +174,9 @@ function App({ data }: { data: Report }) {
           (id) =>
             visited.has(id) && (
               <Activity key={id} mode={page === id ? "visible" : "hidden"}>
-                {id === "case" ? (
+                {id === "diff" ? (
+                  <CreditComparison />
+                ) : id === "case" ? (
                   <OpenCase />
                 ) : id === "policy" ? (
                   <Simulation>
@@ -189,6 +197,7 @@ function App({ data }: { data: Report }) {
         {page === "review/check" && <Walkthrough data={data} stop={page} />}
         {page === "evidence" && <Evidence data={data} />}
         {!isStop(page) &&
+          page !== "diff" &&
           page !== "case" &&
           page !== "policy" &&
           page !== "lab" &&
@@ -200,11 +209,13 @@ function App({ data }: { data: Report }) {
       <footer className="wrap">
         <span>
           Test assets only ·{" "}
-          {page === "policy" || page === "review/try"
-            ? "Local policy simulation"
-            : page === "preflight"
-              ? "Read-only checks"
-              : "Archived results"}
+          {page === "diff"
+            ? "Supplied observations"
+            : page === "policy" || page === "review/try"
+              ? "Local policy simulation"
+              : page === "preflight"
+                ? "Read-only checks"
+                : "Archived results"}
         </span>
         <a
           href="https://github.com/0xRrudy/stellar-full-orbit-2026"
