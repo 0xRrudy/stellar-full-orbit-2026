@@ -18,6 +18,8 @@ npm ci && npm run demo
 
 For the interactive dashboard, run `npm run dev`, open the printed URL and choose **60-second review**. For a standalone copy, run `npm run portable` and open `dist/PayoutDiff.html`. The dashboard makes external requests only when you open external links or start a Horizon check.
 
+**Working with your own test data** · Use [second-row.csv](fixtures/second-row.csv) or a synthetic file. The dashboard keeps your edits in memory when you switch tabs. Use **Reset** in Try a policy, **Clear import** in Preflight or Build lab, or reload to clear the session. Save your plan before reloading. Reports include amounts and row order. If WebAssembly is unavailable, the archived transactions and Build lab recordings remain accessible.
+
 ## Try the release decision in one minute
 
 1. **Compare payouts** · In the recorded Testnet queue, choose **Call 1**, **4 · cutoff**, then **Repair**. Both FIFO and the smaller batch start at zero. Only the smaller batch pays B, C and D by call four. Both end at 100 DEMO. The release decision stays **HOLD**.

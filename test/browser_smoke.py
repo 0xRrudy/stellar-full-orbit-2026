@@ -1,6 +1,7 @@
 """Optional offline browser checks. Run from the project root after npm run portable."""
 import json
 import os
+import re
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -8,9 +9,19 @@ from playwright.sync_api import expect, sync_playwright
 SIZES = [(1440, 980), (1024, 768), (900, 960), (768, 850), (390, 844), (320, 720)]
 
 
+def offline_page(browser, *, mock_http=False, **options):
+    # WebKit applies network emulation to local File reads as well. Block
+    # network routes instead. Firefox needs routing enabled for the mock 503.
+    emulate = browser.browser_type.name != "webkit" and not mock_http
+    page = browser.new_page(offline=emulate, **options)
+    if not emulate:
+        page.route(re.compile(r"^https?://"), lambda route: route.abort())
+    return page
+
+
 def review(browser, html, width, height):
     errors = []
-    page = browser.new_page(viewport={"width": width, "height": height}, offline=True)
+    page = offline_page(browser, viewport={"width": width, "height": height})
     page.set_default_timeout(8500)
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("requestfailed", lambda request: errors.append(request.url[:100]))
@@ -236,7 +247,7 @@ def review(browser, html, width, height):
 
 def missing_horizon(browser, html):
     """An unavailable external endpoint must leave offline playback usable."""
-    page = browser.new_page(offline=True)
+    page = offline_page(browser, mock_http=True)
     hits = []
     def unavailable(route):
         hits.append(route.request.url)
@@ -247,7 +258,7 @@ def missing_horizon(browser, html):
     assert not hits
     page.locator(".verify button").click()
     expect(page.locator(".vstate")).to_contain_text("RECHECK")
-    assert hits == ["https://horizon-testnet.stellar.org/"]
+    assert hits == ["https://horizon-testnet.stellar.org/"], hits
     expect(page.locator(".receipts tbody tr")).to_have_count(52)
     page.close()
     print("Unavailable Horizon leaves the saved receipts accessible")
@@ -255,7 +266,7 @@ def missing_horizon(browser, html):
 
 
 def file_recovery(browser, html):
-    page = browser.new_page(viewport={"width": 320, "height": 720}, offline=True)
+    page = offline_page(browser, viewport={"width": 320, "height": 720})
     page.set_default_timeout(5500)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -349,8 +360,12 @@ def file_recovery(browser, html):
 
 
 def failure_modes(browser, html):
+    page = offline_page(browser, java_script_enabled=False)
+    page.set_content(html)
+    assert "needs JavaScript" in page.locator("body").inner_text()
+    page.close()
     for case in ("corrupt", "no-wasm", "missing-lab"):
-        page = browser.new_page(offline=True)
+        page = offline_page(browser)
         page.set_default_timeout(5000)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
@@ -393,14 +408,14 @@ def failure_modes(browser, html):
             expect(page.locator(".receipts tbody tr")).to_have_count(52)
         page.close()
         assert not errors, errors
-    print("Corrupt report, disabled WebAssembly and missing optional examples handled")
+    print("Corrupt report, disabled scripts or WebAssembly and missing optional examples handled")
 
 
 def exercise(browser):
     """Synthetic responses test the exercise logic, without collecting user data."""
     html = Path("docs/pilot.html").read_text(encoding="utf-8")
     for width, correct in [(320, False), (1024, True)]:
-        page = browser.new_page(viewport={"width": width, "height": 720}, offline=True)
+        page = offline_page(browser, viewport={"width": width, "height": 720})
         errors = []
         page.set_default_timeout(3500)
         page.on("pageerror", lambda error: errors.append(str(error)))
@@ -439,11 +454,14 @@ def exercise(browser):
 if __name__ == "__main__":
     document = Path("dist/PayoutDiff.html").read_text(encoding="utf-8")
     with sync_playwright() as api:
-        chromium = api.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
-        file_recovery(chromium, document)
-        failure_modes(chromium, document)
-        exercise(chromium)
-        missing_horizon(chromium, document)
+        name = os.getenv("PAYOUTDIFF_BROWSER", "chromium")
+        engine = {"chromium": api.chromium, "webkit": api.webkit, "firefox": api.firefox}[name]
+        browser = engine.launch(executable_path=os.getenv(name.upper() + "_PATH"))
+        print(f"Running {name} {browser.version}")
+        file_recovery(browser, document)
+        failure_modes(browser, document)
+        exercise(browser)
+        missing_horizon(browser, document)
         for size in SIZES:
-            review(chromium, document, *size)
-        chromium.close()
+            review(browser, document, *size)
+        browser.close()

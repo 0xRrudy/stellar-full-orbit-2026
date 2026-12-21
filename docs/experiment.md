@@ -80,9 +80,9 @@ The original deadline still matters even after everyone receives the full amount
 
 ## Check the workflow offline
 
-Build the portable report with `npm run portable`. With Python 3 and Playwright installed, use `python3 test/browser_smoke.py` with a compatible Chromium browser. Set `CHROMIUM_PATH` if you use a system installation. The test loads the HTML contents with networking disabled, checks six viewport sizes and grades synthetic answers to the exercise.
+Use the [browser checks](integration.md#optional-browser-test) to exercise imports, navigation, recovery and downloads without contacting a public service. With a large file, the latest selection wins. Switching pages cancels a pending read. An invalid file leaves your last inputs in place. A banner identifies the failed import. Use **Reset** to restore the default four claims.
 
-For an independent review, open [the exercise](pilot.html) beside `dist/PayoutDiff.html`. The four tasks cover the release decision, a control, a dispatcher change and a new retry plan. The participant can download their answers, elapsed time and optional feedback. The page has no upload step. Obtain consent before collecting feedback or quoting anyone. Automated checks provide no evidence of independent adoption.
+For an independent review, open [the exercise](pilot.html) beside `dist/PayoutDiff.html`. The four tasks cover the release decision, a control, a dispatcher change and a new retry plan. The participant can download their answers and timing. The page has no upload step. Obtain consent before collecting feedback or quoting anyone. Automated checks provide no evidence of independent adoption.
 
 ## Second-row experiment
 

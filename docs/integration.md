@@ -43,6 +43,25 @@ The wrapper sets both Cargo build and target directories to the local `target/` 
 
 The GitHub workflow expects the baseline branch to already contain the runner. On pull requests it checks out both SHAs with read-only permissions and writes the verdict to the job summary. A first import into an empty repository needs to establish the baseline before this check can run. CI runs without wallet keys. Branch protection and any merge decision remain with the repository owner.
 
+### Test the check before using it on a pull request
+
+After `npm run lab`, run these commands separately against the [same nine policies](../fixtures/policies.json). The intentionally blocking variant stops at a refusal. The other keeps that claim outstanding and continues. Record the printed build hashes with each result.
+
+```sh
+# No code change. Expect PASS and exit 0.
+npm run gate -- .local/skip/review_queue.wasm .local/skip/review_queue.wasm
+
+# Introduce blocking. Expect HOLD and exit 1.
+npm run gate -- .local/skip/review_queue.wasm .local/fifo/review_queue.wasm
+
+# Restore independent progress. Expect PASS and exit 0.
+npm run gate -- .local/fifo/review_queue.wasm .local/skip/review_queue.wasm
+```
+
+In the second comparison, six of nine scenarios have a new delay. For **Blocked middle**, C and D miss a combined 70 DEMO. The three controls are the atomic batch, all recipients eligible and the last recipient blocked. None acquires a new delay. In the third comparison the affected claims show up as improved. A change that hides transfer evidence should trigger a recheck. In the dashboard, choose **Evidence → Simulate gap** to see why.
+
+A team can start by running one representative policy locally and comparing the claim table with its existing tests. Review the expected exclusions and cutoff with the release owner before using the result to block merges. A contract with a different interface needs a reviewed adapter. Keep the [limits of this experiment](#interpretation-and-limits) in the review.
+
 ## Optional Testnet review
 
 1. Keep the policy in [engine/plan.ts](../engine/plan.ts) under review. Use the same trusted evaluator for both builds. A policy change needs its own review.
@@ -106,4 +125,12 @@ The revision in each archive identifies the checkout at collection. Compare the 
 
 ## Optional browser test
 
-Build the offline HTML with `npm run portable`. In a Python environment with Playwright and Chromium installed, run `python3 test/browser_smoke.py`. Set `CHROMIUM_PATH` for an existing browser executable or install Playwright’s Chromium. Tested with Python Playwright 1.62.0. This test checks six viewport sizes with networking disabled. It covers claim inspection, missing evidence, recovery, the eligibility map, file imports and equality of downloaded data.
+Build the offline HTML with `npm run portable`. In a Python environment with Playwright and a compatible browser installed, run the following from the repository root. Each command selects one browser. Chromium is the default. Set `CHROMIUM_PATH`, `FIREFOX_PATH` or `WEBKIT_PATH` to use an existing Playwright-compatible executable. The runner was tested with Python Playwright 1.62.0.
+
+```sh
+python3 test/browser_smoke.py
+PAYOUTDIFF_BROWSER=firefox python3 test/browser_smoke.py
+PAYOUTDIFF_BROWSER=webkit python3 test/browser_smoke.py
+```
+
+The suite exercises six viewport sizes, claim inspection, the eligibility map and exported data. It checks overlapping file reads, clearing and retaining drafts, a 100-row snapshot, 1,000 claims with 4,000 attempts, damaged report data, unavailable WebAssembly and missing examples. The exercise uses synthetic answers. Network emulation or blocked HTTP routes keep the review local. A mocked Horizon outage checks that the archived receipts remain available. A WebKit run on Linux does not establish compatibility with a physical iPhone.
