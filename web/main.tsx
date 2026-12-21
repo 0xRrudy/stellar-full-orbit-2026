@@ -8,7 +8,7 @@ import { Lab } from "./Lab";
 import { Evidence } from "./Evidence";
 import { validateDemo, type DemoReport as Report } from "../engine/report";
 import { Preflight } from "./Preflight";
-import { Activity, useState, useEffect } from "react";
+import { Activity, useState, useEffect, useRef, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { Download, ExternalLink, Orbit } from "lucide-react";
 import "./style.css";
@@ -27,29 +27,70 @@ function App({ data }: { data: Report }) {
   // Keep user inputs in this document only. Mount a workspace on first use.
   const [visited, visit] = useState(() => new Set([page]));
   const [exporting, toggle] = useState(false);
+  const exportPanel = useRef<HTMLDivElement>(null);
+  const exportButton = useRef<HTMLButtonElement>(null);
+  const content = useRef<HTMLElement>(null);
+  const focusPage = useRef(false);
+  const closeMenu = () => {
+    toggle(false);
+    exportButton.current?.focus({ preventScroll: true });
+  };
+  useLayoutEffect(() => {
+    if (!focusPage.current) return;
+    focusPage.current = false;
+    content.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [page]);
+
   useEffect(() => {
     const update = () => {
       toggle(false);
       const next = current();
       visit((seen) => (seen.has(next) ? seen : new Set([...seen, next])));
+      focusPage.current = true;
       show(next);
       window.scrollTo(0, 0);
     };
-    const escape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") toggle(false);
-    };
     window.addEventListener("hashchange", update);
-    window.addEventListener("keydown", escape);
     return () => {
       window.removeEventListener("hashchange", update);
-      window.removeEventListener("keydown", escape);
     };
   }, []);
+  useEffect(() => {
+    if (!exporting) return;
+    // Wait for the outside click before collapsing the panel. Closing it on
+    // pointer down would move a navigation link out from under the pointer.
+    const outside = (event: MouseEvent | FocusEvent) => {
+      if (
+        event.target instanceof Element &&
+        (event.type === "click" || event.target.matches(":focus-visible")) &&
+        !exportPanel.current?.contains(event.target)
+      )
+        toggle(false);
+    };
+    document.addEventListener("click", outside);
+    document.addEventListener("focusin", outside);
+    return () => {
+      document.removeEventListener("click", outside);
+      document.removeEventListener("focusin", outside);
+    };
+  }, [exporting]);
   const go = (id: string) => {
     location.hash = id;
   };
   return (
     <>
+      <a
+        className="skip"
+        href="#content"
+        onClick={(e) => {
+          e.preventDefault();
+          content.current?.focus();
+          content.current?.scrollIntoView({ block: "start" });
+        }}
+      >
+        Skip to content
+      </a>
       <header>
         <div className="wrap top">
           <a className="brand" href="#fifo">
@@ -88,54 +129,62 @@ function App({ data }: { data: Report }) {
                   })}
                 </span>
               </span>
-              <div className="export">
+              <div
+                className="export"
+                ref={exportPanel}
+                onKeyDown={(e) => {
+                  if (exporting && e.key === "Escape") {
+                    e.preventDefault();
+                    closeMenu();
+                  }
+                }}
+              >
                 <button
                   className="download"
+                  ref={exportButton}
+                  aria-controls={exporting ? "exports" : undefined}
+                  aria-label="Export recorded Testnet data"
                   aria-expanded={exporting}
-                  onClick={() => toggle(!exporting)}
+                  onClick={(e) => {
+                    e.currentTarget.focus({ preventScroll: true });
+                    toggle(!exporting);
+                  }}
                 >
                   <Download />
                   Export
                 </button>
                 {exporting && (
-                  <>
-                    <button
-                      className="backdrop"
-                      tabIndex={-1}
-                      aria-label="Close export menu"
-                      onClick={() => toggle(false)}
-                    />
-                    <div className="menu">
-                      {Object.entries({
-                        "Report data": "report.json",
-                        "XDR archive": "archive.json",
-                        "SHA-256 checksum": "SHA256SUMS",
-                        "FIFO review": "summary.md",
-                      }).map(([name, filename]) => (
-                        <a
-                          key={filename}
-                          download={filename}
-                          href={file(filename)}
-                          onClick={() => toggle(false)}
-                        >
-                          {name}
-                          <Download size={15} />
-                        </a>
-                      ))}
-                    </div>
-                  </>
+                  <div className="menu" id="exports">
+                    {Object.entries({
+                      "Report data": "report.json",
+                      "XDR archive": "archive.json",
+                      "SHA-256 checksum": "SHA256SUMS",
+                      "FIFO review": "summary.md",
+                    }).map(([name, filename]) => (
+                      <a
+                        key={filename}
+                        download={filename}
+                        href={file(filename)}
+                        onClick={closeMenu}
+                      >
+                        {name}
+                        <Download size={15} />
+                      </a>
+                    ))}
+                  </div>
                 )}
               </div>
             </>
           )}
         </div>
       </header>
-      <nav>
+      <nav aria-label="Payout reviews">
         <div className="wrap tabs">
           {pages.map(([v, label, Icon]) => (
             <a
               key={v}
               aria-current={page === v ? "page" : undefined}
+              aria-label={label}
               href={"#" + v}
             >
               <Icon />
@@ -159,7 +208,7 @@ function App({ data }: { data: Report }) {
           ))}
         </div>
       </nav>
-      <main className="wrap">
+      <main id="content" className="wrap" tabIndex={-1} ref={content}>
         {(
           [
             "case",

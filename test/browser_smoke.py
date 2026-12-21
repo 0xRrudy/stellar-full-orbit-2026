@@ -19,6 +19,34 @@ def offline_page(browser, *, mock_http=False, **options):
     return page
 
 
+def check_columns(locator):
+    # Document width can still pass when a nested table clips the last column.
+    assert locator.count()
+    assert locator.evaluate_all("""nodes => nodes.every(el => el.clientWidth > 0
+        && el.scrollWidth <= el.clientWidth + 1)"""), locator
+
+
+def check_numbers(locator):
+    # Measure the text, excluding column labels, punctuation in adjacent text
+    # nodes and pseudo-elements. A long amount must stay on one line.
+    assert locator.count()
+    assert locator.evaluate_all(r"""nodes => nodes.every(el => {
+        if (!el.getClientRects().length) return false;
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+            for (const m of node.data.matchAll(/\d+\.\d+/g)) {
+                const range = new Range();
+                range.setStart(node, m.index);
+                range.setEnd(node, m.index + m[0].length);
+                if (new Set([...range.getClientRects()].map(r => Math.round(r.y))).size !== 1)
+                    return false;
+            }
+        }
+        return true;
+    })"""), locator
+
+
 def review(browser, html, width, height):
     errors = []
     page = offline_page(browser, viewport={"width": width, "height": height})
@@ -43,7 +71,24 @@ def review(browser, html, width, height):
         check_width()
 
     check_width()
+    page.locator(".skip").focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("main")).to_be_focused()
+    find(".download").click()
+    expect(find(".menu a")).to_have_count(4)
+    assert find(".menu").evaluate("el => el.getBoundingClientRect().bottom <= document.querySelector('nav').getBoundingClientRect().top")
+    find(".menu a").first.focus()
+    page.keyboard.press("Escape")
+    expect(find(".menu")).to_have_count(0)
+    expect(find(".download")).to_be_focused()
+    if browser.browser_type.name == "chromium":
+        find(".download").click()
+        find(".menu a").last.focus()
+        page.keyboard.press("Tab")
+        expect(find("nav a").first).to_be_focused()
+        expect(find(".menu")).to_have_count(0)
     find('.queueactions a[href="#diff"]').click()
+    expect(page.locator("main")).to_be_focused()
     expect(find(".diffdecision .verdict")).to_have_text("HOLD")
     expect(find(".diffhead").first).to_contain_text("First change · #3")
     expect(find(".diffrows tbody tr").nth(1)).to_contain_text("Newly late")
@@ -78,11 +123,27 @@ def review(browser, html, width, height):
     inputs.nth(1).fill('{"private-test":5,"private-test":4}')
     expect(find(".diffsummary")).to_have_count(0)
     find(".diffinput .primary").click()
-    expect(find(".diffinput [role=alert]")).to_contain_text("RECHECK")
+    expect(find(".diffinput [role=alert]")).to_contain_text("Baseline credits · Repeated field")
+    expect(inputs.nth(1)).to_be_focused()
+    expect(inputs.nth(1)).to_have_attribute("aria-invalid", "true")
     assert "private-test" not in find(".diffinput [role=alert]").inner_text()
     expect(find(".diffdecision")).to_have_count(0)
     find(".diffinput .out").last.click()
     expect(inputs.nth(1)).to_have_value("")
+    expect(find(".diffinput [aria-invalid=true]")).to_have_count(0)
+    if width in (320, 1024):
+        policy = dict(format="payoutdiff.policy.v1", amounts=["700000000001.0000001"], blocked=[], attempts=1)
+        total = "7000000000010000001"
+        paid = dict(format="payoutdiff.credits.v1", window=[dict(row=1, credit=total)],
+                    held="0", recovery=["0"], finalReserve="0", retry="0")
+        delayed = dict(paid, window=[dict(row=1, credit="0")], held=total, recovery=[total])
+        for i, item in enumerate([policy, paid, delayed]):
+            inputs.nth(i).fill(json.dumps(item))
+        find(".diffinput .primary").click()
+        expect(find(".diffdecision h2")).to_contain_text(policy["amounts"][0])
+        expect(find(".diffrows")).to_be_visible()
+        check_numbers(find(".diffrows tbody, .difftrack > div, .diffdecision h2, .diffdecision dd"))
+        check_columns(find(".diffrows, .diffslots, .diffdecision"))
     check_width()
     find(".comparison .headline a").click()
     find('.queueactions a[href="#case"]').click()
@@ -102,8 +163,10 @@ def review(browser, html, width, height):
     check_width()
     find(".casefields textarea").last.fill('{"private-test":broken}')
     find(".casecustom .primary").click()
-    expect(find(".customresult")).to_contain_text("RECHECK")
-    assert "private-test" not in find(".customresult").inner_text()
+    expect(find(".customresult")).to_have_count(0)
+    expect(find(".casecustom [role=alert]")).to_contain_text("RECHECK · Candidate credits · Invalid JSON")
+    expect(find(".casecustom textarea").last).to_be_focused()
+    assert "private-test" not in find(".casecustom [role=alert]").inner_text()
     if width==1440:
         for i,path in enumerate(["action/index.mjs","fixtures/sdp/policy.json","fixtures/sdp/move.json"]):
             with page.expect_download() as saved:
@@ -225,6 +288,7 @@ def review(browser, html, width, height):
     expect(find(".csvhint")).to_contain_text("row 1 blocked")
     expect(find(".blockednow")).to_contain_text("Row 1 (A)")
     find(".simcontrols input[type=text]").fill("2")
+    expect(find(".csvhint")).to_have_count(0)
     find(".simcontrols select").select_option("1")
     expect(find(".blockednow")).to_contain_text("Row 2 (B) · 5 DEMO")
     expect(find(".saved strong").first).to_contain_text("61.25 DEMO")
@@ -245,15 +309,20 @@ def review(browser, html, width, height):
     expect(find(".sim [role=alert]")).to_contain_text("Host and scheduler disagree")
     expect(find(".saved")).to_contain_text("99 DEMO")
     check_width()
+    check_columns(find(".hostcard .tablebox"))
     switch("fifo")
+    check_columns(find(".costcard .tablebox"))
     find('button[aria-label="Inspect claim C"]').click()
     expect(find("dialog")).to_contain_text("+30 DEMO")
     page.keyboard.press("Escape")
+    expect(find('button[aria-label="Inspect claim C"]')).to_be_focused()
     find("button.primary").click()
     expect(find("h1")).to_contain_text("All four claims")
     expect(find(".verdict")).to_contain_text("Hold release")
+    find(".download").click()
     for name in ["split", "atomic", "healthy", "evidence"]:
         switch(name)
+        expect(find(".menu")).to_have_count(0)
     find(".check button").click()
     expect(find(".check")).to_contain_text("RECHECK")
     find(".check button").click()
@@ -261,6 +330,16 @@ def review(browser, html, width, height):
     find("input[type=search]").fill("call 4")
     expect(find("tbody tr")).to_have_count(1)
     expect(find("tbody tr")).to_contain_text("d76df1a")
+    expect(find(".receipt-ledger")).to_be_visible()
+    expect(find(".receipt-tx button")).to_be_visible()
+    if width <= 390:
+        assert find(".receipt-tx a, .receipt-tx button").evaluate_all(
+            """nodes => nodes.length === 3 && nodes.every(el => {
+                const rect = el.getBoundingClientRect();
+                return rect.height >= 32 && rect.width >= 32;
+            })""")
+    find("input[type=search]").fill("D +40")
+    expect(find(".receipt-amount").first).to_contain_text("D +40")
     find(".download").click()
     with page.expect_download() as event:
         find('.menu a[download="archive.json"]').click()
@@ -268,6 +347,8 @@ def review(browser, html, width, height):
 
     switch("lab")
     expect(find("button.labrow")).to_have_count(9)
+    check_numbers(find("button.labrow"))
+    check_columns(find("button.labrow"))
     find('button.labrow:has-text("Blocked middle")').click()
     expect(find(".labamount")).to_contain_text("70 DEMO")
     for step in ["Repair 1", "Retry"]:
@@ -354,8 +435,8 @@ def file_recovery(browser, html):
     page.on("request", lambda r: errors.append(r.url[:100]) if r.url.startswith("http") else None)
     page.set_content(html, wait_until="networkidle")
     page.evaluate("""() => {
-        const read = File.prototype.text;
-        File.prototype.text = function() {
+        const read = File.prototype.arrayBuffer;
+        File.prototype.arrayBuffer = function() {
             if (!this.name.startsWith("slow-")) return read.call(this);
             return new Promise(resolve => {
                 window.finishRead = () => {
@@ -371,7 +452,7 @@ def file_recovery(browser, html):
     def upload(name, data):
         page.locator("main > :visible input[type=file]").set_input_files({
             "name":name, "mimeType":"text/csv" if name.endswith(".csv") else "application/json",
-            "buffer":data.encode()})
+            "buffer":data if isinstance(data, bytes) else data.encode()})
         if name.startswith("slow-"):
             page.wait_for_function("typeof window.finishRead === 'function'")
     def finish():
@@ -380,6 +461,28 @@ def file_recovery(browser, html):
 
     switch("policy")
     amounts = page.locator(".sim textarea")
+    upload("한글.csv", "\ufeffamount\n10.5\n20.75")
+    expect(amounts).to_have_value("10.5, 20.75")
+    upload("broken.csv", b"amount\n10\n\xff")
+    expect(page.locator(".sim [role=alert]")).to_contain_text("UTF-8")
+    expect(amounts).to_have_value("10.5, 20.75")
+    amounts.fill("1, 2, 3, 4")
+    blocked = page.locator(".simcontrols input[type=text]")
+    blocked.fill("")
+    blocked.evaluate(r"""el => {
+        const event = new Event("paste", { bubbles:true, cancelable:true });
+        Object.defineProperty(event, "clipboardData", { value: { getData: () => "1\r\n3\r\n" } });
+        el.dispatchEvent(event);
+    }""")
+    expect(blocked).to_have_value("1, 3")
+    expect(page.locator(".blockednow")).to_contain_text("Row 3")
+    amounts.fill("1, 1.12345678, 3")
+    expect(page.locator(".simout[role=alert]")).to_contain_text("row 2")
+    amounts.fill("10, 700000000001.0000001, 200000000002.0000003, 2")
+    page.locator(".simcontrols select").select_option("always")
+    page.locator(".simout summary").click()
+    check_columns(page.locator(".simout .tablebox"))
+    check_numbers(page.locator(".simout .saved, .simout tbody"))
     upload("slow-first.csv", "amount\n100\n200")
     upload("second.csv", "amount\n8\n9")
     expect(amounts).to_have_value("8, 9")
@@ -414,6 +517,8 @@ def file_recovery(browser, html):
     upload("batch.json", json.dumps(snap))
     expect(page.locator(".pfsummary")).to_contain_text("99 of 100")
     expect(page.locator(".pftrials button")).to_have_count(99)
+    check_columns(page.locator(".pftable, .pfoptions, .pftrials"))
+    check_numbers(page.locator(".pfresult, .pftable tbody, .pfoptions, .pftrials"))
     page.locator(".pfbudget select").select_option("101")
     page.locator(".pfoptions button").last.click()
     assert page.evaluate("document.documentElement.scrollWidth") == 320

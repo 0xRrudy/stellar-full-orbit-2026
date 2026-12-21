@@ -28,7 +28,14 @@ export function useFileImport(
     setLoading(true);
     try {
       if (file.size > limit) throw Error(limitMessage);
-      const text = await file.text();
+      const bytes = await file.arrayBuffer();
+      if (version.current !== id) return;
+      let text: string;
+      try {
+        text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      } catch {
+        throw Error("Save the file as UTF-8 and try again");
+      }
       if (version.current === id) apply(text, file);
     } catch (err) {
       if (version.current === id)

@@ -16,10 +16,12 @@ export function HorizonLink({
   hash,
   effects,
   label,
+  context,
 }: {
   hash: string;
   effects?: boolean;
   label?: string;
+  context?: string;
 }) {
   return (
     <a
@@ -28,6 +30,11 @@ export function HorizonLink({
       rel="noreferrer"
       href={horizonLink(hash, effects)}
       title={hash}
+      aria-label={
+        context
+          ? (effects ? "Transfers" : "Horizon") + " for " + context
+          : undefined
+      }
     >
       {label ?? (effects ? "Transfers" : "Horizon")} <ArrowUpRight size={13} />
     </a>

@@ -112,7 +112,7 @@ export function Dispatch({ row }: { row: Row }) {
       </div>
       <div className="rootproof">
         Merkle root <code title={root}>{short(root)}</code>
-        <CopyValue value={root} />
+        <CopyValue value={root} label="Copy Merkle root" />
       </div>
     </section>
   );

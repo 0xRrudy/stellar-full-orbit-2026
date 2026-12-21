@@ -55,7 +55,9 @@ export function Ledger({
             {base && <th className="base">Baseline</th>}
             <th>{base ? "Candidate" : "Payment"}</th>
             <th>Status</th>
-            <th />
+            <th>
+              <span className="sr-only">Details</span>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -83,7 +85,15 @@ export function Ledger({
                   ? "bad"
                   : "good";
             return (
-              <tr key={i} onClick={() => open(i)}>
+              <tr
+                key={i}
+                onClick={(e) => {
+                  e.currentTarget
+                    .querySelector("button")
+                    ?.focus({ preventScroll: true });
+                  open(i);
+                }}
+              >
                 <td>
                   <button aria-label={"Inspect claim " + c.role}>
                     <span className="avatar">{c.role}</span>
@@ -152,7 +162,14 @@ export function Claim({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    ref.current?.showModal();
+    const dialog = ref.current!;
+    const trigger = document.activeElement;
+    dialog.showModal();
+    return () => {
+      dialog.close();
+      if (trigger instanceof HTMLElement && trigger.isConnected)
+        trigger.focus({ preventScroll: true });
+    };
   }, []);
   const c = run.claims[index];
   const prior = base?.claims[index].call;
@@ -195,7 +212,7 @@ export function Claim({
             <div key={k}>
               {k}
               <code title={id}>{short(id)}</code>
-              <CopyValue value={id} />
+              <CopyValue value={id} label={"Copy " + k.toLowerCase()} />
             </div>
           ))}
         </div>
@@ -221,7 +238,9 @@ export function Claim({
                 <b>
                   {moved ? "+" + units(moved.amount) + " DEMO" : "No transfer"}
                 </b>
-                <Link id={s.hash}>Tx</Link>
+                <Link id={s.hash} label={"Open transaction for " + phase(s, i)}>
+                  Tx
+                </Link>
               </li>
             );
           })}

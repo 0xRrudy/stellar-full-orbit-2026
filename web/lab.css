@@ -75,7 +75,7 @@
 }
 .labrow {
   display: grid;
-  grid-template-columns: minmax(108px, 1.9fr) 0.5fr 0.95fr 0.95fr 1fr;
+  grid-template-columns: minmax(110px, 1fr) 38px repeat(3, minmax(78px, 0.66fr));
   padding: 0 20px;
   width: 100%;
   align-items: center;
@@ -331,14 +331,6 @@ button.labrow:focus-visible {
   }
 }
 @media (max-width: 740px) {
-  .labrow {
-    grid-template-columns: minmax(88px, 1fr) 27px 36px 66px 66px;
-    min-width: 0;
-  }
-  .labrow span:nth-last-child(-n + 3) {
-    max-width: 72px;
-    font-size: 10.5px;
-  }
   .labtable td:not(:last-child) {
     white-space: nowrap;
     max-width: none;
@@ -347,18 +339,101 @@ button.labrow:focus-visible {
     min-width: 49px;
   }
 }
-@media (max-width: 365px) {
-  .labrow {
-    grid-template-columns: minmax(62px, 1fr) 23px 25px 58px 58px;
-    min-width: 0;
-    padding-inline: 6px;
-    gap: 3px;
+.labscroll {
+  container-type: inline-size;
+}
+.labrow .rowunit {
+  display: none;
+}
+.labrow span:not(:first-child) {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.labrow:not(.labtitle) {
+  font-variant-numeric: tabular-nums;
+}
+.labrow:not(.labtitle) span:nth-last-child(-n + 3) {
+  font-size: 12px;
+}
+@container (max-width: 490px) {
+  .labscroll .labtitle {
+    display: none;
   }
-  .labrow span:nth-last-child(-n + 3) {
-    font-size: 9.5px;
+  .labrow:not(.labtitle) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 4px;
+    font-size: 13px;
+    padding: 12px;
+  }
+  .labrow .rowunit {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.6;
   }
   .labrow span:first-child {
-    font-size: 10px;
+    grid-column: span 2;
+    font-weight: 660;
+    gap: 6px;
+  }
+  .labrow span:nth-child(2) {
+    font-size: 12px;
+    color: var(--sub);
+  }
+  .labrow span:nth-child(2) .rowunit {
+    display: inline;
+  }
+  .labrow span:nth-child(3) {
+    text-align: left;
+  }
+  .labrow span:nth-child(4) {
+    text-align: center;
+  }
+}
+.labscroll.longvalues .labtitle {
+  display: none;
+}
+.longvalues button.labrow {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  padding: 14px;
+}
+.longvalues button.labrow span:first-child {
+  grid-column: 1;
+  font-weight: 660;
+}
+.longvalues button.labrow span:nth-child(2) .rowunit {
+  display: inline;
+}
+.longvalues button.labrow span:nth-last-child(-n + 3) {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  white-space: normal;
+  gap: 4px;
+}
+.longvalues button.labrow span:nth-last-child(-n + 3) .rowunit {
+  display: inline;
+  font-size: 12px;
+}
+@media (max-width: 540px) {
+  .labcontrol .toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+  .labcontrol .toggle button {
+    padding: 8px 2px;
+    font-size: 12px;
+  }
+  .labcontrol .toggle button:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
+  .stepstrip button {
+    min-height: 34px;
   }
 }
 .labmap {

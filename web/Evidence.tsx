@@ -54,7 +54,7 @@ export function Evidence({ data }: { data: Report }) {
   const records = rows(data).filter(
     (r) =>
       (group === "All runs" || group === r.group) &&
-      [r.label, r.group, r.tx.hash, String(r.tx.ledger)]
+      [r.label, r.group, r.tx.hash, String(r.tx.ledger), r.detail]
         .join(" ")
         .toLowerCase()
         .includes(q.toLowerCase().trim()),
@@ -105,7 +105,7 @@ export function Evidence({ data }: { data: Report }) {
       </div>
       <section className="card receipts">
         <div className="cardhead">
-          <h2>
+          <h2 aria-live="polite" aria-atomic="true">
             Receipts <span className="count">{records.length}</span>
           </h2>
           <div className="filters">
@@ -130,30 +130,49 @@ export function Evidence({ data }: { data: Report }) {
             </select>
           </div>
         </div>
-        <table>
+        <table role="table" aria-label="Recorded Testnet transactions">
           <thead>
             <tr>
               <th>Run</th>
               <th>Action</th>
-              <th className="desktop">Ledger</th>
-              <th className="desktop">Movement · DEMO</th>
+              <th>Ledger</th>
+              <th>Movement · DEMO</th>
               <th>Transaction</th>
             </tr>
           </thead>
           <tbody>
             {records.map(({ tx, group, label, detail }) => (
-              <tr key={tx.hash}>
-                <td>{group}</td>
-                <td>
+              <tr role="row" key={tx.hash}>
+                <td role="cell">{group}</td>
+                <td role="cell" className="receipt-title">
                   {label}
-                  <small className="phone">{detail}</small>
                 </td>
-                <td className="desktop">{tx.ledger}</td>
-                <td className="desktop">{detail}</td>
-                <td>
-                  <Link id={tx.hash} />
-                  <CopyValue value={tx.hash} />
-                  <HorizonLink hash={tx.hash} effects={"phase" in tx} />
+                <td role="cell" className="receipt-ledger">
+                  <span className="phone">Ledger </span>
+                  {tx.ledger}
+                </td>
+                <td role="cell" className="receipt-amount">
+                  {detail}
+                  {detail !== "—" &&
+                    detail !== "No transfer" &&
+                    !detail.includes("DEMO") && (
+                      <span className="phone"> DEMO</span>
+                    )}
+                </td>
+                <td role="cell" className="receipt-tx">
+                  <Link
+                    id={tx.hash}
+                    label={"Open " + group + " " + label + " on Stellar Expert"}
+                  />
+                  <CopyValue
+                    value={tx.hash}
+                    label={"Copy transaction hash for " + group + " " + label}
+                  />
+                  <HorizonLink
+                    hash={tx.hash}
+                    effects={"phase" in tx}
+                    context={group + " " + label}
+                  />
                 </td>
               </tr>
             ))}

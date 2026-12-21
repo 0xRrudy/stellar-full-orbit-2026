@@ -230,7 +230,7 @@
   margin-top: 18px;
 }
 .costcard .textbutton {
-  text-transform: capitalize;
+  text-transform: none;
 }
 .costcard .textbutton[aria-pressed="true"] {
   text-decoration: underline;
@@ -367,4 +367,141 @@
   .blockednow span {
     margin-left: 0;
   }
+}
+
+/* Preserve the table headings for assistive technology and pair each value
+   with its label on narrow screens. Keep amounts and units on one line. */
+.tablebox:has(.records) {
+  container-type: inline-size;
+}
+@container (max-width: 810px) {
+  .hostcard .records,
+  .hostcard .records tbody {
+    display: block;
+  }
+  .hostcard .records thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .hostcard .records tr {
+    display: grid;
+    padding: 9px 0;
+    gap: 5px;
+    border-top: 1px solid var(--line);
+  }
+  .hostcard .records td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 3px 8px;
+    padding: 2px 0;
+    border: none;
+    height: auto;
+  }
+  .hostcard .records td::before {
+    content: attr(data-label);
+    content: attr(data-label) / "";
+    color: var(--sub);
+    font-size: 12px;
+  }
+  .hostcard .records td:last-child button {
+    padding: 6px 8px;
+    min-height: 34px;
+    background: #eff4fb;
+    color: var(--link);
+  }
+  .hostcard .records td:last-child button::after {
+    content: "Download";
+    font-weight: 600;
+  }
+  .hostcard .records td:first-child::before {
+    color: var(--dark);
+    font-weight: 650;
+  }
+  .hostcard .records td:first-child button {
+    font-size: 14px;
+  }
+}
+@container (max-width: 564px) {
+  :is(.costcard, .fix) .records,
+  :is(.costcard, .fix) .records tbody {
+    display: block;
+  }
+  :is(.costcard, .fix) .records thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :is(.costcard, .fix) .records tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px 12px;
+    border-top: 1px solid var(--line);
+    padding: 9px 0;
+  }
+  :is(.costcard, .fix) .records td {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    padding: 0;
+    border: 0;
+    height: auto;
+    text-align: left;
+    white-space: normal;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  :is(.costcard, .fix) .records td:not(:first-child)::before {
+    content: attr(data-label);
+    content: attr(data-label) / "";
+    font-size: 11px;
+    font-weight: 480;
+    color: var(--sub);
+  }
+  :is(.costcard, .fix) .records td:first-child {
+    grid-column: 1/-1;
+  }
+  .costcard .records td:first-child button {
+    font-size: 13px;
+  }
+  .fix .records tr {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 740px) {
+  .simcontrols input,
+  .simcontrols textarea,
+  .simcontrols select,
+  .casefields textarea,
+  .pfbudget select {
+    font-size: 16px;
+  }
+  .simcontrols select {
+    padding-inline: 5px;
+  }
+  .siminputs {
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+    gap: 8px;
+  }
+  .simcontrols .toggle button {
+    min-height: 34px;
+  }
+  .costcard summary,
+  .simout summary,
+  .labhelp summary {
+    min-height: 32px;
+  }
+}
+.saved {
+  container-type: inline-size;
+}
+.saved strong {
+  font-size: clamp(16px, 7cqi, 27px);
 }

@@ -26,7 +26,7 @@ function exact(obj: unknown, fields: string[]) {
     "Unexpected or missing fields",
   );
 }
-export function creditReview(policy: CreditPolicy, trace: Credits) {
+export function prepareCreditPolicy(policy: CreditPolicy) {
   exact(policy, ["format", "amounts", "blocked", "attempts"]);
   valid(
     policy.format === "payoutdiff.policy.v1" &&
@@ -56,7 +56,10 @@ export function creditReview(policy: CreditPolicy, trace: Credits) {
       policy.attempts <= 4000,
     "Invalid attempt budget",
   );
-  const blocked = new Set(policy.blocked);
+  return { due, total, rowOk, blocked: new Set(policy.blocked) };
+}
+export function creditReview(policy: CreditPolicy, trace: Credits) {
+  const { due, total, rowOk, blocked } = prepareCreditPolicy(policy);
   exact(trace, [
     "format",
     "window",

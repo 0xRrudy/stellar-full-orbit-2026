@@ -18,7 +18,7 @@ import {
 } from "../engine/credits";
 import { units } from "../engine/review";
 import { upstreamLink } from "../engine/dispatch";
-import { readCreditInput } from "../engine/credit-diff";
+import { useCreditFields } from "./CreditFields";
 import { save, CopyValue, short, downloadText } from "./common";
 import policyData from "../fixtures/sdp/policy.json";
 import continuous from "../fixtures/sdp/continuous.json";
@@ -38,17 +38,14 @@ const runs = [
   { id: "move", label: "Move on", trace: move as Credits },
 ];
 function Trial() {
-  const [rules, setRules] = useState(JSON.stringify(policy, null, 2));
-  const [input, setInput] = useState(JSON.stringify(retry, null, 2));
   const [output, setOutput] = useState("");
+  const { inputs, reset, read } = useCreditFields(
+    () => [policy, retry].map((value) => JSON.stringify(value, null, 2)),
+    () => setOutput(""),
+  );
   const assess = () => {
-    try {
-      setOutput(creditSummary(readCreditInput(rules), readCreditInput(input)));
-    } catch {
-      setOutput(
-        "RECHECK · Supply valid policy and trace JSON up to 512 KiB each. Check row numbers, attempt count and base-unit strings.",
-      );
-    }
+    const data = read();
+    if (data) setOutput(creditSummary(data.policy, data.traces[0]));
   };
   return (
     <details className="casecustom card">
@@ -58,41 +55,16 @@ function Trial() {
         destination per attempt, decimal amounts in the policy and integer
         strings in 10⁻⁷ units in the trace. Each input is limited to 512 KiB.
       </p>
-      <div className="casefields">
-        <label>
-          Reviewer policy
-          <textarea
-            spellCheck={false}
-            value={rules}
-            onChange={(e) => {
-              setRules(e.target.value);
-              setOutput("");
-            }}
-          />
-        </label>
-        <label>
-          Candidate credits
-          <textarea
-            spellCheck={false}
-            value={input}
-            onChange={(e) => {
-              setInput(e.target.value);
-              setOutput("");
-            }}
-          />
-        </label>
-      </div>
+      {inputs}
       <div className="caselinks">
         <button className="primary" onClick={assess}>
           Review locally <ArrowRight />
         </button>
         <button
           className="out"
-          onClick={() => {
-            setRules(JSON.stringify(policy, null, 2));
-            setInput(JSON.stringify(move, null, 2));
-            setOutput("");
-          }}
+          onClick={() =>
+            reset([policy, move].map((value) => JSON.stringify(value, null, 2)))
+          }
         >
           Load passing example
         </button>
@@ -252,7 +224,7 @@ export function OpenCase() {
         </p>
         <div className="casecommand">
           <code>{command}</code>
-          <CopyValue value={command} />
+          <CopyValue value={command} label="Copy command" />
         </div>
         <div className="caselinks">
           <button
@@ -324,11 +296,11 @@ export function OpenCase() {
           <code>npm run case</code>
           <span title={reference.sha256}>
             WASM {short(reference.sha256)}{" "}
-            <CopyValue value={reference.sha256} />
+            <CopyValue value={reference.sha256} label="Copy WASM hash" />
           </span>
           <span title={reference.root}>
             Merkle root {short(reference.root)}{" "}
-            <CopyValue value={reference.root} />
+            <CopyValue value={reference.root} label="Copy Merkle root" />
           </span>
         </div>
       </section>

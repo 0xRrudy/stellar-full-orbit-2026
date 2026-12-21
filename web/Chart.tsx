@@ -20,7 +20,7 @@ export function Chart({
     0,
     ...r.curve.slice(0, count).map((v) => Number(units(v))),
   ];
-  const color = run.verdict === "hold" ? "#dc582f" : "#4865d9";
+  const color = run.verdict === "hold" ? "#bc4023" : "#344fb2";
   const points = series(run);
   const path = (r: Review) =>
     series(r)
@@ -56,7 +56,12 @@ export function Chart({
         className="graph"
         viewBox="0 0 421 169"
         role="img"
-        aria-label={"Cumulative payout " + points.join(", ") + " DEMO"}
+        aria-label={
+          (base ? "Baseline " + series(base).join(", ") + " DEMO. " : "") +
+          labels[run.id] +
+          " cumulative payouts in DEMO " +
+          points.join(", ")
+        }
       >
         <defs>
           <linearGradient id="area" x2="0" y2="1">
@@ -146,7 +151,12 @@ export function Chart({
           <strong style={{ color }}>{points[index]} DEMO</strong>
         </span>
         {index > 0 ? (
-          <Link id={run.steps[index - 1].hash}>Tx</Link>
+          <Link
+            id={run.steps[index - 1].hash}
+            label={"Open transaction for " + stepName(index)}
+          >
+            Tx
+          </Link>
         ) : (
           <Link id={run.setup.fund.hash}>Fund</Link>
         )}

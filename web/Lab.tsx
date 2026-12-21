@@ -6,6 +6,7 @@ import {
   ArrowRight,
   AlertCircle,
   ChevronDown,
+  RotateCcw,
 } from "lucide-react";
 import {
   reviewMatrix,
@@ -151,11 +152,13 @@ function Detail({ row }: { row: Row }) {
             className={n === deadline ? "boundary" : ""}
             onClick={() => seek(n)}
           >
-            {s.phase === "window"
-              ? n + 1
-              : s.phase === "retry"
-                ? "↻"
-                : "R" + (n - deadline)}
+            {s.phase === "window" ? (
+              n + 1
+            ) : s.phase === "retry" ? (
+              <RotateCcw size={14} aria-hidden="true" />
+            ) : (
+              "R" + (n - deadline)
+            )}
           </button>
         ))}
       </div>
@@ -338,7 +341,7 @@ function Results({ matrix }: { matrix: Matrix }) {
           <span key={i}>
             {matrix.dispatch ? "Shared WASM" : i ? "Candidate" : "Baseline"}{" "}
             <code title={b.sha256}>{short(b.sha256)}</code>
-            <CopyValue value={b.sha256} />
+            <CopyValue value={b.sha256} label="Copy WASM hash" />
           </span>
         ))}
       </section>
@@ -352,7 +355,21 @@ function Results({ matrix }: { matrix: Matrix }) {
           />
         ) : (
           <section className="card lablist">
-            <div className="labscroll">
+            <div
+              className={
+                "labscroll" +
+                (matrix.cases.some((r) => {
+                  const i = r.policy.deadline - 1;
+                  return [
+                    r.base.curve[i],
+                    r.candidate.curve[i],
+                    r.newlyLate,
+                  ].some((v) => format(v).length > 11);
+                })
+                  ? " longvalues"
+                  : "")
+              }
+            >
               <div className="cardhead">
                 <h2>Paired scenarios</h2>
                 <span className="caps">DEMO</span>
@@ -385,9 +402,27 @@ function Results({ matrix }: { matrix: Matrix }) {
                       <i className={r.decision} />
                       {r.name}
                     </span>
-                    <span>{r.policy.deadline}</span>
-                    <span>{format(r.base.curve[due])}</span>
-                    <span>{format(r.candidate.curve[due])}</span>
+                    <span>
+                      {r.policy.deadline}
+                      <small className="rowunit">
+                        {" "}
+                        {matrix.dispatch
+                          ? r.policy.deadline === 1
+                            ? "try"
+                            : "tries"
+                          : r.policy.deadline === 1
+                            ? "call"
+                            : "calls"}
+                      </small>
+                    </span>
+                    <span>
+                      <small className="rowunit">Base </small>
+                      {format(r.base.curve[due])}
+                    </span>
+                    <span>
+                      <small className="rowunit">New </small>
+                      {format(r.candidate.curve[due])}
+                    </span>
                     <span
                       className={
                         r.newlyLate === "0"
@@ -397,6 +432,7 @@ function Results({ matrix }: { matrix: Matrix }) {
                             : "red"
                       }
                     >
+                      <small className="rowunit">Newly late </small>
                       {format(r.newlyLate)}
                     </span>
                   </button>

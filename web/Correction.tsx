@@ -5,7 +5,7 @@ import { totals } from "../engine/cost";
 import { type Review, units } from "../engine/review";
 import { reviewMatrix, reverseQueue } from "../engine/matrix";
 import queue from "../fixtures/recordings/queue.json";
-import { Link, short } from "./common";
+import { Link, short, labels } from "./common";
 
 // The actual baseline and candidate receipts are recorded independently.
 // Swap the two sets of observations to test the proposed return to skip.
@@ -74,9 +74,9 @@ export function Correction({
           </div>
           {expanded && (
             <div className="tablebox">
-              <table>
+              <table className="records" role="table">
                 <thead>
-                  <tr>
+                  <tr role="row">
                     <th>Scenario</th>
                     <th>Before</th>
                     <th>After</th>
@@ -85,11 +85,17 @@ export function Correction({
                 </thead>
                 <tbody>
                   {reversed.cases.map((row, i) => (
-                    <tr key={row.name}>
-                      <td>{row.name}</td>
-                      <td>{original.cases[i].decision}</td>
-                      <td>{row.decision}</td>
-                      <td>
+                    <tr role="row" key={row.name}>
+                      <td role="cell" data-label="Scenario">
+                        {row.name}
+                      </td>
+                      <td role="cell" data-label="Before">
+                        {original.cases[i].decision}
+                      </td>
+                      <td role="cell" data-label="After">
+                        {row.decision}
+                      </td>
+                      <td role="cell" data-label="Restored">
                         {row.candidate.claims
                           .filter((_, j) => row.delta[j] === "improved")
                           .map((c) => c.role)
@@ -133,9 +139,9 @@ export function Costs({ runs }: { runs: Review[] }) {
         </div>
       </div>
       <div className="tablebox">
-        <table>
+        <table className="records" role="table">
           <thead>
-            <tr>
+            <tr role="row">
               <th>Run</th>
               <th>Paid · DEMO</th>
               <th>Fee · XLM</th>
@@ -147,20 +153,28 @@ export function Costs({ runs }: { runs: Review[] }) {
             {runs.map((r, i) => {
               const t = totals(r, full);
               return (
-                <tr key={r.id}>
-                  <td>
+                <tr role="row" key={r.id}>
+                  <td role="cell" data-label="Run">
                     <button
                       className="textbutton"
                       aria-pressed={selected === i}
                       onClick={() => select(i)}
                     >
-                      {r.id === "fifo" ? "FIFO" : r.id}
+                      {labels[r.id]}
                     </button>
                   </td>
-                  <td>{units(r.curve[t.count - 1])}</td>
-                  <td>{units(t.charged)}</td>
-                  <td>{units(t.resource)}</td>
-                  <td>{t.instructionLimit.toLocaleString("en-US")}</td>
+                  <td role="cell" data-label="Paid · DEMO">
+                    {units(r.curve[t.count - 1])}
+                  </td>
+                  <td role="cell" data-label="Fee · XLM">
+                    {units(t.charged)}
+                  </td>
+                  <td role="cell" data-label="Resource fee¹">
+                    {units(t.resource)}
+                  </td>
+                  <td role="cell" data-label="Instruction limit">
+                    {t.instructionLimit.toLocaleString("en-US")}
+                  </td>
                 </tr>
               );
             })}
@@ -172,7 +186,9 @@ export function Costs({ runs }: { runs: Review[] }) {
         and authorization transactions are excluded.
       </p>
       <details>
-        <summary>Inspect {runs[selected].id} processing receipts</summary>
+        <summary>
+          Inspect {labels[runs[selected].id]} processing receipts
+        </summary>
         {steps.map((s, i) => (
           <div className="costproof" key={s.hash}>
             <span>{s.phase === "window" ? "Call " + (i + 1) : s.phase}</span>

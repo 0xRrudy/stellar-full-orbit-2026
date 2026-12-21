@@ -80,6 +80,13 @@ function Analysis({ file, hash }: { file: Snapshot; hash?: string }) {
   if (budget.kind === "bounded" && budget.cap > 1)
     selectors.splice(1, 0, budget.cap);
   if (!selectors.includes(retry)) selectors.splice(1, 0, retry);
+  const options = selectors.map((v) => ({
+    policy: v,
+    amount: units(
+      (v === retry ? after : experiment({ ...spec, retries: v }).after)
+        .lateAmount,
+    ),
+  }));
   const order = after.order;
   const choose = (id: number | null) => {
     block(id);
@@ -116,7 +123,7 @@ function Analysis({ file, hash }: { file: Snapshot; hash?: string }) {
             </b>{" "}
             for {file.code} · ledger {file.ledger.toLocaleString("en-US")}
           </div>
-          <div className="pftable">
+          <div className="pftable claims">
             <table>
               <thead>
                 <tr>
@@ -132,11 +139,14 @@ function Analysis({ file, hash }: { file: Snapshot; hash?: string }) {
                     <td>
                       <b>{label(n, i + 1)}</b>
                     </td>
-                    <td>{r.amount}</td>
-                    <td className={r.status === "ready" ? "green" : "red"}>
+                    <td data-label="Due">{r.amount}</td>
+                    <td
+                      data-label="Trustline"
+                      className={r.status === "ready" ? "green" : "red"}
+                    >
                       {states[r.status]}
                     </td>
-                    <td>
+                    <td data-label="Simulation">
                       {extra === i + 1 ? (
                         <b className="red">Test refusal</b>
                       ) : r.status !== "ready" ? (
@@ -212,11 +222,13 @@ function Analysis({ file, hash }: { file: Snapshot; hash?: string }) {
               </strong>
             </div>
           </div>
-          <div className="pfoptions">
-            {selectors.map((v) => {
-              const plan = { ...spec, retries: v };
-              const { lateAmount } =
-                v === retry ? after : experiment(plan).after;
+          <div
+            className={
+              "pfoptions" +
+              (options.some((o) => o.amount.length > 7) ? " long-amounts" : "")
+            }
+          >
+            {options.map(({ policy: v, amount }) => {
               return (
                 <button
                   key={v}
@@ -224,10 +236,8 @@ function Analysis({ file, hash }: { file: Snapshot; hash?: string }) {
                   onClick={() => setRetry(v)}
                 >
                   <span>{method(v)}</span>
-                  <b className={lateAmount === "0" ? "green" : "red"}>
-                    {!eligible
-                      ? "No eligible rows"
-                      : units(lateAmount) + " late"}
+                  <b className={amount === "0" ? "green" : "red"}>
+                    {!eligible ? "No eligible rows" : amount + " late"}
                   </b>
                 </button>
               );
@@ -332,7 +342,12 @@ function Analysis({ file, hash }: { file: Snapshot; hash?: string }) {
           else under the selected policy.
         </p>
         <div
-          className="pftrials"
+          className={
+            "pftrials" +
+            (risk.trials.some((t) => units(t.amount).length > 7)
+              ? " long-amounts"
+              : "")
+          }
           style={
             { "--columns": Math.min(4, Math.max(1, ready)) } as CSSProperties
           }
@@ -408,7 +423,7 @@ export function Preflight({ data }: { data: Report & { checks: Checks } }) {
     },
     () =>
       notify(
-        "Choose a preflight.json file up to 64 KiB from the CLI. Previous results retained.",
+        "Choose a UTF-8 preflight.json file up to 64 KiB from the CLI. Previous results retained.",
       ),
   );
   return (

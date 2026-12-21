@@ -170,7 +170,7 @@ function Outcome({ spec, result }: ReturnType<typeof parse>) {
       </div>
       <details>
         <summary>Inspect all {n} claims</summary>
-        <div className="tablebox">
+        <div className="tablebox claims">
           <table>
             <thead>
               <tr>
@@ -184,9 +184,9 @@ function Outcome({ spec, result }: ReturnType<typeof parse>) {
               {spec.amounts.map((v, i) => (
                 <tr key={i}>
                   <td>{name(i, n)}</td>
-                  <td>{v}</td>
+                  <td data-label="Due">{v}</td>
                   {[result.before, result.after].map((r, j) => (
-                    <td key={j}>
+                    <td key={j} data-label={j ? "Proposed" : "Before"}>
                       {spec.blocked.includes(i + 1)
                         ? "Blocked"
                         : r.settled[i]
@@ -228,9 +228,9 @@ function HostTable({
           : "The supplied orders and settlement flags agree with the browser scheduler. Rebuild the contract to verify the supplied data."}
       </p>
       <div className="tablebox">
-        <table>
+        <table className="records" role="table">
           <thead>
-            <tr>
+            <tr role="row">
               <th>Recipients</th>
               <th>On time</th>
               <th>CPU to cutoff</th>
@@ -246,26 +246,26 @@ function HostTable({
               const cpu = (s: typeof a) =>
                 view(s.cpu.reduce((u, v) => u + v, 0));
               return (
-                <tr key={r.spec.amounts.length}>
-                  <td>
+                <tr role="row" key={r.spec.amounts.length}>
+                  <td role="cell" data-label="Recipients">
                     <button className="textbutton" onClick={() => load(r.spec)}>
                       {view(r.spec.amounts.length)} <ArrowRight />
                     </button>
                   </td>
-                  <td>
+                  <td role="cell" data-label="On time">
                     {result.eligible - result.before.late.length} →{" "}
                     {result.eligible - result.after.late.length}
                   </td>
-                  <td>
+                  <td role="cell" data-label="CPU to cutoff">
                     {view(a.cpu[0])} → {view(b.cpu[0])}
                   </td>
-                  <td>
+                  <td role="cell" data-label="CPU through retry">
                     {cpu(a)} → {cpu(b)}
                   </td>
-                  <td>
+                  <td role="cell" data-label="Elapsed · ms">
                     {view(a.totalMs)} → {view(b.totalMs)}
                   </td>
-                  <td>
+                  <td role="cell" data-label="Source">
                     <button
                       title={r.sha256}
                       aria-label={
@@ -314,6 +314,7 @@ export function PolicyLab() {
   const set = (key: keyof Fields, value: string) => {
     cancel();
     edit({ ...fields, [key]: value });
+    showCSV(false);
     say("");
     showHost(null);
   };
@@ -440,6 +441,20 @@ export function PolicyLab() {
               type="text"
               value={fields.blocked}
               placeholder="None"
+              onPaste={(e) => {
+                // A text input normally joins pasted lines, turning rows 1 and 3 into 13.
+                const text = e.clipboardData.getData("text/plain");
+                if (!/[\r\n\t]/.test(text)) return;
+                e.preventDefault();
+                const input = e.currentTarget;
+                input.setRangeText(
+                  text.trim().replace(/\r\n?|\n|\t/g, ", "),
+                  input.selectionStart ?? 0,
+                  input.selectionEnd ?? 0,
+                  "end",
+                );
+                set("blocked", input.value);
+              }}
               onChange={(e) => set("blocked", e.target.value)}
             />
           </label>

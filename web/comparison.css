@@ -211,10 +211,6 @@
 .diffinput .casefields {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.diffinput [role="alert"] {
-  color: var(--red);
-  margin-top: 12px;
-}
 @media (max-width: 960px) {
   .diffcards {
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
@@ -350,4 +346,80 @@
   .diffdecision h2 {
     margin-top: 5px;
   }
+}
+
+/* Give long, user-supplied amounts the full line without rounding them. */
+.diffbrief b {
+  flex-shrink: 0;
+}
+.diffdecision {
+  container-type: inline-size;
+}
+.diffdecision h2.longvalue {
+  font-size: clamp(16px, 7cqi, 28px);
+  letter-spacing: -0.3px;
+  font-variant-numeric: tabular-nums;
+}
+.diffdecision h2.longvalue small {
+  display: block;
+}
+.diffdecision dl > div {
+  flex-wrap: wrap;
+  gap: 3px 12px;
+}
+.diffdecision dd {
+  margin-left: auto;
+}
+.diffgrid.long-amounts .diffslots {
+  font-size: 12px;
+}
+.diffgrid.long-amounts .difftrack > b {
+  color: var(--sub);
+  margin-top: 4px;
+}
+.diffgrid.long-amounts .difftrack > div {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  padding: 7px 9px;
+}
+.diffgrid.long-amounts .difftrack span {
+  font-size: 12px;
+  margin-left: auto;
+}
+.diffgrid.long-amounts .diffrows {
+  display: block;
+}
+.diffgrid.long-amounts .diffrows :is(tbody, tfoot) {
+  display: block;
+}
+.diffgrid.long-amounts .diffrows tr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-top: 1px solid var(--line);
+  gap: 4px;
+  padding: 10px 0;
+}
+.diffgrid.long-amounts .diffrows :is(td, th) {
+  padding: 0;
+  width: 100%;
+  height: auto;
+  font-size: 12px;
+  border: 0;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+.diffgrid.long-amounts .diffrows td::before {
+  content: attr(data-label);
+  font-weight: 500;
+  color: var(--sub);
+}
+.diffgrid.long-amounts .diffrows tbody th small {
+  color: var(--dark);
+  font-size: 12px;
+  font-weight: 550;
 }

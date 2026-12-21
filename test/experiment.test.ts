@@ -38,6 +38,19 @@ test("browser WASM order matches both real claim traces for every authorization 
     assert.equal(result.avoided, row.newlyLate);
   }
 });
+test("invalid policy amounts identify the first affected row without exposing its contents", () => {
+  for (const amount of ["private-input", "1.00000001", "0", ""]) {
+    const spec = { ...sample(4), amounts: ["0.0000001", amount, "0", "2"] };
+    assert.throws(
+      () => experiment(spec),
+      (error: Error) => {
+        assert.match(error.message, /^Amount in row 2 · /);
+        assert.doesNotMatch(error.message, /private-input|1\.00000001/);
+        return true;
+      },
+    );
+  }
+});
 test("a bounded retry can fix some delays without meeting the policy", () => {
   const spec = { ...sample(4), retries: 1 };
   const result = experiment(spec);

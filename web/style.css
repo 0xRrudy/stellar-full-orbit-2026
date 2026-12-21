@@ -15,9 +15,9 @@
   font-synthesis: none;
   --sub: #576c83;
   --line: #dfe6ee;
-  --teal: #087d70;
+  --teal: #05695d;
   --dark: #11263e;
-  --red: #c14324;
+  --red: #ad351d;
   --link: #2a58b7;
   --shadow: 0 2px 4px #152a4504, 0 1px 2px #152a4503;
 }
@@ -25,7 +25,8 @@
   box-sizing: border-box;
 }
 body {
-  min-width: 320px;
+  min-width: 0;
+  margin: 0;
 }
 a,
 button {
@@ -53,6 +54,8 @@ a {
 button:focus-visible,
 a:focus-visible,
 select:focus-visible,
+summary:focus-visible,
+textarea:focus-visible,
 input:focus-visible {
   outline: 3px solid #527cda;
   outline-offset: 3px;
@@ -97,9 +100,11 @@ header {
 .top {
   display: flex;
   align-items: center;
-  height: 70px;
+  flex-wrap: wrap;
+  --bar-height: 70px;
 }
 .brand {
+  height: var(--bar-height);
   font-size: 21px;
   letter-spacing: -0.75px;
   font-weight: 710;
@@ -136,10 +141,10 @@ i {
   margin-right: 3px;
 }
 .export {
-  position: relative;
-  margin-left: 24px;
+  display: contents;
 }
 .download {
+  margin-left: 24px;
   border: 1px solid #ffffff40;
   border-radius: 7px;
   padding: 8px 14px;
@@ -150,24 +155,16 @@ i {
 .download:hover {
   background: #ffffff20;
 }
-.backdrop {
-  position: fixed;
-  inset: 0;
-  cursor: default;
-  z-index: 4;
-}
 .menu {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 9px);
-  min-width: 205px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 174px), 1fr));
+  gap: 4px;
+  margin-bottom: 12px;
+  padding: 5px;
+  border-radius: 10px;
   background: white;
-  padding: 6px;
   color: var(--dark);
-  border-radius: 11px;
-  box-shadow: 0 8px 40px #11263e25;
-  z-index: 5;
-  border: 1px solid var(--line);
 }
 .menu a {
   padding: 10px;
@@ -361,7 +358,7 @@ h3 {
   width: 21px;
   height: 21px;
   align-self: center;
-  color: #93a4b6;
+  color: #698199;
   margin: 0 2px;
 }
 .red {
@@ -375,13 +372,13 @@ h3 {
 }
 .outof {
   font-size: 20px;
-  color: #748599;
+  color: #526982;
   letter-spacing: -0.5px;
 }
 em,
 .caps {
   font-style: normal;
-  color: #687d93;
+  color: #51667d;
   font-size: 11px;
   font-weight: 620;
   letter-spacing: 0.6px;
@@ -397,7 +394,7 @@ small,
 .source,
 footer {
   font-size: 12px;
-  color: #677a90;
+  color: #51667d;
 }
 .grid {
   display: grid;
@@ -451,7 +448,7 @@ th {
 }
 th {
   height: 36px;
-  color: #677b91;
+  color: #51677e;
   font-size: 11px;
   font-weight: 550;
 }
@@ -496,7 +493,7 @@ tbody tr:hover {
 }
 .index {
   font-size: 11px;
-  color: #788ba0;
+  color: #536981;
   font-variant-numeric: tabular-nums;
 }
 .badge {
@@ -537,7 +534,7 @@ tbody tr:hover {
 }
 .graph text {
   font-size: 11px;
-  fill: #697f95;
+  fill: #506680;
 }
 .graph .bold {
   fill: var(--dark);
@@ -819,7 +816,7 @@ body:has(dialog[open]) {
     display: none;
   }
   .top {
-    height: 60px;
+    --bar-height: 60px;
   }
   .brand {
     font-size: 18px;
@@ -831,10 +828,8 @@ body:has(dialog[open]) {
   .recorded {
     font-size: 11px;
   }
-  .export {
-    margin-left: 10px;
-  }
   .download {
+    margin-left: 10px;
     font-size: 11px;
     padding: 7px;
     gap: 5px;
@@ -947,9 +942,7 @@ body:has(dialog[open]) {
     display: block;
     font-size: 10px;
   }
-  .receipts .icon {
-    display: none;
-  }
+
   .ledger,
   .chart {
     padding: 14px;
@@ -972,6 +965,9 @@ body:has(dialog[open]) {
   .graph {
     height: auto;
   }
+  .graph text {
+    font-size: 14px;
+  }
   .badge {
     font-size: 10px;
     padding: 4px 7px;
@@ -984,9 +980,6 @@ body:has(dialog[open]) {
   }
   .trail li {
     gap: 8px;
-  }
-  .receipts .out {
-    font-size: 10px;
   }
 }
 @media (max-width: 500px) {
@@ -1032,7 +1025,7 @@ body:has(dialog[open]) {
     display: none;
   }
   .receipts {
-    padding: 9px;
+    padding: 12px;
   }
   .receipts td {
     padding: 1px;
@@ -1057,7 +1050,7 @@ body:has(dialog[open]) {
     margin: 0;
   }
   .tabs .count,
-  .wide {
+  .tabs .wide {
     display: none;
   }
   .mobilelabel {
@@ -1118,5 +1111,297 @@ body:has(dialog[open]) {
   .tabs svg {
     width: 14px;
     height: 14px;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+main:focus {
+  outline: none;
+}
+.skip {
+  position: absolute;
+  z-index: 8;
+  top: -80px;
+  left: 1rem;
+  background: white;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-weight: 650;
+}
+.skip:focus {
+  top: 8px;
+}
+:where(header, nav) :is(button, a):focus-visible {
+  outline-offset: -3px;
+}
+header .download:focus-visible,
+header .brand:focus-visible {
+  outline-color: #71e7d2;
+}
+.receipts .out {
+  min-height: 26px;
+}
+.receipts .icon {
+  min-width: 32px;
+  min-height: 32px;
+  justify-content: center;
+}
+.receipts tbody tr:last-child td {
+  border-bottom: 0;
+}
+.receipts td:first-child {
+  font-weight: 610;
+}
+.receipt-title {
+  font-weight: 600;
+}
+.receipts .phone {
+  display: none;
+}
+.receipts .filters input::placeholder {
+  color: #53667b;
+  opacity: 1;
+}
+.filters label:focus-within {
+  outline: 2px solid #3965bf;
+  outline-offset: 2px;
+}
+.filters input:focus-visible {
+  outline: none;
+}
+.filters input {
+  width: 185px;
+}
+.filters select {
+  min-width: 135px;
+}
+.verify + .check {
+  margin-top: 16px;
+}
+.verify summary {
+  min-height: 24px;
+}
+.empty button {
+  min-height: 32px;
+}
+.dialogbody .icon,
+.dialogbody a {
+  min-height: 32px;
+}
+.dialogbody .icon {
+  width: 32px;
+  justify-content: center;
+}
+.dialogbody .cardhead {
+  position: sticky;
+  top: 0;
+  background: white;
+  box-shadow: 0 -8px 0 0 white;
+  z-index: 1;
+}
+.trail .out {
+  padding: 4px 0 4px 2px;
+}
+@media (max-width: 740px) {
+  .receipts .phone {
+    display: inline;
+  }
+  .receipts .filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .receipts .filters input {
+    width: 100%;
+  }
+  .receipts .filters select {
+    max-width: none;
+  }
+  .receipts :is(table, tbody) {
+    display: block;
+  }
+  .receipts thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .receipts tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    border-top: 1px solid var(--line);
+    padding: 14px 1px 9px;
+  }
+  .receipts tbody td {
+    padding: 0;
+    height: auto;
+    font-size: 13px;
+    border: none;
+  }
+  .receipts .receipt-title {
+    text-align: right;
+  }
+  .receipts tbody td.receipt-ledger {
+    display: block;
+    font-size: 12px;
+    color: var(--sub);
+  }
+  .receipts tbody td.receipt-amount {
+    display: block;
+    text-align: right;
+    font-size: 12px;
+  }
+  .receipts tbody td.receipt-tx {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 3px;
+  }
+  .receipts .receipt-tx .out {
+    font-size: 12px;
+    min-height: 36px;
+  }
+  .receipts .receipt-tx .icon {
+    margin-left: 0;
+  }
+  .receipts .receipt-tx .hlink {
+    margin: 0 0 0 auto;
+  }
+  .receipts .receipt-tx a:first-child {
+    letter-spacing: -0.15px;
+  }
+  .receipts .receipt-tx .icon + .hlink {
+    font-size: 12px;
+  }
+  .receipts .empty {
+    padding: 20px 4px;
+  }
+  .receipts tbody td.receipt-amount {
+    overflow-wrap: anywhere;
+  }
+  .trail li {
+    gap: 6px;
+  }
+  .trail li > svg {
+    flex-shrink: 0;
+  }
+  .dialogbody .details {
+    padding: 10px;
+  }
+  .dialogbody .details div {
+    gap: 6px;
+  }
+  .dialogbody .details code {
+    font-size: 12px;
+  }
+  .card .textbutton,
+  .labcontrol > button,
+  .explain button,
+  .traceLinks a {
+    min-height: 32px;
+  }
+  .tabs a {
+    min-height: 36px;
+  }
+}
+@media (max-width: 500px) {
+  .receipts .filters {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .receipts .filters select {
+    width: 100%;
+    min-width: 0;
+  }
+  .receipts .filters input,
+  .receipts .filters select {
+    font-size: 16px;
+  }
+  .receipts .filters input::placeholder {
+    font-size: 14px;
+  }
+  .receipts .filters label,
+  .receipts .filters select {
+    min-height: 42px;
+  }
+  .receipts tr {
+    grid-template-columns: 1fr 1.25fr;
+    gap: 5px 6px;
+  }
+  .dialogbody {
+    padding: 14px;
+  }
+  .trail li {
+    font-size: 12px;
+  }
+  .trail small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 380px) {
+  .receipts tbody td.receipt-ledger {
+    font-size: 11px;
+  }
+  .receipts .receipt-tx .out {
+    font-size: 11px;
+  }
+  .receipts .receipt-tx .icon + .hlink {
+    font-size: 11px;
+  }
+  .receipts .receipt-tx .out:first-child svg {
+    display: none;
+  }
+}
+
+/* Narrow claim lists share their original header labels with screen readers. */
+.claims {
+  container-type: inline-size;
+}
+@container (max-width: 440px) {
+  .claims :is(table, tbody) {
+    display: block;
+  }
+  .claims thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .claims tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 3px 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
+  .claims tr td {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    height: auto;
+    font-size: 12px;
+    gap: 2px 5px;
+    border: 0;
+    padding: 0;
+  }
+  .claims tr td:first-child {
+    grid-row: 1 / span 3;
+    font-weight: 650;
+  }
+  .claims td[data-label]::before {
+    content: attr(data-label);
+    font-weight: 500;
+    color: var(--sub);
   }
 }

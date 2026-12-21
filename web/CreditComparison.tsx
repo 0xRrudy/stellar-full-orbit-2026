@@ -14,7 +14,6 @@ import {
 import {
   compareCredits,
   comparisonSummary,
-  readCreditInput,
   rowList,
   type CreditDiff,
 } from "../engine/credit-diff";
@@ -28,6 +27,7 @@ import change from "../fixtures/equal/change.json";
 import fix from "../fixtures/equal/fix.json";
 import ref from "../fixtures/equal/reference.json";
 import script from "../action/index.mjs?raw";
+import { useCreditFields } from "./CreditFields";
 import "./comparison.css";
 
 const repo = "https://github.com/0xRrudy/stellar-full-orbit-2026";
@@ -47,23 +47,15 @@ const defaults = () =>
   [terms, prior, change].map((d) => JSON.stringify(d, null, 2));
 
 function Inputs({ set }: { set: (next: Pair | null) => void }) {
-  const [fields, edit] = useState(defaults);
-  const [error, fail] = useState(false);
-  const reset = (next: string[]) => {
-    edit(next);
-    fail(false);
-    set(null);
-  };
+  const { inputs, reset, read } = useCreditFields(defaults, () => set(null));
   function review() {
-    try {
-      const [policy, base, candidate] = fields.map(readCreditInput);
-      compareCredits(policy, base, candidate);
-      fail(false);
-      set({ policy, base, candidate });
-    } catch {
-      set(null);
-      fail(true);
-    }
+    const data = read();
+    if (data)
+      set({
+        policy: data.policy,
+        base: data.traces[0],
+        candidate: data.traces[1],
+      });
   }
   return (
     <section className="card diffinput">
@@ -73,23 +65,7 @@ function Inputs({ set }: { set: (next: Pair | null) => void }) {
         row order and supply every attempt, including refusals. The review stays
         in this tab. Limit each file to 512 KiB.
       </p>
-      <div className="casefields">
-        {["Reviewer policy", "Baseline credits", "Candidate credits"].map(
-          (label, i) => (
-            <label key={label}>
-              {label}
-              <textarea
-                value={fields[i]}
-                spellCheck={false}
-                autoComplete="off"
-                onChange={(e) =>
-                  reset(fields.map((v, j) => (i === j ? e.target.value : v)))
-                }
-              />
-            </label>
-          ),
-        )}
-      </div>
+      {inputs}
       <div className="caselinks">
         <button className="primary" onClick={review}>
           Compare locally <ArrowRight />
@@ -101,12 +77,6 @@ function Inputs({ set }: { set: (next: Pair | null) => void }) {
           Clear inputs
         </button>
       </div>
-      {error && (
-        <p role="alert">
-          RECHECK · Check the JSON, unique fields, row numbers, attempt count
-          and base units in all three inputs.
-        </p>
-      )}
     </section>
   );
 }
@@ -124,12 +94,17 @@ function Breakdown({ data, diff }: { data: Pair; diff: CreditDiff }) {
   const old = new Set(before.late),
     current = new Set(after.late);
   const step = firstChange === null ? null : firstChange - 1;
+  const baseTotal = amounts(before.paid);
+  const candidateTotal = amounts(after.paid);
+  const wide =
+    [baseTotal, candidateTotal, ...policy.amounts].some((v) => v.length > 6) ||
+    [before, after].some((run) => run.paid.some((v) => units(v).length > 6));
   const slots = Array.from(
     { length: Math.min(3, policy.attempts) },
     (_, i) => i + Math.max(0, Math.min(policy.attempts - 3, (step ?? 0) - 1)),
   );
   return (
-    <section className="card diffgrid">
+    <section className={"card diffgrid" + (wide ? " long-amounts" : "")}>
       <div className="diffhead">
         <h2>Payment attempts</h2>
         <span>
@@ -141,14 +116,19 @@ function Breakdown({ data, diff }: { data: Pair; diff: CreditDiff }) {
       <div
         className="diffslots"
         style={{
-          gridTemplateColumns:
-            "1.1fr repeat(" + slots.length + ", minmax(0, 1fr))",
+          gridTemplateColumns: wide
+            ? "minmax(0, 1fr)"
+            : "1.1fr repeat(" + slots.length + ", minmax(0, 1fr))",
         }}
       >
-        <span>Run</span>
-        {slots.map((i) => (
-          <span key={i}>#{i + 1}</span>
-        ))}
+        {!wide && (
+          <>
+            <span>Run</span>
+            {slots.map((i) => (
+              <span key={i}>#{i + 1}</span>
+            ))}
+          </>
+        )}
         {[base, candidate].map((t, r) => (
           <div key={r} className="difftrack">
             <b>{r ? "Candidate" : "Baseline"}</b>
@@ -156,7 +136,9 @@ function Breakdown({ data, diff }: { data: Pair; diff: CreditDiff }) {
               const { row, credit } = t.window[i];
               return (
                 <div className={i === step ? "diverged" : ""} key={i}>
-                  <b>Row {row}</b>
+                  <b>
+                    {wide && "#" + (i + 1) + " · "}Row {row}
+                  </b>
                   <span className={credit === "0" ? "" : "green"}>
                     {credit === "0" ? "No credit" : "+" + units(credit)}
                   </span>
@@ -173,7 +155,7 @@ function Breakdown({ data, diff }: { data: Pair; diff: CreditDiff }) {
         </span>
       </div>
       <table className="diffrows">
-        <thead>
+        <thead className={wide ? "sr-only" : undefined}>
           <tr>
             <th scope="col">Claim</th>
             <th scope="col">Baseline</th>
@@ -211,9 +193,9 @@ function Breakdown({ data, diff }: { data: Pair; diff: CreditDiff }) {
                   Row {row}
                   <small>Due {due}</small>
                 </th>
-                <td>{units(before.paid[j])}</td>
-                <td>{units(paid)}</td>
-                <td>
+                <td data-label="Baseline">{units(before.paid[j])}</td>
+                <td data-label="Candidate">{units(paid)}</td>
+                <td data-label="Impact">
                   <span
                     className={
                       b ||
@@ -236,12 +218,10 @@ function Breakdown({ data, diff }: { data: Pair; diff: CreditDiff }) {
         <tfoot>
           <tr>
             <th scope="row">Paid</th>
-            <td>{amounts(before.paid)}</td>
-            <td>{amounts(after.paid)}</td>
-            <td>
-              {amounts(before.paid) === amounts(after.paid)
-                ? "Same total"
-                : "Total changed"}
+            <td data-label="Baseline">{baseTotal}</td>
+            <td data-label="Candidate">{candidateTotal}</td>
+            <td data-label="Total">
+              {baseTotal === candidateTotal ? "Same total" : "Total changed"}
             </td>
           </tr>
         </tfoot>
@@ -297,7 +277,11 @@ function Result({
             </span>{" "}
             Candidate · baseline {before.decision.toUpperCase()}
           </div>
-          <h2>
+          <h2
+            className={
+              units(newShortfall).length > 10 ? "longvalue" : undefined
+            }
+          >
             {units(newShortfall)}{" "}
             <small>{mode !== 2 && "DEMO "}newly late</small>
           </h2>
@@ -387,7 +371,7 @@ function Result({
         </p>
         <div className="casecommand">
           <code>{command}</code>
-          <CopyValue value={command} />
+          <CopyValue value={command} label="Copy command" />
         </div>
         <div className="caselinks">
           <button
@@ -429,10 +413,12 @@ function Result({
           <div className="caselinks">
             <code>npm run case</code>
             <span>
-              WASM {short(ref.sha256)} <CopyValue value={ref.sha256} />
+              WASM {short(ref.sha256)}{" "}
+              <CopyValue value={ref.sha256} label="Copy WASM hash" />
             </span>
             <span>
-              Merkle root {short(ref.root)} <CopyValue value={ref.root} />
+              Merkle root {short(ref.root)}{" "}
+              <CopyValue value={ref.root} label="Copy Merkle root" />
             </span>
             <a className="out" href="#case">
               Try the SDP amounts <ArrowRight size={14} />

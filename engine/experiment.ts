@@ -52,7 +52,18 @@ export function prepare(spec: Experiment) {
         spec.retries <= 8),
     "Use 0–8 extra retries or always",
   );
-  const amounts = spec.amounts.map(amountToUnits);
+  const amounts = spec.amounts.map((amount, i) => {
+    try {
+      return amountToUnits(amount);
+    } catch (e) {
+      throw Error(
+        "Amount in row " +
+          (i + 1) +
+          " · " +
+          (e instanceof Error ? e.message : "Invalid amount"),
+      );
+    }
+  });
   valid(
     amounts.reduce((sum, v) => sum + BigInt(v), 0n) <= 9223372036854775807n,
     "Total exceeds Stellar asset supply limit",

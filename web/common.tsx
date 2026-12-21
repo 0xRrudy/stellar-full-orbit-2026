@@ -1,6 +1,6 @@
 import { experiment, sample } from "../engine/experiment";
 import { type Step } from "../engine/review";
-import { useState, type ReactNode } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import {
   Activity,
   ClipboardCheck,
@@ -73,10 +73,12 @@ const explorer = (key: string, kind = "tx") =>
 export function Link({
   id,
   kind = "tx",
+  label,
   children,
 }: {
   id: string;
   kind?: string;
+  label?: string;
   children?: ReactNode;
 }) {
   return (
@@ -85,26 +87,45 @@ export function Link({
       target="_blank"
       rel="noreferrer"
       title={id}
+      aria-label={label}
       href={explorer(id, kind)}
     >
       {children ?? short(id)} <ArrowUpRight size={14} />
     </a>
   );
 }
-export function CopyValue({ value }: { value: string }) {
+export function CopyValue({
+  value,
+  label = "Copy full ID",
+}: {
+  value: string;
+  label?: string;
+}) {
   const [copied, set] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  const version = useRef(0);
+  useEffect(() => {
+    set(false);
+    return () => {
+      version.current++;
+      window.clearTimeout(timer.current);
+    };
+  }, [value]);
   return (
     <button
       className="icon"
-      title="Copy full ID"
-      aria-label="Copy full ID"
+      title={copied ? "Copied" : label}
+      aria-label={copied ? "Copied" : label}
       onClick={async () => {
+        const current = ++version.current;
         try {
           await navigator.clipboard.writeText(value);
+          if (current !== version.current) return;
           set(true);
-          setTimeout(() => set(false), 1200);
+          window.clearTimeout(timer.current);
+          timer.current = window.setTimeout(() => set(false), 1600);
         } catch {
-          window.prompt("Copy this ID", value);
+          if (current === version.current) window.prompt(label, value);
         }
       }}
     >
