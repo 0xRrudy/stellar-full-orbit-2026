@@ -25,6 +25,11 @@ try {
       "fixtures/sdp/" + name + ".json",
       join(workspace, name + ".json"),
     );
+  for (const name of ["policy", "base", "change", "fix"])
+    copyFileSync(
+      "fixtures/equal/" + name + ".json",
+      join(workspace, "equal-" + name + ".json"),
+    );
   console.log(
     "PayoutDiff JS entry · " +
       statSync(action).size +
@@ -42,6 +47,8 @@ try {
     ["retry", 1, "hold"],
     ["move", 0, "pass"],
     ["reference", 2, "recheck"],
+    ["equal-change", 1, "hold"],
+    ["equal-fix", 0, "pass"],
   ]) {
     const samples = [];
     for (let i = 0; i < 21; i++) {
@@ -52,7 +59,10 @@ try {
         cwd: workspace,
         encoding: "utf8",
         env: {
-          INPUT_POLICY: "policy.json",
+          INPUT_POLICY: name.startsWith("equal-")
+            ? "equal-policy.json"
+            : "policy.json",
+          INPUT_BASELINE: name.startsWith("equal-") ? "equal-base.json" : "",
           INPUT_TRACE: name + ".json",
           GITHUB_WORKSPACE: workspace,
           GITHUB_STEP_SUMMARY: summary,

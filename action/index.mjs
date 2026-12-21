@@ -178,6 +178,137 @@ function creditSummary(policy, trace) {
     "",
   ].join("\n");
 }
+// engine/credit-diff.ts
+function readCreditInput(text) {
+  valid(
+    new TextEncoder().encode(text).length <= 524288,
+    "Input exceeds 512 KiB",
+  );
+  let value;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    throw Error("Invalid JSON");
+  }
+  const stack = [];
+  for (const match of text.matchAll(
+    /("(?:[^"\\]|\\.)*")(\s*:)?|[{}]|-?\d[\d.eE+-]*/g,
+  )) {
+    const token = match[0];
+    if (match[2]) {
+      const key = JSON.parse(match[1]);
+      const keys = stack.at(-1);
+      valid(!keys.has(key), "Repeated field");
+      keys.add(key);
+    } else if (token === "{") stack.push(/* @__PURE__ */ new Set());
+    else if (token === "}") stack.pop();
+    else if (!match[1])
+      valid(
+        /^[1-9]\d{0,3}$/.test(token),
+        "Use positive integer row IDs and attempts",
+      );
+  }
+  return value;
+}
+function compareCredits(policy, baseline, candidate) {
+  const before = creditReview(policy, baseline);
+  const after = creditReview(policy, candidate);
+  const old = new Set(before.late);
+  const current = new Set(after.late);
+  const newlyLate = after.late.filter((row) => !old.has(row));
+  const noLongerLate = before.late.filter((row) => !current.has(row));
+  const stillLate = after.late.filter((row) => old.has(row));
+  const amount = (rows, paid) =>
+    String(
+      rows.reduce(
+        (sum, row) =>
+          sum +
+          BigInt(amountToUnits(policy.amounts[row - 1])) -
+          BigInt(paid[row - 1]),
+        0n,
+      ),
+    );
+  const first = baseline.window.findIndex(
+    (step, i) =>
+      step.row !== candidate.window[i].row ||
+      step.credit !== candidate.window[i].credit,
+  );
+  return {
+    before,
+    after,
+    newlyLate,
+    noLongerLate,
+    stillLate,
+    newShortfall: amount(newlyLate, after.paid),
+    priorShortfall: amount(noLongerLate, before.paid),
+    firstChange: first < 0 ? null : first + 1,
+  };
+}
+function rowList(rows) {
+  return (
+    rows.slice(0, 12).join(", ") + (rows.length > 12 ? " …" : "") || "None"
+  );
+}
+function comparisonSummary(policy, base, proposed) {
+  const {
+    before,
+    after,
+    newlyLate,
+    noLongerLate,
+    stillLate,
+    newShortfall,
+    priorShortfall,
+    firstChange,
+  } = compareCredits(policy, base, proposed);
+  const step = (t, i) =>
+    "row " + t.window[i].row + " (+" + units(t.window[i].credit) + ")";
+  const [title, ...rest] = creditSummary(policy, proposed).split("\n");
+  return [
+    title,
+    "",
+    "| At cutoff | Baseline | Candidate |",
+    "| --- | ---: | ---: |",
+    "| Decision | " +
+      before.decision.toUpperCase() +
+      " | " +
+      after.decision.toUpperCase() +
+      " |",
+    "| Eligible shortfall | " +
+      units(before.missing) +
+      " | " +
+      units(after.missing) +
+      " |",
+    "| Reserve | " + units(base.held) + " | " + units(proposed.held) + " |",
+    "",
+    firstChange === null
+      ? "All recorded attempts match."
+      : "**First change at attempt " +
+        firstChange +
+        "** · " +
+        step(base, firstChange - 1) +
+        " → " +
+        step(proposed, firstChange - 1),
+    "",
+    "- Newly late rows · " +
+      rowList(newlyLate) +
+      " (short by " +
+      units(newShortfall) +
+      ")",
+    "- No longer late · " +
+      rowList(noLongerLate) +
+      " (previously short by " +
+      units(priorShortfall) +
+      ")",
+    "- Still late · " + rowList(stillLate),
+    ...(before.missing === after.missing && newlyLate.length
+      ? ["", "**Same total shortfall. Different recipients are waiting.**"]
+      : []),
+    ...before.issues.map((issue) => "\nBaseline · " + issue),
+    "",
+    "### Candidate check",
+    ...rest,
+  ].join("\n");
+}
 // engine/action.ts
 var env = process.env;
 function read(path) {
@@ -191,11 +322,11 @@ function read(path) {
   );
   const stat = statSync(file);
   valid(stat.isFile() && stat.size <= 524288, "Invalid file");
-  return JSON.parse(
+  return readCreditInput(
     new TextDecoder("utf-8", { fatal: true }).decode(readFileSync(file)),
   );
 }
-function publish(decision, summary, late, missing) {
+function publish(decision, summary, late, missing, diff) {
   console.log(summary);
   if (env.GITHUB_STEP_SUMMARY)
     appendFileSync(env.GITHUB_STEP_SUMMARY, summary + "\n");
@@ -206,6 +337,15 @@ function publish(decision, summary, late, missing) {
         "decision=" + decision,
         "late-count=" + (late ?? ""),
         "late-units=" + (missing ?? ""),
+        ...(diff
+          ? [
+              "new-late-count=" + diff.newlyLate.length,
+              "new-late-units=" + diff.newShortfall,
+              "no-longer-late-count=" + diff.noLongerLate.length,
+              "still-late-count=" + diff.stillLate.length,
+              "first-change=" + (diff.firstChange ?? ""),
+            ]
+          : []),
         "",
       ].join("\n"),
     );
@@ -213,20 +353,31 @@ function publish(decision, summary, late, missing) {
 }
 try {
   const args = process.argv.slice(2);
-  valid(args.length === 0 || args.length === 2, "Two paths required");
+  valid(
+    args.length === 0 ||
+      args.length === 2 ||
+      (args.length === 4 && args[2] === "--baseline" && args[3].trim()),
+    "Invalid arguments",
+  );
+  const prior = args.length ? args[3] : env.INPUT_BASELINE;
   const policy = read(args.length ? args[0] : env.INPUT_POLICY);
   const trace = read(args.length ? args[1] : env.INPUT_TRACE);
-  const result = creditReview(policy, trace);
+  const baseline = prior ? read(prior) : void 0;
+  const diff = prior ? compareCredits(policy, baseline, trace) : void 0;
+  const result = diff?.after ?? creditReview(policy, trace);
   publish(
     result.decision,
-    creditSummary(policy, trace),
+    diff
+      ? comparisonSummary(policy, baseline, trace)
+      : creditSummary(policy, trace),
     result.late.length,
     result.missing,
+    diff,
   );
 } catch {
   publish(
     "recheck",
-    "## PayoutDiff · RECHECK\n\nSupply a valid policy and complete credit trace inside the workspace. Check file sizes, one-based rows, attempt count and base-unit strings.\n",
+    "## PayoutDiff · RECHECK\n\nSupply a valid policy and complete credit traces inside the workspace. Check file sizes, one-based rows, attempt count and base-unit strings.\n\nUsage · `node index.mjs policy.json candidate.json [--baseline base.json]`\n",
   );
 }
 export {};

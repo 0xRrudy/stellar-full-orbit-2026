@@ -1,0 +1,6 @@
+{
+  "format": "payoutdiff.policy.v1",
+  "amounts": ["10", "45", "45"],
+  "blocked": [1],
+  "attempts": 3
+}

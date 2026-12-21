@@ -12,12 +12,18 @@ pub struct Input {
     blocked: List<bool>,
     attempts: usize,
     retries: usize,
+    // Explicit one-based test schedule, available only for credit recordings.
+    dispatch: Option<List<usize>>,
 }
 
 fn measure(wasm: &[u8], input: &Input, retries: usize, trace: bool) -> Value {
     let n = input.amounts.len();
     assert!((1..=MAX).contains(&n) && input.blocked.len() == n);
     assert!((1..=SLOTS).contains(&input.attempts));
+    if let Some(rows) = &input.dispatch {
+        assert!(trace && retries == 0 && rows.len() == input.attempts);
+        assert!(rows.iter().all(|row| (1..=n).contains(row)));
+    }
     let mut scheduler = Router::new(n, retries);
     let env = Env::default();
     env.mock_all_auths_allowing_non_root_auth();
@@ -149,11 +155,20 @@ fn measure(wasm: &[u8], input: &Input, retries: usize, trace: bool) -> Value {
     };
     let mut order = List::new();
     let mut settled = std::vec![false;n];
-    for _ in 0..input.attempts {
-        let Some(i) = scheduler.current() else { break };
+    for slot in 0..input.attempts {
+        let i = match &input.dispatch {
+            Some(rows) => rows[slot] - 1,
+            None => {
+                let Some(i) = scheduler.current() else { break };
+                i
+            }
+        };
+        assert!(!settled[i], "Use the repeat phase to retry paid rows");
         order.push(i);
         settled[i] = submit(i, 0);
-        scheduler.record(settled[i]);
+        if input.dispatch.is_none() {
+            scheduler.record(settled[i]);
+        }
     }
     let deadline_ms = start.elapsed().as_millis();
     let held = token.balance(&vault);

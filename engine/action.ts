@@ -3,6 +3,12 @@
 import { appendFileSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { creditReview, creditSummary } from "./credits.js";
+import {
+  compareCredits,
+  comparisonSummary,
+  readCreditInput,
+  type CreditDiff,
+} from "./credit-diff.js";
 import { valid } from "./scenarios.js";
 const env = process.env;
 function read(path: string | undefined) {
@@ -16,7 +22,7 @@ function read(path: string | undefined) {
   );
   const stat = statSync(file);
   valid(stat.isFile() && stat.size <= 524288, "Invalid file");
-  return JSON.parse(
+  return readCreditInput(
     new TextDecoder("utf-8", { fatal: true }).decode(readFileSync(file)),
   );
 }
@@ -25,6 +31,7 @@ function publish(
   summary: string,
   late?: number,
   missing?: string,
+  diff?: CreditDiff,
 ) {
   console.log(summary);
   if (env.GITHUB_STEP_SUMMARY)
@@ -36,6 +43,15 @@ function publish(
         "decision=" + decision,
         "late-count=" + (late ?? ""),
         "late-units=" + (missing ?? ""),
+        ...(diff
+          ? [
+              "new-late-count=" + diff.newlyLate.length,
+              "new-late-units=" + diff.newShortfall,
+              "no-longer-late-count=" + diff.noLongerLate.length,
+              "still-late-count=" + diff.stillLate.length,
+              "first-change=" + (diff.firstChange ?? ""),
+            ]
+          : []),
         "",
       ].join("\n"),
     );
@@ -43,19 +59,30 @@ function publish(
 }
 try {
   const args = process.argv.slice(2);
-  valid(args.length === 0 || args.length === 2, "Two paths required");
+  valid(
+    args.length === 0 ||
+      args.length === 2 ||
+      (args.length === 4 && args[2] === "--baseline" && args[3].trim()),
+    "Invalid arguments",
+  );
+  const prior = args.length ? args[3] : env.INPUT_BASELINE;
   const policy = read(args.length ? args[0] : env.INPUT_POLICY);
   const trace = read(args.length ? args[1] : env.INPUT_TRACE);
-  const result = creditReview(policy, trace);
+  const baseline = prior ? read(prior) : undefined;
+  const diff = prior ? compareCredits(policy, baseline, trace) : undefined;
+  const result = diff?.after ?? creditReview(policy, trace);
   publish(
     result.decision,
-    creditSummary(policy, trace),
+    diff
+      ? comparisonSummary(policy, baseline, trace)
+      : creditSummary(policy, trace),
     result.late.length,
     result.missing,
+    diff,
   );
 } catch {
   publish(
     "recheck",
-    "## PayoutDiff · RECHECK\n\nSupply a valid policy and complete credit trace inside the workspace. Check file sizes, one-based rows, attempt count and base-unit strings.\n",
+    "## PayoutDiff · RECHECK\n\nSupply a valid policy and complete credit traces inside the workspace. Check file sizes, one-based rows, attempt count and base-unit strings.\n\nUsage · `node index.mjs policy.json candidate.json [--baseline base.json]`\n",
   );
 }

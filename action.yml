@@ -8,6 +8,9 @@ inputs:
   policy:
     description: Workspace-relative JSON policy with amounts, blocked rows and cutoff.
     required: true
+  baseline:
+    description: Optional workspace-relative baseline credit trace under the same policy and row mapping.
+    required: false
   trace:
     description: Workspace-relative JSON credit observations from the candidate test.
     required: true
@@ -18,6 +21,16 @@ outputs:
     description: Number of eligible claims short at cutoff. Empty on invalid input.
   late-units:
     description: Eligible shortfall in 10^-7 asset units. Empty on invalid input.
+  new-late-count:
+    description: Eligible rows newly short at cutoff when a baseline is supplied.
+  new-late-units:
+    description: Shortfall on newly late rows in base units, without offsetting improvements.
+  no-longer-late-count:
+    description: Eligible rows short only in the baseline.
+  still-late-count:
+    description: Eligible rows short in both traces.
+  first-change:
+    description: First differing attempt (one-based). Empty when all attempts match.
 runs:
   using: node24
   main: action/index.mjs

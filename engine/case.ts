@@ -9,6 +9,7 @@ import {
   type CreditPolicy,
   type Credits,
 } from "./credits.js";
+import { compareCredits, comparisonSummary } from "./credit-diff.js";
 import { experiment, prepare } from "./experiment.js";
 import { units } from "./review.js";
 
@@ -25,6 +26,31 @@ export function runCase() {
       join(path, name + ".json"),
       JSON.stringify(value, null, 2) + "\n",
     );
+  function record(input: ReturnType<typeof prepare> & { dispatch?: number[] }) {
+    const proc = spawnSync(
+      "cargo",
+      [
+        "run",
+        "--quiet",
+        "--locked",
+        "--example",
+        "runner",
+        "--",
+        "--credits",
+        wasm,
+      ],
+      {
+        encoding: "utf8",
+        input: JSON.stringify(input),
+        timeout: 600000,
+      },
+    );
+    if (proc.error) throw proc.error;
+    assert.equal(proc.status, 0, proc.stderr.slice(0, 500));
+    const observed: { root: string; trace: Credits } = JSON.parse(proc.stdout);
+    assert.match(observed.root, /^[a-f0-9]{64}$/);
+    return observed;
+  }
   const policy: CreditPolicy = load("policy");
   assert.deepEqual(policy, {
     format: "payoutdiff.policy.v1",
@@ -51,28 +77,7 @@ export function runCase() {
       blocked: trial.blocked,
       retries,
     };
-    const proc = spawnSync(
-      "cargo",
-      [
-        "run",
-        "--quiet",
-        "--locked",
-        "--example",
-        "runner",
-        "--",
-        "--credits",
-        wasm,
-      ],
-      {
-        encoding: "utf8",
-        input: JSON.stringify(prepare(spec)),
-        timeout: 600000,
-      },
-    );
-    if (proc.error) throw proc.error;
-    assert.equal(proc.status, 0, proc.stderr.slice(0, 500));
-    const observed: { root: string; trace: Credits } = JSON.parse(proc.stdout);
-    assert.match(observed.root, /^[a-f0-9]{64}$/);
+    const observed = record(prepare(spec));
     root ??= observed.root;
     assert.equal(observed.root, root, "Distribution root changed");
     const t = observed.trace;
@@ -104,7 +109,7 @@ export function runCase() {
     if (["continuous", "retry", "move"].includes(name))
       assert.deepEqual(t, load(name), "Recorded host credits differ");
   }
-  assert.equal(sha256, digest(), "WASM changed during the comparison");
+
   console.log("Shared Merkle root", root, "\nLocal WASM", sha256);
   const reference = load("reference");
   assert.equal(root, reference.root);
@@ -113,7 +118,66 @@ export function runCase() {
       "This build has different WASM bytes. The recorded transfers still match.",
     );
   save("reference", { root, sha256 });
+  // Synthetic twin amounts make an aggregate-only check blind to a swap.
+  // Keep the leaf order fixed. Only the order of claim submissions varies.
+  const equal = (name: string) =>
+    JSON.parse(readFileSync(join("fixtures/equal", name + ".json"), "utf8"));
+  const terms: CreditPolicy = equal("policy");
+  assert.deepEqual(terms, { ...policy, amounts: ["10", "45", "45"] });
+  const spec = prepare({
+    amounts: terms.amounts,
+    blocked: terms.blocked,
+    attempts: terms.attempts,
+    retries: 0,
+  });
+  const referenceEqual = equal("reference");
+  assert.equal(referenceEqual.sha256, reference.sha256);
+  save("equal-policy", terms);
+  save("equal-reference", { root: referenceEqual.root, sha256 });
+  const capture = (name: string, dispatch: number[]) => {
+    const observed = record({ ...spec, dispatch });
+    assert.equal(
+      observed.root,
+      referenceEqual.root,
+      "Changed recipient mapping",
+    );
+    const t = observed.trace;
+    assert.deepEqual(
+      t.window.map((s) => s.row),
+      dispatch,
+    );
+    assert.deepEqual(t, equal(name), "Recorded schedule differs");
+    save("equal-" + name, t);
+    const result = creditReview(terms, t);
+    console.log(
+      name,
+      dispatch.join(" → "),
+      result.decision.toUpperCase(),
+      "late rows",
+      result.late.join(", ") || "none",
+    );
+    return t;
+  };
+  const base = capture("base", [1, 1, 2]);
+  const change = capture("change", [1, 1, 3]);
+  const fix = capture("fix", [1, 2, 3]);
+  const delta = compareCredits(terms, base, change);
+  assert.equal(delta.before.missing, delta.after.missing);
+  assert.equal(delta.newShortfall, "450000000");
+  assert.equal(delta.firstChange, 3);
+  assert.deepEqual(delta.newlyLate, [2]);
+  assert.deepEqual(delta.noLongerLate, [3]);
+  assert.equal(compareCredits(terms, base, fix).after.decision, "pass");
+  for (const [name, t] of [
+    ["change", change],
+    ["fix", fix],
+  ] as const)
+    writeFileSync(
+      join(path, "equal-" + name + ".md"),
+      comparisonSummary(terms, base, t),
+    );
+  assert.equal(sha256, digest(), "WASM changed during the comparison");
   console.log(
-    "Seven local Soroban trials reproduced. Credit traces saved in " + path,
+    "Ten local Soroban trials reproduced. Credit traces saved in " + path,
   );
 }
