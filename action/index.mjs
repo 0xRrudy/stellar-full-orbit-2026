@@ -186,31 +186,37 @@ function creditSummary(policy, trace) {
     "",
   ].join("\n");
 }
+// engine/input.ts
+function parseInput(text, message = "Invalid JSON") {
+  let value;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    throw Error(message);
+  }
+  const stack = [];
+  for (const match of text.matchAll(/("(?:[^"\\]|\\.)*")(\s*:)?|[{}]/g))
+    if (match[2]) {
+      const key = JSON.parse(match[1]);
+      const fields = stack.at(-1);
+      if (fields?.has(key)) throw Error("Repeated field");
+      fields?.add(key);
+    } else if (match[0] === "{") stack.push(/* @__PURE__ */ new Set());
+    else if (match[0] === "}") stack.pop();
+  return value;
+}
 // engine/credit-diff.ts
 function readCreditInput(text) {
   valid(
     new TextEncoder().encode(text).length <= 524288,
     "Input exceeds 512 KiB",
   );
-  let value;
-  try {
-    value = JSON.parse(text);
-  } catch {
-    throw Error("Invalid JSON");
-  }
-  const stack = [];
+  const value = parseInput(text);
   for (const match of text.matchAll(
     /("(?:[^"\\]|\\.)*")(\s*:)?|[{}]|-?\d[\d.eE+-]*/g,
   )) {
     const token = match[0];
-    if (match[2]) {
-      const key = JSON.parse(match[1]);
-      const keys = stack.at(-1);
-      valid(!keys.has(key), "Repeated field");
-      keys.add(key);
-    } else if (token === "{") stack.push(/* @__PURE__ */ new Set());
-    else if (token === "}") stack.pop();
-    else if (!match[1])
+    if (!match[1] && token !== "{" && token !== "}")
       valid(
         /^[1-9]\d{0,3}$/.test(token),
         "Use positive integer row IDs and attempts",

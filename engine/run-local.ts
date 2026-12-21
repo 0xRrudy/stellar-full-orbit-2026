@@ -135,7 +135,7 @@ try {
       );
       let snapshot;
       try {
-        snapshot = JSON.parse(readFileSync(args[0], "utf8"));
+        snapshot = parseInput(readFileSync(args[0], "utf8"));
       } catch {
         throw Error("Cannot read preflight JSON");
       }

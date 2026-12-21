@@ -6,6 +6,8 @@ PayoutDiff is a release check for teams changing a Soroban payout queue or rewar
 
 **[Download the offline dashboard](https://github.com/0xRrudy/stellar-full-orbit-2026/raw/refs/heads/main/downloads/PayoutDiff.zip) · [Try the GitHub Action](docs/action.md) · [Inspect the Testnet receipts](#check-the-testnet-evidence) · [View CI](https://github.com/0xRrudy/stellar-full-orbit-2026/actions/workflows/review.yml)**
 
+[Security review and remaining limits](docs/security.md) covers imported files, the optional network check and locked dependencies.
+
 ## How to run
 
 **In a browser** · Unzip [PayoutDiff.zip](downloads/PayoutDiff.zip) and open `PayoutDiff.html`. No server, installation, wallet or sign-in. Select **60-second review** for Stellar Testnet or **Compare traces → Try the fix** for the local Soroban experiment. The dashboard works offline. External links and optional live Horizon checks require a connection.

@@ -6,6 +6,7 @@ import {
 } from "./credits.js";
 import { units } from "./review.js";
 import { amountToUnits, valid } from "./scenarios.js";
+import { parseInput } from "./input.js";
 
 // Parse before scanning, so escapes and whitespace have a single JSON grammar.
 // Duplicate keys and rounded numeric row IDs can otherwise change the verdict.
@@ -14,25 +15,12 @@ export function readCreditInput(text: string) {
     new TextEncoder().encode(text).length <= 524288,
     "Input exceeds 512 KiB",
   );
-  let value;
-  try {
-    value = JSON.parse(text);
-  } catch {
-    throw Error("Invalid JSON");
-  }
-  const stack: Set<string>[] = [];
+  const value = parseInput(text);
   for (const match of text.matchAll(
     /("(?:[^"\\]|\\.)*")(\s*:)?|[{}]|-?\d[\d.eE+-]*/g,
   )) {
     const token = match[0];
-    if (match[2]) {
-      const key = JSON.parse(match[1]);
-      const keys = stack.at(-1)!;
-      valid(!keys.has(key), "Repeated field");
-      keys.add(key);
-    } else if (token === "{") stack.push(new Set());
-    else if (token === "}") stack.pop();
-    else if (!match[1])
+    if (!match[1] && token !== "{" && token !== "}")
       valid(
         /^[1-9]\d{0,3}$/.test(token),
         "Use positive integer row IDs and attempts",

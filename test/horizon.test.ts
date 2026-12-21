@@ -5,6 +5,7 @@ import {
   checkEffects,
   checkReceipt,
   horizonLink,
+  readHorizon,
   reviewSample,
   verifyHorizon,
 } from "../engine/horizon.js";
@@ -16,6 +17,45 @@ const fifo = report.runs.find((r) => r.id === "fifo")!;
 const paid = fifo.steps[4];
 const tx = sample.find((t) => t.hash === paid.hash)!;
 const network = { network_passphrase: "Test SDF Network ; September 2015" };
+test("Horizon reads stay on the Testnet host and reject oversized or ambiguous replies", async () => {
+  const previous = globalThis.fetch;
+  let requests = 0;
+  try {
+    globalThis.fetch = async () => {
+      requests++;
+      return new Response(JSON.stringify(network));
+    };
+    await assert.rejects(
+      readHorizon("http://127.0.0.1/"),
+      /Unexpected Horizon URL/,
+    );
+    assert.equal(requests, 0);
+    assert.deepEqual(
+      await readHorizon("https://horizon-testnet.stellar.org/"),
+      network,
+    );
+    const cases: [BodyInit, HeadersInit | undefined, RegExp][] = [
+      ["x", { "Content-Length": "1048577" }, /exceeds 1 MiB/],
+      ["x".repeat(1048577), undefined, /exceeds 1 MiB/],
+      [new Uint8Array([255]), undefined, /Invalid Horizon UTF-8/],
+      [
+        '{"network_passphrase":"a","network_passphrase":"b"}',
+        undefined,
+        /Repeated field/,
+      ],
+      ['{"private-input":bad}', undefined, /Invalid Horizon JSON/],
+    ];
+    for (const [body, headers, error] of cases) {
+      globalThis.fetch = async () => new Response(body, { headers });
+      await assert.rejects(
+        readHorizon("https://horizon-testnet.stellar.org/"),
+        error,
+      );
+    }
+  } finally {
+    globalThis.fetch = previous;
+  }
+});
 function receipt(t: typeof tx) {
   return {
     hash: t.hash,

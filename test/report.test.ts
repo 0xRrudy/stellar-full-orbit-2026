@@ -91,6 +91,19 @@ test("a malformed JSON file cannot quote private values in an error", () => {
     message: "Invalid JSON",
   });
 });
+test("imported plans and snapshots reject repeated fields, including escaped names", () => {
+  for (const raw of [
+    '{"amounts":["1"],"amounts":["100"]}',
+    '{"rows":[{"status":"ready","st\\u0061tus":"missing"}]}',
+    '{"outer":{"ledger":1,"ledger":2}}',
+  ]) {
+    assert.throws(() => parseInput(raw), { message: "Repeated field" });
+  }
+  assert.deepEqual(parseInput('{"a":{"row":1},"b":{"row":2}}'), {
+    a: { row: 1 },
+    b: { row: 2 },
+  });
+});
 test("CLI rejects duplicate arguments instead of changing the deadline or policy", () => {
   for (const key of ["blocked", "retries", "size", "attempts", "plan"]) {
     assert.throws(

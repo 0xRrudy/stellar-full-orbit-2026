@@ -52,7 +52,7 @@ The amount is DEMO in each independent scenario. B’s own blocked 20 DEMO stays
 
 ## Source and measurement
 
-1. Check the [SHA-256 list](../third_party/stellar/SHA256SUMS) for the unmodified upstream source, tests, license and Cargo files. Build with the upstream lockfile. The reference WASM on our documented toolchain has SHA-256 `c10bd740a1b6cf53388bc0b8c7815faa86a7c206cd759364910692efeba000e3`.
+1. Check the [SHA-256 list](../third_party/stellar/SHA256SUMS) for the unchanged upstream source, tests, license and Cargo manifest. The local lockfile updates `serde_json` to 1.0.157. Build with that lockfile. The reference WASM on our documented toolchain has SHA-256 `c10bd740a1b6cf53388bc0b8c7815faa86a7c206cd759364910692efeba000e3`.
 2. The [local host adapter](../examples/merkle/mod.rs) builds four leaves from the XDR of the index, address and amount. It hashes sorted sibling pairs, generates the proofs and funds the contract through the original constructor. Each dispatcher uses an isolated environment with the same root, asset setup, ordered amounts and WASM.
 3. Each policy gets four **attempts**. The adapter checks authorization, the contract result, actual SAC transfers, the stored claimed bits, recipient balances and reserve. The SDK host can observe a refusal without submitting it to a network. The separate Testnet queue deadline counts **successful processing transactions**.
 4. The host restores authorization and submits the remaining claims. It repeats A with the original proof. The expected response is `AlreadyClaimed` with zero additional movement. The [replay validator](../engine/dispatch.ts) checks both dispatch sequences and the common root. Anyone can edit JSON. Rebuild to independently verify supplied observations.

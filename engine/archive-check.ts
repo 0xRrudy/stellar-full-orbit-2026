@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { loadArchive, replay } from "./evidence.js";
 import { captureHorizon, verifySaved } from "./saved-horizon.js";
 import { readHorizon } from "./horizon.js";
+import { parseInput } from "./input.js";
 const checksum = (bytes: Uint8Array) =>
   createHash("sha256").update(bytes).digest("hex") + "  horizon.json\n";
 async function main() {
@@ -50,7 +51,7 @@ async function main() {
       readFileSync(sums, "utf8"),
       "Horizon checksum mismatch",
     );
-    const snapshot = JSON.parse(bytes.toString());
+    const snapshot = parseInput(bytes.toString());
     const result = await verifySaved(report, transactions, snapshot);
     assert.deepEqual(result, { checked: 52, calls: 29, credits: 20 });
     console.log(

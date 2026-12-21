@@ -17,6 +17,7 @@ import type { Archive, Run } from "./collect.js";
 import type { RecordXDR } from "./network.js";
 import { amounts, capital, cases, plan, roles } from "./plan.js";
 import { assess, type Ref, type Step } from "./review.js";
+import { parseInput } from "./input.js";
 
 const sha = (bytes: Uint8Array) =>
   createHash("sha256").update(bytes).digest("hex");
@@ -24,7 +25,7 @@ export function loadArchive(dir: string): Archive {
   const file = readFileSync(join(dir, "archive.json"));
   const sum = readFileSync(join(dir, "SHA256SUMS"), "utf8").trim();
   assert.equal(sum, sha(file) + "  archive.json", "Archive checksum mismatch");
-  return JSON.parse(file.toString());
+  return parseInput(file.toString()) as Archive;
 }
 const address = (a: xdr.ScAddress) => Address.fromScAddress(a).toString();
 const native = (v: xdr.ScVal) => scValToNative(v);
