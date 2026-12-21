@@ -39,6 +39,8 @@ Local files contain module hashes, input policies and observed movements in the 
 
 Run `bash scripts/review-pr.sh ../candidate` from the baseline checkout after installing dependencies. Use clean checkouts with reviewed build scripts. The default `review_queue` package is built with each tree’s own Cargo lockfile. The check uses [the baseline policies](../fixtures/policies.json), executable and evaluator. Changing policy alongside the candidate cannot silently change those inputs in the standard workflow. As with any CI build, review changes to workflows and build scripts themselves.
 
+The wrapper sets both Cargo build and target directories to the local `target/` in each checkout. Two copies of the same package can otherwise reuse an artifact when a caller sets a shared output path. Keep those directories separate. Compare the two printed WASM hashes when a source change should affect the compiled contract. Identical builds are valid for documentation-only changes.
+
 The GitHub workflow expects the baseline branch to already contain the runner. On pull requests it checks out both SHAs with read-only permissions and writes the verdict to the job summary. A first import into an empty repository needs to establish the baseline before this check can run. CI runs without wallet keys. Branch protection and any merge decision remain with the repository owner.
 
 ## Optional Testnet review
