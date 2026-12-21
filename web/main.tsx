@@ -1,20 +1,16 @@
 import { isStop, Walkthrough } from "./Walkthrough";
 import { PolicyLab } from "./PolicyLab";
-import { file, pages } from "./common";
+import { file, pages, Simulation } from "./common";
 import { Panel } from "./ReviewPanel";
 import { Lab } from "./Lab";
 import { Evidence } from "./Evidence";
-import { assess } from "../engine/review";
-import { type Report as Archived } from "../engine/evidence";
-import { Preflight, type Checks } from "./Preflight";
-import { validateSnapshot } from "../engine/preflight";
-import { useState, useEffect } from "react";
+import { validateDemo, type DemoReport as Report } from "../engine/report";
+import { Preflight } from "./Preflight";
+import { Activity, useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { Download, ExternalLink, Orbit } from "lucide-react";
 import "./style.css";
 import mark from "./mark.svg?inline";
-
-type Report = Archived & { checks: Checks };
 
 function App({ data }: { data: Report }) {
   const current = () => {
@@ -24,11 +20,15 @@ function App({ data }: { data: Report }) {
       : (pages.find(([v]) => v === route)?.[0] ?? "fifo");
   };
   const [page, show] = useState(current);
+  // Keep user inputs in this document only. Mount a workspace on first use.
+  const [visited, visit] = useState(() => new Set([page]));
   const [exporting, toggle] = useState(false);
   useEffect(() => {
     const update = () => {
       toggle(false);
-      show(current());
+      const next = current();
+      visit((seen) => (seen.has(next) ? seen : new Set([...seen, next])));
+      show(next);
       window.scrollTo(0, 0);
     };
     const escape = (e: KeyboardEvent) => {
@@ -151,20 +151,36 @@ function App({ data }: { data: Report }) {
           ))}
         </div>
       </nav>
-      <main className="wrap" key={page}>
-        {isStop(page) ? (
-          <Walkthrough data={data} stop={page} />
-        ) : page === "preflight" ? (
-          <Preflight data={data} />
-        ) : page === "policy" ? (
-          <PolicyLab />
-        ) : page === "lab" ? (
-          <Lab />
-        ) : page === "evidence" ? (
-          <Evidence data={data} />
-        ) : (
-          <Panel data={data} id={page} go={go} />
+      <main className="wrap">
+        {(["policy", "preflight", "lab", "review", "review/try"] as const).map(
+          (id) =>
+            visited.has(id) && (
+              <Activity key={id} mode={page === id ? "visible" : "hidden"}>
+                {id === "policy" ? (
+                  <Simulation>
+                    <PolicyLab />
+                  </Simulation>
+                ) : id === "preflight" ? (
+                  <Simulation>
+                    <Preflight data={data} />
+                  </Simulation>
+                ) : id === "lab" ? (
+                  <Lab />
+                ) : (
+                  <Walkthrough data={data} stop={id} />
+                )}
+              </Activity>
+            ),
         )}
+        {page === "review/check" && <Walkthrough data={data} stop={page} />}
+        {page === "evidence" && <Evidence data={data} />}
+        {!isStop(page) &&
+          page !== "policy" &&
+          page !== "lab" &&
+          page !== "preflight" &&
+          page !== "evidence" && (
+            <Panel key={page} data={data} id={page} go={go} />
+          )}
       </main>
       <footer className="wrap">
         <span>
@@ -193,29 +209,14 @@ fetch(file("report.json"))
     if (!r.ok) throw Error("Report unavailable");
     return r.json();
   })
-  .then((data: Report) => {
-    data.runs = data.runs.map((r) => assess(r));
-    validateSnapshot(data.checks.fifo);
-    validateSnapshot(data.checks.healthy);
-    if (
-      data.runs.length !== 5 ||
-      data.runs.some(
-        (r) =>
-          r.gaps.length ||
-          (r.id === "fifo"
-            ? r.issues.join() !== "Deadline missed"
-            : r.issues.length),
-      )
-    )
-      throw Error("Unexpected review");
-    root.render(<App data={data} />);
-  })
+  .then((data: Report) => root.render(<App data={validateDemo(data)} />))
   .catch(() =>
     root.render(
       <main className="wrap">
         <h1>Recheck the archive</h1>
         <p>
-          Report data unavailable. Run npm run report from a complete checkout.
+          Report data is missing or inconsistent. Reopen the original file or
+          rebuild with <code>npm run portable</code> from a complete checkout.
         </p>
       </main>,
     ),

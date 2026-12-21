@@ -1,4 +1,4 @@
-import { useState, useRef, type ChangeEvent } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
   FileInput,
   Download,
@@ -14,23 +14,52 @@ import {
   type Row,
   type Matrix,
 } from "../engine/matrix";
+import { useFileImport } from "./imports";
+import { parseInput } from "../engine/input";
 import { units } from "../engine/review";
 import { roles } from "../engine/plan";
-import eligibility from "../fixtures/recordings/eligibility.json";
 import queue from "../fixtures/recordings/queue.json";
-import grants from "../fixtures/recordings/grants.json";
 import payrollCSV from "../fixtures/payroll.csv?raw";
-import merkle from "../fixtures/recordings/merkle.json";
 import { Dispatch, ReferenceLink } from "./Dispatch";
-import { CopyValue, short } from "./common";
+import { CopyValue, file, short } from "./common";
 import "./lab.css";
 
-const samples = [
-  { label: "Queue builds", matrix: reviewMatrix(queue) },
-  { label: "All 16", matrix: reviewMatrix(eligibility) },
-  { label: "Stellar example", matrix: reviewMatrix(merkle) },
-  { label: "Grant rounds", matrix: reviewMatrix(grants) },
-];
+const standard = { label: "Queue builds", matrix: reviewMatrix(queue) };
+const labels = ["All 16", "Stellar example", "Grant rounds"];
+
+// Defer the larger examples until the lab is opened. The portable build
+// resolves the same resource from its embedded data, including offline.
+export function Lab() {
+  const [samples, setSamples] = useState<(typeof standard)[]>();
+  useEffect(() => {
+    if (samples) return;
+    const controller = new AbortController();
+    fetch(file("lab.json"), { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw Error("Missing examples");
+        return response.json();
+      })
+      .then((rows) => {
+        const extra = labels.map((label, i) => ({
+          label,
+          matrix: reviewMatrix(rows[i]),
+        }));
+        if (
+          !byEligibility(extra[0].matrix) ||
+          !extra[1].matrix.dispatch ||
+          extra[2].matrix.raw.builds[1].adapter !== "grants"
+        )
+          throw Error("Unexpected lab examples");
+        if (!controller.signal.aborted) setSamples([standard, ...extra]);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setSamples([standard]);
+      });
+    return () => controller.abort();
+  }, [samples]);
+  if (!samples) return <p role="status">Loading example recordings…</p>;
+  return <ReviewWorkspace samples={samples} />;
+}
 
 function save(name: string, value: unknown) {
   const markdown = typeof value === "string";
@@ -138,7 +167,9 @@ function Detail({ row }: { row: Row }) {
         </span>
       </div>
       {earlier && (
-        <small>Baseline had already settled. Showing its final balances.</small>
+        <small>
+          No further baseline repair calls. Showing its last pre-retry balances.
+        </small>
       )}
       <div className="labtable">
         <table>
@@ -210,6 +241,9 @@ function EligibilityMap({
     (_, m) =>
       m && !(m & (m - 1)) && matrix.cases[order[m]].delta.includes("new"),
   );
+  const unknown = order.filter(
+    (idx, m) => m && !(m & (m - 1)) && matrix.cases[idx].newlyLate === null,
+  ).length;
   return (
     <section className="card labmap">
       <div className="cardhead">
@@ -273,8 +307,14 @@ function EligibilityMap({
         })}
       </div>
       <p>
-        {single.length} of 4 single-recipient blocks caused new delays. Each
-        tile represents one tested combination.
+        {unknown
+          ? single.length +
+            " confirmed delays. Recheck " +
+            unknown +
+            " of the 4 single-recipient blocks."
+          : single.length +
+            " of 4 single-recipient blocks caused new delays."}{" "}
+        Each tile represents one tested combination.
       </p>
     </section>
   );
@@ -290,6 +330,8 @@ function Results({ matrix }: { matrix: Matrix }) {
         <strong>
           {matrix.regressions} of {matrix.cases.length} scenarios with new
           delays
+          {matrix.cases.some((r) => r.newlyLate === null) &&
+            " · some comparisons incomplete"}
         </strong>
         {matrix.dispatch && <ReferenceLink />}
         {matrix.raw.builds.slice(0, matrix.dispatch ? 1 : 2).map((b, i) => (
@@ -376,7 +418,7 @@ function Results({ matrix }: { matrix: Matrix }) {
     </>
   );
 }
-export function Lab() {
+function ReviewWorkspace({ samples }: { samples: (typeof standard)[] }) {
   const [choice, choose] = useState(0);
   const [custom, setCustom] = useState<{
     label: string;
@@ -386,28 +428,25 @@ export function Lab() {
   const [error, report] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const source = choice === samples.length && custom ? custom : samples[choice];
-  const open = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    try {
-      if (file.size > 2_000_000) throw Error("File exceeds 2 MB");
-      const matrix = reviewMatrix(JSON.parse(await file.text()));
+  const { open, cancel, loading } = useFileImport(
+    2_000_000,
+    "File exceeds 2 MB",
+    (text, file) => {
+      const matrix = reviewMatrix(parseInput(text));
       setCustom({ matrix, label: file.name });
       bump((v) => v + 1);
       choose(samples.length);
       report("");
-    } catch (err) {
-      report(err instanceof Error ? err.message : "Invalid recording");
-    }
-  };
+    },
+    report,
+  );
   return (
     <div className="lab">
       <div className="headline">
         <div>
           <div className="kicker">
             <FlaskConical size={15} />
-            Local replay · No network calls
+            Local replay · No file uploads
           </div>
           {source.matrix.dispatch ? (
             <>
@@ -439,6 +478,12 @@ export function Lab() {
           Open local JSON
         </button>
       </div>
+      {samples.length === 1 && (
+        <p role="alert" className="laberror">
+          Additional examples unavailable. Queue builds and local file review
+          are still available. Reopen the original report to retry.
+        </p>
+      )}
       <div className="labcontrol">
         <div className="toggle">
           {[...samples, ...(custom ? [custom] : [])].map((v, i) => (
@@ -447,6 +492,7 @@ export function Lab() {
               aria-pressed={i === choice}
               title={v.label}
               onClick={() => {
+                cancel();
                 choose(i);
                 report("");
               }}
@@ -455,6 +501,18 @@ export function Lab() {
             </button>
           ))}
         </div>
+        {custom && (
+          <button
+            onClick={() => {
+              cancel();
+              if (choice === samples.length) choose(0);
+              setCustom(null);
+              report("");
+            }}
+          >
+            Clear import
+          </button>
+        )}
         {source.matrix.dispatch && (
           <button onClick={() => save("payroll.csv", payrollCSV)}>
             <Download />
@@ -478,7 +536,8 @@ export function Lab() {
           Review
         </button>
       </div>
-      {error && (
+      {loading && <p role="status">Reading selected file…</p>}
+      {!loading && error && (
         <p className="laberror" role="alert">
           Could not open file. {error}. The previous review is still displayed.
         </p>

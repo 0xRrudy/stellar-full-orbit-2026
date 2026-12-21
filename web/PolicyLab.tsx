@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   Download,
   FileInput,
@@ -13,6 +13,8 @@ import {
   type Experiment,
   type HostComparison,
 } from "../engine/experiment";
+import { useFileImport } from "./imports";
+import { parseInput } from "../engine/input";
 import { readAmounts } from "../engine/payroll";
 import { units } from "../engine/review";
 import { save, short } from "./common";
@@ -38,7 +40,8 @@ function parse(fields: Fields) {
       .trim()
       .split(/[,\n]/)
       .map((s) => s.trim());
-  const integer = (s: string) => (/^\d{1,4}$/.test(s) ? Number(s) : NaN);
+  const integer = (s: string) =>
+    /^(0|[1-9]\d{0,3})$/.test(s) ? Number(s) : NaN;
   const spec: Experiment = {
     amounts: rows(fields.amounts),
     blocked: fields.blocked.trim() ? rows(fields.blocked).map(integer) : [],
@@ -302,23 +305,26 @@ export function PolicyLab() {
   const picker = useRef<HTMLInputElement>(null);
   const current = validate(fields);
   const apply = (spec: Experiment, record: HostComparison | null = null) => {
+    cancel();
     edit(specFields(spec));
     showCSV(false);
     showHost(record);
     say("");
   };
   const set = (key: keyof Fields, value: string) => {
+    cancel();
     edit({ ...fields, [key]: value });
     say("");
     showHost(null);
   };
-  const load = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    try {
-      if (file.size > 262144) throw Error("Choose a file up to 256 KiB");
-      const text = await file.text();
+  const {
+    open: load,
+    cancel,
+    loading,
+  } = useFileImport(
+    262144,
+    "Choose a file up to 256 KiB",
+    (text, file) => {
       if (file.name.toLowerCase().endsWith(".csv")) {
         const amounts = readAmounts(text);
         const spec = {
@@ -331,12 +337,7 @@ export function PolicyLab() {
         apply(spec);
         showCSV(true);
       } else {
-        let data;
-        try {
-          data = JSON.parse(text);
-        } catch {
-          throw Error("Invalid JSON");
-        }
+        const data = parseInput(text);
         if (data?.format === "payoutdiff.experiment.v1") {
           checkHost(data);
           apply(data.spec, data);
@@ -351,10 +352,9 @@ export function PolicyLab() {
           apply(data);
         }
       }
-    } catch (err) {
-      say(err instanceof Error ? err.message : "Cannot read input");
-    }
-  };
+    },
+    say,
+  );
   return (
     <div className="sim">
       <div className="headline">
@@ -380,7 +380,8 @@ export function PolicyLab() {
           <FileInput /> Open CSV, plan or run
         </button>
       </div>
-      {message && (
+      {loading && <p role="status">Reading selected file…</p>}
+      {!loading && message && (
         <p role="alert" className="laberror">
           {message}. Previous inputs retained.
         </p>
@@ -480,7 +481,7 @@ export function PolicyLab() {
           </small>
           <button
             className="textbutton saveplan"
-            disabled={"error" in current}
+            disabled={loading || "error" in current}
             onClick={() => {
               "spec" in current && save("plan.json", current.spec);
             }}

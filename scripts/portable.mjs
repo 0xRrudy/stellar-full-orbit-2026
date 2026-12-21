@@ -3,16 +3,18 @@ import { readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
 const text = (file) => readFileSync("dist/" + file, "utf8");
 const files = Object.fromEntries(
-  ["report.json", "archive.json", "summary.md", "SHA256SUMS"].map((name) => {
-    const mime = name.endsWith(".json") ? "application/json" : "text/plain";
-    return [
-      name,
-      "data:" +
-        mime +
-        ";base64," +
-        readFileSync("dist/" + name).toString("base64"),
-    ];
-  }),
+  ["report.json", "lab.json", "archive.json", "summary.md", "SHA256SUMS"].map(
+    (name) => {
+      const mime = name.endsWith(".json") ? "application/json" : "text/plain";
+      return [
+        name,
+        "data:" +
+          mime +
+          ";base64," +
+          readFileSync("dist/" + name).toString("base64"),
+      ];
+    },
+  ),
 );
 const html = text("index.html")
   .replace(

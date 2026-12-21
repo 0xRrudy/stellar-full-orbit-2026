@@ -59,6 +59,7 @@ export function Verify({ data }: { data: Report }) {
         sample,
         (url) => readHorizon(url, signal),
         (n) =>
+          !signal.aborted &&
           show({
             state: "busy",
             text: "Checking Testnet · " + n + " / " + sample.length + " calls",

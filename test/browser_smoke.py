@@ -16,7 +16,11 @@ def review(browser, html, width, height):
     page.on("requestfailed", lambda request: errors.append(request.url[:100]))
     page.on("request", lambda r: errors.append(r.url[:100]) if r.url.startswith("http") else None)
     page.set_content(html, wait_until="networkidle")
-    find = page.locator
+    # React keeps visited workspaces mounted while hidden. File pickers are
+    # themselves hidden, so scope to the active workspace and its descendants.
+    def find(selector):
+        active = page.locator("header *, nav *, main > :visible, main > :visible *, footer *")
+        return page.locator(selector).and_(active)
 
     def check_width():
         assert page.evaluate("document.documentElement.scrollWidth") == width
@@ -51,6 +55,9 @@ def review(browser, html, width, height):
     check_width()
     find(".walkbuttons .primary").click()
     expect(find(".verify [role=status]")).to_contain_text("No live check")
+    find(".walkbuttons .out").click()
+    expect(find(".decisioncard h2")).to_have_text("70 DEMO late")
+    find(".walkbuttons .primary").click()
     expect(find(".proofcard .hlink")).to_have_count(6)
     expect(find(".proofcard .hlink").nth(3)).to_have_attribute("href", "https://horizon-testnet.stellar.org/transactions/d76df1a6b822aeec34e6102627afe0030db9ff920628d94eff86f089a27baf22/effects?limit=200")
     check_width()
@@ -246,6 +253,149 @@ def missing_horizon(browser, html):
     print("Unavailable Horizon leaves the saved receipts accessible")
 
 
+
+def file_recovery(browser, html):
+    page = browser.new_page(viewport={"width": 320, "height": 720}, offline=True)
+    page.set_default_timeout(5500)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("request", lambda r: errors.append(r.url[:100]) if r.url.startswith("http") else None)
+    page.set_content(html, wait_until="networkidle")
+    page.evaluate("""() => {
+        const read = File.prototype.text;
+        File.prototype.text = function() {
+            if (!this.name.startsWith("slow-")) return read.call(this);
+            return new Promise(resolve => {
+                window.finishRead = () => {
+                    delete window.finishRead;
+                    resolve(read.call(this));
+                };
+            });
+        };
+    }""")
+    def switch(name):
+        page.locator(f'nav a[href="#{name}"]').click()
+        expect(page.locator('nav a[aria-current="page"]')).to_have_attribute("href", "#" + name)
+    def upload(name, data):
+        page.locator("main > :visible input[type=file]").set_input_files({
+            "name":name, "mimeType":"text/csv" if name.endswith(".csv") else "application/json",
+            "buffer":data.encode()})
+        if name.startswith("slow-"):
+            page.wait_for_function("typeof window.finishRead === 'function'")
+    def finish():
+        page.evaluate("window.finishRead()")
+        page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+
+    switch("policy")
+    amounts = page.locator(".sim textarea")
+    upload("slow-first.csv", "amount\n100\n200")
+    upload("second.csv", "amount\n8\n9")
+    expect(amounts).to_have_value("8, 9")
+    finish()
+    expect(amounts).to_have_value("8, 9")
+    upload("blank.csv", "amount\n10\n\n30")
+    expect(page.locator(".sim .laberror")).to_contain_text("data row 2")
+    expect(amounts).to_have_value("8, 9")
+    upload("slow-last.csv", "amount\n1")
+    page.get_by_role("button", name="Reset", exact=True).click()
+    finish()
+    expect(amounts).to_have_value("10, 20, 30, 40")
+    amounts.fill("50.25, 0.0000001, 1024")
+    page.locator(".simcontrols select").select_option("2")
+    upload("slow-tab.csv", "amount\n4000")
+    switch("lab")
+    finish()
+    page.locator(".lab input[type=file]").set_input_files("fixtures/recordings/grants.json")
+    expect(page.locator(".filename")).to_contain_text("grants.json")
+    upload("bad.json", '{"x":private-token}')
+    expect(page.locator(".lab .laberror")).to_contain_text("Invalid JSON")
+    assert "private-token" not in page.locator("body").inner_text()
+    switch("policy")
+    expect(amounts).to_have_value("50.25, 0.0000001, 1024")
+    expect(page.locator(".simcontrols select")).to_have_value("2")
+    expect(page.locator(".saveplan")).to_be_enabled()
+    switch("preflight")
+    snap = json.loads(Path("public/report.json").read_text())["checks"]["healthy"]
+    snap["rows"] = [{"amount":"9223372036.8547758","status":"ready"} for _ in range(100)]
+    snap["rows"][0]["status"] = "unauthorized"
+    snap["code"] = "TESTUNIT1234"
+    upload("batch.json", json.dumps(snap))
+    expect(page.locator(".pfsummary")).to_contain_text("99 of 100")
+    expect(page.locator(".pftrials button")).to_have_count(99)
+    page.locator(".pfbudget select").select_option("101")
+    page.locator(".pfoptions button").last.click()
+    assert page.evaluate("document.documentElement.scrollWidth") == 320
+    switch("lab")
+    expect(page.locator(".filename")).to_contain_text("grants.json")
+    page.get_by_role("button",name="Clear import").click()
+    expect(page.locator(".filename")).to_have_count(0)
+    expect(page.locator("button.labrow")).to_have_count(9)
+    switch("preflight")
+    expect(page.locator(".pfbudget select")).to_have_value("101")
+    expect(page.locator(".pfresult")).to_contain_text("99 of 99")
+    page.get_by_role("button",name="Clear import").click()
+    expect(page.locator(".pfsummary")).to_contain_text("3 of 4")
+    switch("policy")
+    plan = dict(amounts=["0.0000001"]*1000, blocked=list(range(1,1001)), attempts=4000, retries=8)
+    upload("max.json", json.dumps(plan))
+    expect(page.locator(".simout .badge")).to_have_text("NO ELIGIBLE CLAIMS")
+    assert page.evaluate("document.documentElement.scrollWidth") == 320
+    with page.expect_download() as saved:
+        page.locator(".saveplan").click()
+    assert json.loads(saved.value.path().read_text()) == plan
+    page.close()
+    assert not errors, errors
+    print("File ordering, reset, navigation, privacy, 100 trustlines and 1,000 claims passed")
+
+
+def failure_modes(browser, html):
+    for case in ("corrupt", "no-wasm", "missing-lab"):
+        page = browser.new_page(offline=True)
+        page.set_default_timeout(5000)
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        if case == "no-wasm":
+            page.evaluate("window.WebAssembly = undefined")
+        else:
+            page.evaluate("""mode => {
+              const real = window.fetch;
+              window.fetch = async (url, options) => {
+                if (mode === "missing-lab" && url === window.files["lab.json"])
+                  return new Response("", {status:404});
+                const response = await real(url, options);
+                if (mode === "corrupt" && url === window.files["report.json"]) {
+                    const data = await response.json();
+                    data.runs[2] = data.runs[1];
+                    return new Response(JSON.stringify(data));
+                }
+                return response;
+              };
+            }""",case)
+        page.set_content(html, wait_until="networkidle")
+        if case == "corrupt":
+            expect(page.locator("h1")).to_have_text("Recheck the archive")
+            expect(page.locator(".verdict")).to_have_count(0)
+        else:
+            if case == "no-wasm":
+                page.locator(".guideopen").click()
+                page.locator(".walk:visible .walkbuttons .primary").click()
+                expect(page.get_by_role("alert")).to_contain_text("Simulation unavailable")
+                for tab in ("policy", "preflight"):
+                    page.locator(f'nav a[href="#{tab}"]').click()
+                    expect(page.get_by_role("alert")).to_contain_text("WebAssembly")
+            page.locator('nav a[href="#lab"]').click()
+            expect(page.locator("button.labrow")).to_have_count(9)
+            if case == "missing-lab":
+                expect(page.get_by_role("alert")).to_contain_text("Additional examples unavailable")
+                page.locator(".lab input[type=file]").set_input_files("fixtures/recordings/grants.json")
+                expect(page.locator("button.labrow")).to_have_count(3)
+            page.locator('nav a[href="#evidence"]').click()
+            expect(page.locator(".receipts tbody tr")).to_have_count(52)
+        page.close()
+        assert not errors, errors
+    print("Corrupt report, disabled WebAssembly and missing optional examples handled")
+
+
 def exercise(browser):
     """Synthetic responses test the exercise logic, without collecting user data."""
     html = Path("docs/pilot.html").read_text(encoding="utf-8")
@@ -290,6 +440,8 @@ if __name__ == "__main__":
     document = Path("dist/PayoutDiff.html").read_text(encoding="utf-8")
     with sync_playwright() as api:
         chromium = api.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+        file_recovery(chromium, document)
+        failure_modes(chromium, document)
         exercise(chromium)
         missing_horizon(chromium, document)
         for size in SIZES:

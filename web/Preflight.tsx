@@ -1,10 +1,4 @@
-import {
-  type CSSProperties,
-  useMemo,
-  useRef,
-  useState,
-  type ChangeEvent,
-} from "react";
+import { type CSSProperties, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   CircleCheck,
@@ -14,6 +8,7 @@ import {
   ListChecks,
   Zap,
 } from "lucide-react";
+import type { Checks } from "../engine/report";
 import { type Report } from "../engine/evidence";
 import {
   checkHost,
@@ -29,15 +24,15 @@ import {
   validateSnapshot,
   type Snapshot,
 } from "../engine/preflight";
+import { useFileImport } from "./imports";
+import { parseInput } from "../engine/input";
 import { units } from "../engine/review";
 import { Link, save } from "./common";
 import "./preflight.css";
 import proof from "../fixtures/bench/proof.json";
 
 const recording = proof as HostComparison;
-const recorded = checkHost(recording);
 
-export type Checks = Record<"fifo" | "healthy", Snapshot>;
 type Retry = Experiment["retries"];
 const method = (n: Retry) =>
   n === "always"
@@ -54,6 +49,7 @@ const rowNames = (ids: number[], n: number) =>
     : ids.map((id) => label(n, id)).join(", ");
 
 function Analysis({ file, hash }: { file: Snapshot; hash?: string }) {
+  const recorded = useMemo(() => checkHost(recording), []);
   const original = useMemo(() => planFor(file), [file]);
   const n = file.rows.length;
   const [attempts, allow] = useState(n);
@@ -393,25 +389,28 @@ export function Preflight({ data }: { data: Report & { checks: Checks } }) {
   const [revision, restart] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const choose = (id: typeof which) => {
+    cancel();
     notify("");
     pick(id);
     restart((r) => r + 1);
   };
-  async function load(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    try {
-      if (file.size > 65536) throw Error();
-      const snapshot = validateSnapshot(JSON.parse(await file.text()));
+  const {
+    open: load,
+    cancel,
+    loading,
+  } = useFileImport(
+    65536,
+    "File exceeds 64 KiB",
+    (text) => {
+      const snapshot = validateSnapshot(parseInput(text));
       setCustom(snapshot);
       choose("import");
-    } catch {
+    },
+    () =>
       notify(
         "Choose a preflight.json file up to 64 KiB from the CLI. Previous results retained.",
-      );
-    }
-  }
+      ),
+  );
   return (
     <div className="preflight">
       <div className="headline">
@@ -434,7 +433,8 @@ export function Preflight({ data }: { data: Report & { checks: Checks } }) {
           <FileInput /> Open preflight JSON
         </button>
       </div>
-      {error && (
+      {loading && <p role="status">Reading selected file…</p>}
+      {!loading && error && (
         <p role="alert" className="laberror">
           {error}
         </p>
@@ -460,6 +460,19 @@ export function Preflight({ data }: { data: Report & { checks: Checks } }) {
               ),
           )}
         </div>
+        {custom && (
+          <button
+            className="textbutton"
+            onClick={() => {
+              cancel();
+              if (which === "import") choose("fifo");
+              setCustom(undefined);
+              notify("");
+            }}
+          >
+            Clear import
+          </button>
+        )}
         <a
           href="#check-file"
           onClick={(e) => {

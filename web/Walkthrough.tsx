@@ -5,9 +5,9 @@ import { type Experiment, experiment } from "../engine/experiment";
 import { limit, roles } from "../engine/plan";
 import { planFor } from "../engine/preflight";
 import { compare, units } from "../engine/review";
-import { labels, phase, save } from "./common";
+import { labels, phase, save, Simulation } from "./common";
 import { HorizonLink, Verify } from "./Verify";
-import type { Checks } from "./Preflight";
+import type { Checks } from "../engine/report";
 import "./walkthrough.css";
 
 const stops = [
@@ -294,7 +294,9 @@ export function Walkthrough({ data, stop }: { data: Data; stop: Stop }) {
       {index === 0 ? (
         <CompareCalls data={data} />
       ) : index === 1 ? (
-        <TryFix data={data} />
+        <Simulation>
+          <TryFix data={data} />
+        </Simulation>
       ) : (
         <Inspect data={data} />
       )}

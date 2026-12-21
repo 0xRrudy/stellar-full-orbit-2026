@@ -1,3 +1,4 @@
+import { experiment, sample } from "../engine/experiment";
 import { type Step } from "../engine/review";
 import { useState, type ReactNode } from "react";
 import {
@@ -13,6 +14,36 @@ import {
   Layers,
   LockKeyhole,
 } from "lucide-react";
+
+// Some browsers disable WebAssembly. Keep the saved evidence usable and
+// never present a browser calculation if the scheduler cannot run.
+export function Simulation({ children }: { children: ReactNode }) {
+  const [available] = useState(() => {
+    try {
+      experiment(sample(1));
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  if (available) return children;
+  return (
+    <div className="headline" role="alert">
+      <div>
+        <h1>Simulation unavailable</h1>
+        <p>
+          This browser could not run the WebAssembly scheduler. Use a browser
+          with WebAssembly support or run <code>npm run demo</code> locally. You
+          can still inspect{" "}
+          <a className="out" href="#evidence">
+            the recorded transactions
+          </a>
+          .
+        </p>
+      </div>
+    </div>
+  );
+}
 
 type Embedded = { files?: Record<string, string> };
 export function file(name: string) {
