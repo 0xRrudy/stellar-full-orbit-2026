@@ -30,7 +30,11 @@
     "experiment": "bash scripts/merkle.sh experiment",
     "benchmark": "bash scripts/merkle.sh benchmark",
     "router": "bash scripts/router.sh",
-    "gate": "tsx engine/run-local.ts gate"
+    "gate": "tsx engine/run-local.ts gate",
+    "action:build": "node scripts/build-action.mjs",
+    "case:source": "node scripts/verify-sdp.mjs",
+    "case": "bash scripts/merkle.sh case",
+    "action:measure": "node scripts/measure-action.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.2.8",

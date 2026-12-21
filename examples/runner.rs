@@ -198,10 +198,15 @@ fn run(wasm: &[u8], adapter: Adapter, spec: &Scenario) -> Value {
 
 fn main() {
     let args: std::vec::Vec<_> = env::args().skip(1).collect();
-    if args.len() == 2 && args[0] == "--scale" {
+    if args.len() == 2 && matches!(args[0].as_str(), "--scale" | "--credits") {
         let request = serde_json::from_reader(io::stdin()).unwrap();
-        let result = merkle::scale::run(&fs::read(&args[1]).unwrap(), request);
-        println!("{}", serde_json::to_string(&result).unwrap());
+        let wasm = fs::read(&args[1]).unwrap();
+        if args[0] == "--credits" {
+            println!("{}", merkle::scale::credits(&wasm, request));
+        } else {
+            let result = merkle::scale::run(&wasm, request);
+            println!("{}", serde_json::to_string(&result).unwrap());
+        }
         return;
     }
     assert_eq!(args.len(), 4, "BASE.wasm queue CANDIDATE.wasm queue|grants");

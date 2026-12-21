@@ -1,3 +1,4 @@
+import { runCase } from "./case.js";
 import { loadArchive, replay } from "./evidence.js";
 import { historical } from "./trustlines.js";
 import { runExperiment, prove } from "./host-experiment.js";
@@ -121,7 +122,10 @@ function run(
 try {
   const [cmd, ...args] = process.argv.slice(2);
   mkdirSync(".local", { recursive: true });
-  if (cmd === "prove") {
+  if (cmd === "case") {
+    valid(!args.length, "This case uses the pinned public fixture");
+    runCase();
+  } else if (cmd === "prove") {
     valid(args.length <= 1, "Usage: npm run prove -- [preflight.json]");
     if (args.length) {
       const file = statSync(args[0]);

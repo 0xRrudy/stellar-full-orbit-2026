@@ -1,0 +1,25 @@
+{
+  "finalReserve": "0",
+  "format": "payoutdiff.credits.v1",
+  "held": "1000100000",
+  "recovery": [
+    "1000100000",
+    "0",
+    "0"
+  ],
+  "retry": "0",
+  "window": [
+    {
+      "credit": "0",
+      "row": 1
+    },
+    {
+      "credit": "1000200000",
+      "row": 2
+    },
+    {
+      "credit": "1000300000",
+      "row": 3
+    }
+  ]
+}

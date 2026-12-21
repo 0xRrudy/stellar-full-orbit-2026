@@ -1,0 +1,23 @@
+name: PayoutDiff
+description: Check independent Stellar payout credits against a reviewer-owned deadline, recovery and repeat-claim policy.
+author: 0xRrudy
+branding:
+  icon: check-circle
+  color: green
+inputs:
+  policy:
+    description: Workspace-relative JSON policy with amounts, blocked rows and cutoff.
+    required: true
+  trace:
+    description: Workspace-relative JSON credit observations from the candidate test.
+    required: true
+outputs:
+  decision:
+    description: pass, hold or recheck. Only pass succeeds.
+  late-count:
+    description: Number of eligible claims short at cutoff. Empty on invalid input.
+  late-units:
+    description: Eligible shortfall in 10^-7 asset units. Empty on invalid input.
+runs:
+  using: node24
+  main: action/index.mjs

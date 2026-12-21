@@ -14,7 +14,7 @@ pub struct Input {
     retries: usize,
 }
 
-pub fn measure(wasm: &[u8], input: &Input, retries: usize) -> Value {
+fn measure(wasm: &[u8], input: &Input, retries: usize, trace: bool) -> Value {
     let n = input.amounts.len();
     assert!((1..=MAX).contains(&n) && input.blocked.len() == n);
     assert!((1..=SLOTS).contains(&input.attempts));
@@ -85,6 +85,11 @@ pub fn measure(wasm: &[u8], input: &Input, retries: usize) -> Value {
     let mut paid = std::vec![false;n];
     let mut reserve = total;
     let start = Instant::now();
+    // Record only transfers observed in the host. The independent action
+    // receives neither our verdict nor the router's expected outcome.
+    let mut window = List::new();
+    let mut recovery = std::vec![String::from("0");n];
+    let mut retry = None;
     let mut submit = |i: usize, phase: usize| {
         let mut proof = Vec::new(&env);
         let mut idx = i;
@@ -122,6 +127,19 @@ pub fn measure(wasm: &[u8], input: &Input, retries: usize) -> Value {
         } else {
             assert!(events.is_empty());
         }
+        if trace {
+            let credit = events
+                .first()
+                .map(|event| event["amount"].as_str().unwrap())
+                .unwrap_or("0")
+                .to_owned();
+            match phase {
+                0 => window.push(json!({"row":i+1, "credit":credit})),
+                1 => recovery[i] = credit,
+                2 => retry = Some(credit),
+                _ => unreachable!(),
+            }
+        }
         assert_eq!(
             token.balance(&owners[i]),
             if paid[i] { amounts[i] } else { 0 }
@@ -157,10 +175,21 @@ pub fn measure(wasm: &[u8], input: &Input, retries: usize) -> Value {
             assert!(store.has(&DataKey::Claimed(i as u32)));
         }
     });
+    if trace {
+        return json!({"root":digest, "trace":{
+            "format":"payoutdiff.credits.v1", "window":window, "held":held.to_string(),
+            "recovery":recovery, "finalReserve":token.balance(&vault).to_string(),
+            "retry":retry.unwrap()
+        }});
+    }
     json!({"root":digest,"order":order,"settled":settled,"held":held.to_string(),"cpu":cpu,
       "peak":peak,"windowMs":deadline_ms,"totalMs":start.elapsed().as_millis(),"retry":"already-claimed","finalReserve":"0"})
 }
 
 pub fn run(wasm: &[u8], request: Input) -> [Value; 2] {
-    [SLOTS, request.retries].map(|cap| measure(wasm, &request, cap))
+    [SLOTS, request.retries].map(|cap| measure(wasm, &request, cap, false))
+}
+
+pub fn credits(wasm: &[u8], request: Input) -> Value {
+    measure(wasm, &request, request.retries, true)
 }

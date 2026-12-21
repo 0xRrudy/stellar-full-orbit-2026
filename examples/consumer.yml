@@ -1,0 +1,25 @@
+name: Review payout credits
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  deadline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: proposed
+          persist-credentials: false
+      # The base branch owns the reviewer and the policy. This example
+      # reads a checked-in observation without running candidate code.
+      - uses: ./base/.github/actions/payoutdiff
+        with:
+          policy: base/tests/payout-policy.json
+          trace: proposed/tests/credits.json
