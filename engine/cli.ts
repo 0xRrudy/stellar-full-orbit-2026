@@ -1,3 +1,4 @@
+import { readHorizon, verifyHorizon } from "./horizon.js";
 import { historical } from "./trustlines.js";
 import { preflightReview, challenge } from "./preflight.js";
 import { diagnose } from "./diagnosis.js";
@@ -136,6 +137,25 @@ function summary(a: Review, b: Review) {
 }
 async function verify(records: RecordXDR[]) {
   await testnet();
+  const { oldestLedger, latestLedger } = await server.getHealth();
+  const outside = records.filter(
+    (tx) => tx.ledger < oldestLedger || tx.ledger > latestLedger,
+  );
+  console.log(
+    "RPC history ·",
+    oldestLedger,
+    "to",
+    latestLedger,
+    "·",
+    new Date().toISOString(),
+  );
+  if (outside.length)
+    throw Error(
+      outside.length +
+        " of " +
+        records.length +
+        " receipts outside this RPC window. Run npm run verify:horizon for a separate transfer check, or npm run demo for offline replay.",
+    );
   let confirmed = 0,
     exact = 0;
   const queue = records.slice();
@@ -204,6 +224,31 @@ async function main() {
     "confirmed payout events · checksums, source signatures and ledger changes checked",
   );
   if (cmd === "verify") return verify(transactions);
+  if (cmd === "horizon") {
+    const { checked, calls, credits } = await verifyHorizon(
+      report,
+      transactions,
+      async (url) => {
+        await pause(350);
+        return readHorizon(url);
+      },
+    );
+    console.log(
+      "Horizon MATCH ·",
+      new Date().toISOString(),
+      "·",
+      checked,
+      "transactions ·",
+      calls,
+      "calls ·",
+      credits,
+      "credits",
+    );
+    console.log(
+      "Matched envelopes, results and payout effects. Soroban storage requires the separate RPC check.",
+    );
+    return;
+  }
   if (cmd === "compare") {
     const a = select(report, base),
       b = select(

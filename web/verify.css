@@ -1,0 +1,72 @@
+.verify {
+  padding: 20px 24px;
+  overflow-wrap: anywhere;
+}
+.verifyhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.verifyhead .primary {
+  align-self: center;
+}
+.verify p {
+  font-size: 13px;
+  max-width: 92ch;
+}
+.vstate {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 580;
+  color: var(--sub);
+  margin: 14px 0 10px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+.vstate i {
+  flex-shrink: 0;
+}
+.vstate.match {
+  color: var(--teal);
+}
+.vstate.recheck {
+  color: var(--red);
+}
+.vstate.busy {
+  color: var(--link);
+}
+.verify summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--link);
+  width: fit-content;
+}
+.verify code {
+  color: var(--dark);
+}
+.receipts .hlink {
+  display: flex;
+  width: fit-content;
+  font-size: 12px;
+  margin-top: 2px;
+}
+@media (max-width: 740px) {
+  .verify {
+    padding: 15px;
+  }
+  .verifyhead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .verifyhead .primary {
+    align-self: flex-start;
+  }
+  .receipts .hlink {
+    font-size: 10px;
+  }
+}

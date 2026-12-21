@@ -1,3 +1,4 @@
+import { Verify, HorizonLink } from "./Verify";
 import { file, labels, Link, CopyValue, phase } from "./common";
 import { roles } from "../engine/plan";
 import { units, assess, type Ref } from "../engine/review";
@@ -83,6 +84,7 @@ export function Evidence({ data }: { data: Report }) {
           Download XDR archive
         </a>
       </div>
+      <Verify data={data} />
       <div className={"explain check " + (missing ? "warn" : "")}>
         {missing ? <AlertTriangle /> : <ShieldCheck />}
         <div>
@@ -151,6 +153,7 @@ export function Evidence({ data }: { data: Report }) {
                 <td>
                   <Link id={tx.hash} />
                   <CopyValue value={tx.hash} />
+                  <HorizonLink hash={tx.hash} effects={"phase" in tx} />
                 </td>
               </tr>
             ))}
