@@ -193,3 +193,21 @@ test("a pre-existing violation holds the release with zero newly late amount", (
   assert.equal(m.cases[0].newlyLate, "0");
   assert.equal(m.cases[0].delta[1], "existing");
 });
+test("local downloads omit arbitrary metadata and stale verdicts at every level", () => {
+  const pristine = read("recordings/merkle");
+  const incoming = structuredClone(pristine);
+  const step = incoming.observations[0][0][0];
+  for (const row of [
+    incoming,
+    incoming.builds[0],
+    step,
+    step.claim,
+    step.transfers[0],
+  ]) {
+    Object.assign(row, { decision: "pass", privateMemo: "do-not-export" });
+  }
+  const reviewed = reviewMatrix(incoming);
+  assert.equal(reviewed.decision, "hold");
+  assert.deepEqual(reviewed.raw, pristine);
+  assert(!JSON.stringify(reviewed).includes("do-not-export"));
+});

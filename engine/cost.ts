@@ -16,11 +16,14 @@ export function totals(run: Review, full = false) {
     const c = s.cost;
     valid(
       c &&
-        /^\d+$/.test(c.charged) &&
-        /^\d+$/.test(c.resource) &&
+        typeof c.charged === "string" &&
+        /^(0|[1-9]\d{0,18})$/.test(c.charged) &&
+        typeof c.resource === "string" &&
+        /^(0|[1-9]\d{0,18})$/.test(c.resource) &&
         BigInt(c.charged) >= BigInt(c.resource) &&
         Number.isSafeInteger(c.instructionLimit) &&
-        c.instructionLimit > 0,
+        c.instructionLimit > 0 &&
+        c.instructionLimit <= 0xffffffff,
       "Missing or inconsistent cost data",
     );
     charged += BigInt(c.charged);

@@ -1,5 +1,6 @@
 import { challenge, type Snapshot } from "./preflight.js";
 import { units } from "./review.js";
+import { parseInput, uniqueOptions } from "./input.js";
 import { parseArgs } from "node:util";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
@@ -27,14 +28,16 @@ const digest = () =>
   createHash("sha256").update(readFileSync(wasm)).digest("hex");
 function contents(path: string) {
   try {
-    valid(statSync(path).size <= 65536, "Input too large");
+    const file = statSync(path);
+    valid(file.isFile() && file.size <= 65536, "Input too large");
     return readFileSync(path, "utf8");
   } catch {
     throw Error("Expected a readable local file up to 64 KiB");
   }
 }
-function options(args: string[]): Experiment {
-  const { values, positionals } = parseArgs({
+export function experimentOptions(args: string[]): Experiment {
+  const { values, positionals, tokens } = parseArgs({
+    tokens: true,
     args,
     allowPositionals: true,
     strict: true,
@@ -46,6 +49,7 @@ function options(args: string[]): Experiment {
       plan: { type: "string" },
     },
   });
+  uniqueOptions(tokens);
   const int = (s: string) => {
     valid(/^(0|[1-9][0-9]{0,4})$/.test(s), "Use whole numbers for the policy");
     return Number(s);
@@ -55,14 +59,7 @@ function options(args: string[]): Experiment {
       Object.keys(values).length === 1 && !positionals.length,
       "Use --plan on its own",
     );
-    const data = contents(values.plan);
-    let spec;
-    try {
-      spec = JSON.parse(data);
-    } catch {
-      throw Error("Invalid plan JSON");
-    }
-    return spec;
+    return parseInput(contents(values.plan), "Invalid plan JSON");
   }
   valid(
     positionals.length <= 1 &&
@@ -137,7 +134,7 @@ export function runExperiment(args: string[], benchmark: boolean) {
       );
     }
   } else {
-    const report = measure(options(args), folder);
+    const report = measure(experimentOptions(args), folder);
     process.exitCode =
       report.after.decision === "pass"
         ? 0

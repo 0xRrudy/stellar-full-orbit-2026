@@ -14,7 +14,8 @@ import { isDeepStrictEqual } from "node:util";
 import { replay, comparable, loadArchive, type Report } from "./evidence.js";
 import { compare, units, type Review } from "./review.js";
 import { server, capture, testnet, type RecordXDR } from "./network.js";
-import { type Case, roles, amounts } from "./plan.js";
+import { validateDemo } from "./report.js";
+import { roles, amounts } from "./plan.js";
 
 function select(report: Report, id: string) {
   const run = report.runs.find((r) => r.id === id);
@@ -33,34 +34,6 @@ function describe(r: Review) {
     "· retry +" + units(r.retryAmount),
     [...r.issues, ...r.gaps].join(", "),
   );
-}
-function selfTest(report: Report) {
-  const expected: Record<Case, number[]> = {
-    baseline: [90, 90, 90, 90],
-    fifo: [0, 0, 0, 0],
-    split: [0, 20, 50, 90],
-    atomic: [0, 0, 0, 0],
-    healthy: [100, 100, 100, 100],
-  };
-  for (const r of report.runs) {
-    assert.deepEqual(r.gaps, [], "Evidence gap");
-    assert.deepEqual(
-      r.issues,
-      r.id === "fifo" ? ["Deadline missed"] : [],
-      "Unexpected finding in " + r.id,
-    );
-    assert.deepEqual(
-      r.curve.map(units),
-      [...expected[r.id], 100, 100]
-        .slice(0, r.id === "healthy" ? 5 : 6)
-        .map(String),
-      r.id + " unexpected trajectory",
-    );
-    assert.equal(r.retryAmount, "0");
-  }
-  const base = select(report, "baseline");
-  assert.equal(compare(base, select(report, "fifo")).newlyLate, "900000000");
-  assert.equal(compare(base, select(report, "split")).decision, "pass");
 }
 function summary(a: Review, b: Review) {
   const result = compare(a, b);
@@ -208,6 +181,12 @@ async function main() {
     candidate = "fifo",
     other = dir,
   ] = process.argv.slice(2);
+  if (process.argv.length > (cmd === "compare" ? 7 : 4))
+    throw Error(
+      cmd === "compare"
+        ? "Expected compare [archive] [base] [candidate] [other archive]"
+        : "Expected only one archive directory",
+    );
   const archive = loadArchive(dir);
   const { report, transactions } = replay(archive);
   console.log(
@@ -268,15 +247,17 @@ async function main() {
   assert.equal(gate.status, "hold");
   assert.equal(gate.recommendation?.retries, 0);
   assert.equal(preflightReview(checks.healthy).status, "pass");
+  const demo = validateDemo({ ...report, checks });
   if (cmd === "report") {
-    selfTest(report);
+    const { eligibility, merkle, grants } = referenceExamples();
     mkdirSync("public", { recursive: true });
+    writeFileSync(
+      "public/lab.json",
+      JSON.stringify([eligibility.raw, merkle.raw, grants.raw]),
+    );
     for (const file of ["archive.json", "SHA256SUMS"])
       copyFileSync(join(dir, file), join("public", file));
-    writeFileSync(
-      "public/report.json",
-      JSON.stringify({ ...report, checks }, null, 2),
-    );
+    writeFileSync("public/report.json", JSON.stringify(demo, null, 2));
     writeFileSync(
       "public/summary.md",
       summary(select(report, "baseline"), select(report, "fifo")),
@@ -286,7 +267,6 @@ async function main() {
   assert.equal(cmd, "demo");
   report.runs.forEach(describe);
   console.log(summary(select(report, "baseline"), select(report, "fifo")));
-  selfTest(report);
   const { queue, grants, eligibility, amounts, merkle } = referenceExamples();
   console.log("\nLocal Soroban recordings · replay only");
   console.log(

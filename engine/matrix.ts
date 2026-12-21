@@ -15,6 +15,37 @@ export type Recording = {
   observations: [Observation[], Observation[]][];
 };
 
+// Keep re-exports limited to the versioned observation schema. An imported
+// file can also contain old verdicts, contact information or private notes.
+function recordingOnly(input: Recording): Recording {
+  const build = ({ adapter, sha256 }: ModuleRef) => ({ adapter, sha256 });
+  const trace = (steps: Observation[]): Observation[] =>
+    steps.map(({ phase, balances, paid, reserve, transfers, claim }) => ({
+      phase,
+      balances,
+      paid,
+      reserve,
+      transfers: transfers.map(({ index, amount }) => ({ index, amount })),
+      ...(claim
+        ? {
+            claim: {
+              authorized: claim.authorized,
+              index: claim.index,
+              root: claim.root,
+              status: claim.status,
+            },
+          }
+        : {}),
+    }));
+  // parseScenarios already rejects unrecognized fields on every scenario.
+  return {
+    format: input.format,
+    scenarios: input.scenarios,
+    builds: [build(input.builds[0]), build(input.builds[1])],
+    observations: input.observations.map(([a, b]) => [trace(a), trace(b)]),
+  };
+}
+
 export function reviewMatrix(input: unknown) {
   const raw = input as Recording;
   valid(
@@ -77,7 +108,19 @@ export function reviewMatrix(input: unknown) {
   const gaps = cases.filter((c) => c.decision === "recheck").length;
   const regressions = cases.filter((c) => c.delta.includes("new")).length;
   const decision = holds ? "hold" : gaps ? "recheck" : "pass";
-  return { raw, cases, decision, holds, gaps, regressions, dispatch };
+  const recording = recordingOnly(raw);
+  return {
+    raw: recording,
+    cases: cases.map((row, i) => ({
+      ...row,
+      steps: recording.observations[i],
+    })),
+    decision,
+    holds,
+    gaps,
+    regressions,
+    dispatch,
+  };
 }
 export type Matrix = ReturnType<typeof reviewMatrix>;
 export type Row = Matrix["cases"][number];

@@ -5,6 +5,7 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
+import { uniqueOptions } from "./input.js";
 import { parseArgs } from "node:util";
 import { join } from "node:path";
 import { loadArchive, replay } from "./evidence.js";
@@ -23,13 +24,15 @@ function readCsv(path: string) {
   }
 }
 async function main() {
-  const { values } = parseArgs({
+  const { values, tokens } = parseArgs({
+    tokens: true,
     options: {
       "live-testnet": { type: "boolean" },
       csv: { type: "string" },
       asset: { type: "string" },
     },
   });
+  uniqueOptions(tokens);
   const live = values["live-testnet"];
   const custom = values.csv !== undefined || values.asset !== undefined;
   valid(

@@ -17,6 +17,7 @@ import {
   statSync,
 } from "node:fs";
 import { join } from "node:path";
+import { parseInput } from "./input.js";
 import { parseScenarios, valid } from "./scenarios.js";
 import {
   reviewMatrix,
@@ -27,8 +28,9 @@ import {
 
 const sha = (b: Buffer) => createHash("sha256").update(b).digest("hex");
 function checkBuild(path: string, adapter: ModuleRef["adapter"]): ModuleRef {
+  const file = statSync(path);
   valid(
-    statSync(path).size <= 2_000_000,
+    file.isFile() && file.size <= 2_000_000,
     "WASM exceeds the local runner limit",
   );
   const bytes = readFileSync(path);
@@ -45,8 +47,15 @@ function run(
   adapter: ModuleRef["adapter"],
   prefix: string,
 ) {
-  valid(statSync(source).size <= 65536, "Policy too large");
-  const scenarios = JSON.parse(readFileSync(source, "utf8"));
+  const file = statSync(source);
+  valid(
+    file.isFile() && file.size <= 65536,
+    "Expected a policy file up to 64 KiB",
+  );
+  const scenarios = parseInput(
+    readFileSync(source, "utf8"),
+    "Invalid policy JSON",
+  );
   const specs = parseScenarios(scenarios);
   const dispatch = adapter === "retry-first";
   if (dispatch)
@@ -144,7 +153,8 @@ try {
     const path = args[0] ?? "fixtures/payroll.csv";
     let csv: string;
     try {
-      valid(statSync(path).size <= 65536, "Too large");
+      const file = statSync(path);
+      valid(file.isFile() && file.size <= 65536, "Too large");
       csv = readFileSync(path, "utf8");
     } catch {
       throw Error("Cannot open CSV. Supply a readable file up to 64 KiB.");
@@ -240,6 +250,7 @@ try {
       );
     }
   } else if (cmd === "demo") {
+    valid(!args.length, "Use npm run gate to compare custom builds");
     const baseline = ".local/skip/review_queue.wasm";
     const dir = mkdtempSync(".local/lab-");
     const first = run(

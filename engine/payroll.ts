@@ -1,6 +1,6 @@
 import { parse } from "csv-parse/browser/esm/sync";
 import { roles } from "./plan.js";
-import { parseScenarios, valid } from "./scenarios.js";
+import { amountToUnits, parseScenarios, valid } from "./scenarios.js";
 
 // The output is built from decimal amounts and positional labels only.
 // Do not pass parser exceptions to callers. They can include the original row.
@@ -11,7 +11,7 @@ function parseRows(input: string) {
     table = parse(input, {
       bom: true,
       trim: true,
-      skip_empty_lines: true,
+      skip_empty_lines: false,
       max_record_size: 4096,
     });
   } catch {
@@ -39,6 +39,18 @@ function parseRows(input: string) {
     "Unsupported CSV header",
   );
   valid(table.length >= 1 && table.length <= 1000, "Use 1–1,000 data rows");
+  const column = header.indexOf("amount");
+  for (const [i, row] of table.entries()) {
+    try {
+      amountToUnits(row[column]);
+    } catch {
+      throw Error(
+        "Check the amount in data row " +
+          (i + 1) +
+          ". Use a positive decimal with up to 7 fractional digits",
+      );
+    }
+  }
   return { header, table };
 }
 export function readAmounts(input: string) {
