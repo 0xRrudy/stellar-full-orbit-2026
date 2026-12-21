@@ -113,10 +113,17 @@ The verifier uses committed operation events, excluding fee events and diagnosti
 
 ## Reproduction record
 
+The signed Testnet archives retain the local revision IDs recorded at collection time. The public branch uses the maintainer’s GitHub handle and no-reply address for the 38 local commits. Updating the author, committer and parent identifiers changed the commit IDs. Each corresponding commit preserves the source tree, message and timestamps. Both archives and their checksums are unchanged.
+
+| Run | Recorded revision | Public revision | Shared Git tree |
+| --- | --- | --- | --- |
+| First | `9508b3ba621b57f49b10dcf0e25819719df518ca` | `cebd872ddd2d6419b0494cdd0acb8f30020fb8c7` | `ef912b017424c2b9093ca18d3a112bcb2e0ed604` |
+| Repeat | `46ed3d9069c7695a49345b3e2b02b3403ae39e9e` | `3f9db0a9f0ed432b226780318435b2ee36943748` | `7ac6d3637f0b2d6a0cc48c42ea655526312a4d3c` |
+
+Check a public revision with `git rev-parse 'PUBLIC_REVISION^{tree}'`, substituting the commit ID from the table. Compare the resulting tree ID with the last column.
+
 | Item | Value |
 | --- | --- |
-| First collector revision | `9508b3ba621b57f49b10dcf0e25819719df518ca` |
-| Repeat collector revision | `46ed3d9069c7695a49345b3e2b02b3403ae39e9e` |
 | Baseline SHA-256 | `ed959c7ba87f077234c27d13e0da6650bf574e3617878c36712911f1290bff2b` |
 | FIFO SHA-256 | `c14f3a989a039b9453815375972e3d71595b9379051a74b2fdbe754bae051fb2` |
 | Dependencies | [Cargo.lock](../Cargo.lock) and [package-lock.json](../package-lock.json) |
