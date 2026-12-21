@@ -43,6 +43,38 @@ def review(browser, html, width, height):
         check_width()
 
     check_width()
+    find(".queueactions .caselaunch").click()
+    expect(find(".caseverdict h2")).to_have_text("100.03 DEMO late")
+    for idx, amount in enumerate(["200.05","100.03","0"]):
+        find(".casetoggle button").nth(idx).click()
+        expect(find(".caseverdict h2")).to_have_text(amount+" DEMO late")
+        expect(find(".caseverdict .verdict")).to_have_text("PASS" if idx==2 else "HOLD")
+        check_width()
+    find(".casecustom summary").click()
+    find(".casecustom .primary").click()
+    expect(find(".customresult")).to_contain_text("HOLD")
+    find(".casecustom button.out").first.click()
+    expect(find(".customresult")).to_have_count(0)
+    find(".casecustom .primary").click()
+    expect(find(".customresult")).to_contain_text("PASS")
+    check_width()
+    find(".casefields textarea").last.fill('{"private-test":broken}')
+    find(".casecustom .primary").click()
+    expect(find(".customresult")).to_contain_text("RECHECK")
+    assert "private-test" not in find(".customresult").inner_text()
+    if width==1440:
+        for i,path in enumerate(["action/index.mjs","fixtures/sdp/policy.json","fixtures/sdp/move.json"]):
+            with page.expect_download() as saved:
+                find(".caserun .caselinks button").nth(i).click()
+            data=saved.value.path().read_bytes()
+            if i==0:
+                assert data==Path(path).read_bytes()
+            else:
+                assert json.loads(data)==json.loads(Path(path).read_bytes())
+        with page.expect_download() as saved:
+            find(".caseverdict button").click()
+        assert "PayoutDiff · PASS" in saved.value.path().read_text()
+    find(".opencase .headline a").click()
     find(".guideopen").click()
     expect(find(".decisioncard h2")).to_have_text("90 DEMO late")
     expect(find(".walkbar.fifo strong")).to_have_text("0")
@@ -66,6 +98,10 @@ def review(browser, html, width, height):
     check_width()
     find(".walkbuttons .primary").click()
     expect(find(".verify [role=status]")).to_contain_text("No live check")
+    find(".savedcheck summary").click()
+    expect(find(".savedcheck strong")).to_contain_text("52 transactions · 29 calls · 20 credits")
+    check_width()
+    expect(find(".vstate")).to_contain_text("No live check")
     find(".walkbuttons .out").click()
     expect(find(".decisioncard h2")).to_have_text("70 DEMO late")
     find(".walkbuttons .primary").click()
@@ -258,6 +294,9 @@ def missing_horizon(browser, html):
     assert not hits
     page.locator(".verify button").click()
     expect(page.locator(".vstate")).to_contain_text("RECHECK")
+    page.locator(".savedcheck summary").click()
+    expect(page.locator(".savedcheck strong")).to_contain_text("Saved match")
+    expect(page.locator(".vstate")).to_contain_text("RECHECK")
     assert hits == ["https://horizon-testnet.stellar.org/"], hits
     expect(page.locator(".receipts tbody tr")).to_have_count(52)
     page.close()
@@ -364,7 +403,7 @@ def failure_modes(browser, html):
     page.set_content(html)
     assert "needs JavaScript" in page.locator("body").inner_text()
     page.close()
-    for case in ("corrupt", "no-wasm", "missing-lab"):
+    for case in ("corrupt", "no-wasm", "missing-lab","missing-saved"):
         page = offline_page(browser)
         page.set_default_timeout(5000)
         errors = []
@@ -375,6 +414,8 @@ def failure_modes(browser, html):
             page.evaluate("""mode => {
               const real = window.fetch;
               window.fetch = async (url, options) => {
+                if (mode === "missing-saved" && url === window.files["horizon.json"])
+                  return new Response("null");
                 if (mode === "missing-lab" && url === window.files["lab.json"])
                   return new Response("", {status:404});
                 const response = await real(url, options);
@@ -406,6 +447,10 @@ def failure_modes(browser, html):
                 expect(page.locator("button.labrow")).to_have_count(3)
             page.locator('nav a[href="#evidence"]').click()
             expect(page.locator(".receipts tbody tr")).to_have_count(52)
+            if case=="missing-saved":
+                page.locator(".savedcheck summary").click()
+                expect(page.locator(".savedcheck strong")).to_contain_text("RECHECK")
+                expect(page.locator(".vstate")).to_contain_text("No live check")
         page.close()
         assert not errors, errors
     print("Corrupt report, disabled scripts or WebAssembly and missing optional examples handled")

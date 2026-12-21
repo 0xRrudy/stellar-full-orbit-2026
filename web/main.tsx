@@ -1,3 +1,4 @@
+import { OpenCase } from "./OpenCase";
 import { isStop, Walkthrough } from "./Walkthrough";
 import { PolicyLab } from "./PolicyLab";
 import { file, pages, Simulation } from "./common";
@@ -15,6 +16,7 @@ import mark from "./mark.svg?inline";
 function App({ data }: { data: Report }) {
   const current = () => {
     const route = location.hash.slice(1);
+    if (route === "case") return "case" as const;
     return isStop(route)
       ? route
       : (pages.find(([v]) => v === route)?.[0] ?? "fifo");
@@ -56,11 +58,12 @@ function App({ data }: { data: Report }) {
             <Orbit />
             {page === "policy" || page === "review/try"
               ? "Browser WASM"
-              : page === "lab"
+              : page === "lab" || page === "case"
                 ? "Local Soroban host"
                 : "Stellar Testnet"}
           </div>
-          {page === "lab" ||
+          {page === "case" ||
+          page === "lab" ||
           page === "policy" ||
           page === "review/try" ||
           page === "preflight" ? (
@@ -152,11 +155,22 @@ function App({ data }: { data: Report }) {
         </div>
       </nav>
       <main className="wrap">
-        {(["policy", "preflight", "lab", "review", "review/try"] as const).map(
+        {(
+          [
+            "case",
+            "policy",
+            "preflight",
+            "lab",
+            "review",
+            "review/try",
+          ] as const
+        ).map(
           (id) =>
             visited.has(id) && (
               <Activity key={id} mode={page === id ? "visible" : "hidden"}>
-                {id === "policy" ? (
+                {id === "case" ? (
+                  <OpenCase />
+                ) : id === "policy" ? (
                   <Simulation>
                     <PolicyLab />
                   </Simulation>
@@ -175,6 +189,7 @@ function App({ data }: { data: Report }) {
         {page === "review/check" && <Walkthrough data={data} stop={page} />}
         {page === "evidence" && <Evidence data={data} />}
         {!isStop(page) &&
+          page !== "case" &&
           page !== "policy" &&
           page !== "lab" &&
           page !== "preflight" &&

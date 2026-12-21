@@ -4,9 +4,20 @@
 
 PayoutDiff helps engineers review changes to Soroban withdrawal queues and grant or payroll schedulers. Declare a deadline and compare each claim before and after the change. Trace a late payment back to its Testnet receipt, try a different retry policy and check whether everyone gets paid once after recovery.
 
-**[Read the review](docs/review.md) · [Open the Testnet references](#check-the-testnet-evidence) · [Compare your own compatible build](#compare-two-local-builds)**
+**[Release review](docs/review.md) · [GitHub Action](docs/action.md) · [Open-source case](docs/open-source.md) · [Testnet evidence](#check-the-testnet-evidence) · [Compare builds](#compare-two-local-builds)**
 
 ## How to run
+
+**Fastest check** · With Node.js 24, run the GitHub Action entry directly. Each command reads two files. No package installation or network access is required.
+
+```sh
+node action/index.mjs fixtures/sdp/policy.json fixtures/sdp/move.json
+# PASS · two eligible claims on time, 100.01 reserved · exit 0
+node action/index.mjs fixtures/sdp/policy.json fixtures/sdp/retry.json
+# HOLD · row 3 is late by 100.03 · intentional exit 1
+```
+
+### Full Testnet replay
 
 Use **Node.js 24** with npm in the repository root. No wallet, API key, environment variables or Rust installation are needed for the recorded demo.
 
@@ -27,6 +38,24 @@ For the interactive dashboard, run `npm run dev`, open the printed URL and choos
 3. **Verify** · Open the FIFO receipts or select **Check 11 calls** for a read-only Horizon comparison. For the full records and the different scope of each check, see [Testnet evidence](#check-the-testnet-evidence).
 
 ![The cutoff shows 90 paid in the baseline and smaller batch while FIFO pays zero](docs/guide.png)
+
+## What one extra retry costs
+
+Select **Open-source case** or open `#case` on the dashboard. A public [Stellar Disbursement Platform test](https://github.com/stellar/stellar-disbursement-platform-backend/blob/3388d1b50da7eb416e6f79e5d7d8bd432d641788/internal/data/disbursement_instructions_test.go#L43-L95) supplies the three amounts. We run our own dispatchers against [Stellar’s unmodified Merkle distribution contract](third_party/stellar/README.md) on a local Soroban host. Row 1 is temporarily unable to receive 100.01 DEMO. The clock counts three attempts here, including refusals.
+
+| Trace | Order | Eligible DEMO late | Release |
+| --- | --- | ---: | --- |
+| Continuous retry | 1 → 1 → 1 | 200.05 | HOLD |
+| One extra retry | 1 → 1 → 2 | 100.03 | HOLD |
+| Move on immediately | 1 → 2 → 3 | 0 | PASS |
+
+All three paths settle 300.06 after repair and pay zero on repeat. These are local experiments with synthetic recipients. They make no claims about the behavior of SDP itself.
+
+![One retry delays row 3 on the same unmodified Stellar example](docs/case.png)
+
+- [Reproduce seven local trials](docs/open-source.md) with `npm run case` after installing the [build prerequisites](#compare-two-local-builds). The host checks transfer events, reserve, claim state and recovery.
+- [Use the GitHub Action](docs/action.md) with a reviewer-owned policy and credit trace from your test. [A consumer workflow](examples/consumer.yml) keeps the policy on the PR base. The standalone action reads observations and never executes a candidate contract.
+- **Check your own test data** in the dashboard. Paste a synthetic policy and a candidate trace. Download the Markdown summary or the same Node.js entry used by CI.
 
 ### Why a release reviewer would check this
 
@@ -156,12 +185,15 @@ The [first archive](evidence/archive.json) covers ledgers 6259785–6259798 on D
 | Command after installation | What a successful check covers |
 | --- | --- |
 | `npm run demo` | Offline checksum, source signatures and consistency of archived events, balances, storage and claims. Independent inclusion requires a live lookup. |
+| `npm run verify:offline` | Both signed XDR archives plus the [saved Horizon fields](evidence/horizon.json) for 104 distinct transactions, 58 payout calls and 40 credits. Rechecks checksums, XDR and every saved receipt and payout effect. |
 | `npm run verify` | [Testnet RPC](https://developers.stellar.org/docs/data/apis/rpc/api-reference/methods/getTransaction) inclusion, envelope, result and ledger metadata. Excludes node-local diagnostic events. History is typically about seven days. |
 | `npm run verify:horizon` | [Horizon](https://developers.stellar.org/docs/data/apis/horizon/api-reference/retrieve-a-transaction) transaction identity, ledger, timestamp, success, envelope and result for 52 transactions. Also checks [effects](https://developers.stellar.org/docs/data/apis/horizon/api-reference/retrieve-a-transactions-effects) for 29 calls, matching each credit and contract debit. Soroban storage is outside this check. |
 
-Append `-- evidence/repeat` to any command for the second archive. Both live commands are read-only. Missing or conflicting evidence gives **RECHECK** and exit 2. An unavailable RPC check stays incomplete even if Horizon matches. Testnet resets and retention policies can make either source unavailable.
+Append `-- evidence/repeat` to `demo`, `verify` or `verify:horizon` for the second archive. `verify:offline` checks both together. Both live commands are read-only. Missing or conflicting evidence gives **RECHECK** and exit 2. An unavailable RPC check stays incomplete even if Horizon matches. Testnet resets and retention policies can make either source unavailable.
 
-The browser’s optional check selects the first baseline call, all six FIFO calls, and four smaller-batch calls. It requests public hashes from Testnet Horizon and compares them with the bundled report and recordings. Uploaded CSV, schedules and local results stay on the device. The full CLI checks decode and validate the archive first.
+**After a Testnet reset** · `npm run verify:offline` needs no live endpoint after installation. The browser can **Replay 52 saved receipts offline** for the selected archive. The dated Horizon projections contain the fields used in each comparison, including empty effects lists. Checksums detect local file changes. A saved copy cannot establish independent chain inclusion. Use `npm run capture:horizon` for a new read-only comparison of both archives while available. Results go into a new `.local` folder. The committed copies stay intact.
+
+The browser’s optional live check selects the first baseline call, all six FIFO calls, and four smaller-batch calls. It requests public hashes from Testnet Horizon and compares them with the bundled report and recordings. Uploaded CSV, schedules and local results stay on the device. The full CLI checks decode and validate the archive first.
 
 ## Compare archived Testnet cases
 

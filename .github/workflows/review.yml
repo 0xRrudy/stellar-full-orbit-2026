@@ -94,9 +94,23 @@ jobs:
           npm run merkle
           npm run payroll
           npm run prove
-          npm run case
           npm run benchmark
           cat .local/payroll-*/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Record fresh credits from the Stellar example
+        id: host
+        shell: bash
+        run: |
+          npm run case
+          runs=(.local/sdp-*)
+          test "${#runs[@]}" -eq 1
+          test -f "${runs[0]}/move.json"
+          echo "folder=${runs[0]}" >> "$GITHUB_OUTPUT"
+      - name: Review the repaired dispatcher's fresh trace
+        uses: ./
+        with:
+          policy: fixtures/sdp/policy.json
+          trace: ${{ steps.host.outputs.folder }}/move.json
 
   consumer:
     runs-on: ubuntu-latest

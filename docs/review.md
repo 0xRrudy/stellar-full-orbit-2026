@@ -33,8 +33,13 @@ npm run compare -- evidence baseline fifo
 npm run compare -- evidence baseline atomic
 ```
 
-For the independent second recording, run `npm run demo -- evidence/repeat`. For external confirmation, use [the checks and their limits](../README.md#choose-a-verification-method). Across both recordings on December 21, 2026 UTC, our read-only RPC queries matched 104 transactions. A separate Horizon run matched the same envelopes and results and checked 58 sets of payout effects with 40 credits. These are dated observations. Network retention can change.
+For a full offline replay of the two signed XDR archives and their saved Horizon checks, run `npm run verify:offline`. For the independent second recording alone, run `npm run demo -- evidence/repeat`. For external confirmation, use [the checks and their limits](../README.md#choose-a-verification-method). Across both recordings on December 21, 2026 UTC, our read-only RPC queries matched 104 transactions. A separate Horizon run matched the same envelopes and results and checked 58 sets of payout effects with 40 credits. These are dated observations. Network retention can change.
 
 ## Try to change the result
 
 Open **60-second review → Try a fix** in the dashboard. This switches from the recorded queue to a browser scheduler. Four attempts now **include refusals**. Change the blocked recipient, change the immediate retries or [rerun a different CSV](experiment.md#second-row-experiment). Use `npm run prove` with the [build tools](../README.md#compare-two-local-builds) for the worst single refusal against the unchanged Stellar example on a local Soroban host.
+
+
+## Apply the rule to a different distributor
+
+Open **Open-source case** to [compare two callers on the same Stellar example](open-source.md). This time the budget counts three attempts. An extra retry delays the final claim by 100.03 DEMO. Switch to **Move on** and use the [standalone GitHub Action](action.md) to check the trace with the original policy.

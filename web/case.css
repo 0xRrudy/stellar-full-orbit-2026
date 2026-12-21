@@ -1,0 +1,341 @@
+.opencase {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.casegrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.opencase .card {
+  padding: 24px 26px;
+}
+.casetoggle,
+.caseattempts,
+.casefields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.casetoggle {
+  padding: 4px;
+  background: #edf2f6;
+  border-radius: 10px;
+  gap: 4px;
+  margin: 16px 0 20px;
+}
+.casetoggle button {
+  padding: 9px 2px;
+  font-size: 13px;
+  justify-content: center;
+  color: var(--sub);
+  font-weight: 600;
+  border-radius: 7px;
+}
+.casetoggle button:hover {
+  color: var(--link);
+}
+.casetoggle button[aria-pressed="true"] {
+  color: var(--dark);
+  background: white;
+  box-shadow: 0 1px 4px #18365426;
+}
+.caseattempts > div {
+  padding: 13px 16px;
+  border-radius: 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border: 1px solid;
+  gap: 1px;
+}
+.caseattempts .refused {
+  background: #fff6ef;
+  border-color: #f8d7c4;
+  color: #a7401d;
+}
+.caseattempts .sent {
+  background: #ebf8f4;
+  border-color: #c8eadf;
+  color: #076958;
+}
+.caseattempts small {
+  font-size: 12px;
+  font-weight: 540;
+}
+.caseattempts strong {
+  font-size: 20px;
+  letter-spacing: -0.5px;
+}
+.caseattempts span {
+  font-size: 13px;
+  font-weight: 570;
+}
+.casetable {
+  margin-top: 16px;
+  font-size: 13px;
+}
+.casetable > div {
+  display: grid;
+  grid-template-columns: 0.8fr 1fr 1.1fr 1.2fr;
+  text-align: right;
+  padding: 9px 2px;
+  align-items: center;
+  gap: 4px;
+}
+.casetable > div:not(:first-child) {
+  border-top: 1px solid var(--line);
+  font-weight: 560;
+}
+.casetable > div:first-child {
+  color: var(--sub);
+  font-size: 12px;
+}
+.casetable > div > *:first-child {
+  text-align: left;
+}
+.caseverdict.card {
+  background: #102741;
+  border-color: #102741;
+  color: white;
+  display: flex;
+  flex-direction: column;
+}
+.caseverdict > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #c8d9ed;
+  flex-wrap: wrap;
+}
+.caseverdict h2 {
+  font-size: clamp(28px, 3.3vw, 50px);
+  letter-spacing: -1.8px;
+  line-height: 1.15;
+  margin: 22px 0 6px;
+}
+.caseverdict h2 small {
+  font-size: 16px;
+  letter-spacing: -0.3px;
+  font-weight: 550;
+  color: #deebf6;
+}
+.caseverdict p {
+  color: #d6e1ee;
+  min-height: 4.75em;
+}
+.caseverdict dl {
+  margin: 18px 0;
+}
+.caseverdict dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #ffffff26;
+  padding: 11px 0;
+  gap: 8px;
+  font-size: 13px;
+}
+.caseverdict dt {
+  color: #d6e1ee;
+}
+.caseverdict dd {
+  margin: 0;
+  font-weight: 640;
+}
+.caseverdict .out {
+  color: #82edd6;
+  margin-top: auto;
+  width: fit-content;
+}
+.caserun,
+.casecustom {
+  margin-top: 16px;
+}
+.casetitle,
+.casecommand,
+.caselinks,
+.caselinks span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.caselinks {
+  flex-wrap: wrap;
+  gap: 12px 22px;
+}
+.casecommand,
+.opencase pre {
+  background: #eef3f8;
+  border-radius: 8px;
+  padding: 11px 15px;
+  justify-content: space-between;
+  font-size: 13px;
+  margin: 14px 0;
+}
+.casecommand code,
+.opencase pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-variant-ligatures: none;
+}
+.opencase p,
+.caselinks {
+  font-size: 13px;
+}
+.opencase .out {
+  font-size: 13px;
+  font-weight: 600;
+}
+.opencase details summary {
+  font-size: 13px;
+  color: var(--link);
+  font-weight: 600;
+  cursor: pointer;
+}
+.caserun details {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.casefields {
+  grid-template-columns: 1fr 1fr;
+  margin: 18px 0;
+}
+.casefields label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.casefields textarea {
+  display: block;
+  resize: vertical;
+  border: 1px solid #bbc9d8;
+  border-radius: 8px;
+  width: 100%;
+  height: 220px;
+  padding: 10px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--dark);
+}
+.casesources {
+  margin: 24px 2px;
+}
+.casesources .caselinks {
+  margin-top: 9px;
+  color: var(--sub);
+}
+.caselaunch {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--link);
+  font-weight: 610;
+}
+.caselaunch:hover {
+  text-decoration: underline;
+}
+@media (max-width: 1150px) {
+  .queueactions.withcase {
+    flex-direction: column;
+    align-items: flex-end;
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 900px) {
+  .queueactions.withcase {
+    flex-direction: row;
+    align-items: center;
+  }
+  .casegrid {
+    grid-template-columns: 1fr;
+  }
+  .caseverdict p {
+    min-height: 0;
+  }
+}
+@media (max-width: 560px) {
+  .opencase .card {
+    padding: 16px;
+  }
+  .casefields {
+    grid-template-columns: 1fr;
+  }
+  .caseattempts {
+    gap: 5px;
+  }
+  .caseattempts > div {
+    padding: 8px 6px;
+  }
+  .caseattempts strong {
+    font-size: 16px;
+  }
+  .caseattempts span,
+  .caseattempts small,
+  .casetable > div:first-child {
+    font-size: 11px;
+  }
+  .casetable {
+    font-size: 12px;
+  }
+  .casetoggle button {
+    font-size: 11px;
+  }
+  .casecommand,
+  .opencase pre {
+    font-size: 12px;
+    padding: 10px;
+  }
+  .casegrid {
+    gap: 12px;
+  }
+  .caselinks {
+    gap: 10px 14px;
+  }
+}
+
+.casestatus {
+  display: none;
+}
+@media (min-width: 1151px) {
+  .queueactions.withcase {
+    display: grid;
+    grid-template-columns: auto auto;
+    flex: 0 0 auto;
+    align-self: center;
+  }
+  .withcase .caselaunch {
+    grid-column: 1/-1;
+    justify-self: end;
+  }
+}
+@media (max-width: 900px) {
+  .casestatus {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    margin: 0 0 13px;
+    padding: 8px;
+    border-radius: 6px;
+    font-weight: 650;
+    font-size: 13px;
+  }
+}
+@media (max-width: 520px) {
+  .opencase .kicker {
+    column-gap: 4px;
+    row-gap: 6px;
+  }
+  .opencase .kicker > span:last-child {
+    flex-basis: 100%;
+  }
+  .walkbuttons a.caselaunch {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: center;
+    padding: 8px;
+  }
+}

@@ -7,7 +7,13 @@ import { referenceExamples } from "./reference.js";
 import assert from "node:assert/strict";
 import { reverseQueue } from "./matrix.js";
 import { sample, checkHost } from "./experiment.js";
-import { readFileSync, copyFileSync, mkdirSync, writeFileSync } from "node:fs";
+import {
+  readFileSync,
+  copyFileSync,
+  mkdirSync,
+  writeFileSync,
+  existsSync,
+} from "node:fs";
 import { join } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 import { isDeepStrictEqual } from "node:util";
@@ -257,6 +263,9 @@ async function main() {
     );
     for (const file of ["archive.json", "SHA256SUMS"])
       copyFileSync(join(dir, file), join("public", file));
+    const saved = join(dir, "horizon.json");
+    if (existsSync(saved)) copyFileSync(saved, "public/horizon.json");
+    else writeFileSync("public/horizon.json", "null");
     writeFileSync("public/report.json", JSON.stringify(demo, null, 2));
     writeFileSync(
       "public/summary.md",

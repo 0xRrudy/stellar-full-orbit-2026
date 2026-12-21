@@ -305,6 +305,11 @@ export function Walkthrough({ data, stop }: { data: Data; stop: Stop }) {
           <ArrowLeft size={14} />
           {index ? "Back" : "Full report"}
         </a>
+        {index === 2 && (
+          <a className="caselaunch" href="#case">
+            Open-source case
+          </a>
+        )}
         <a className="primary" href={next ? "#" + next[0] : "#evidence"}>
           {next ? next[1] : "All receipts"}
           <ArrowRight />

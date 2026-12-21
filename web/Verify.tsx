@@ -1,3 +1,4 @@
+import { archivedTransactions, verifySaved } from "../engine/saved-horizon";
 import { useEffect, useRef, useState } from "react";
 import { Globe2, ArrowUpRight, Square } from "lucide-react";
 import type { Report } from "../engine/evidence";
@@ -30,6 +31,64 @@ export function HorizonLink({
     >
       {label ?? (effects ? "Transfers" : "Horizon")} <ArrowUpRight size={13} />
     </a>
+  );
+}
+
+function SavedCheck({ data }: { data: Report }) {
+  const [result, display] = useState("");
+  const running = useRef(false);
+  const replay = async () => {
+    if (running.current) return;
+    running.current = true;
+    display("Checking the saved files…");
+    try {
+      const [archive, snapshot] = await Promise.all(
+        ["archive.json", "horizon.json"].map(async (path) => {
+          const response = await fetch(file(path));
+          if (!response.ok) throw Error();
+          return response.json();
+        }),
+      );
+      const match = await verifySaved(
+        data,
+        archivedTransactions(archive),
+        snapshot,
+      );
+      display(
+        "Saved match · " +
+          match.checked +
+          " transactions · " +
+          match.calls +
+          " calls · " +
+          match.credits +
+          " credits · captured " +
+          snapshot.checkedAt.slice(0, 10) +
+          " UTC",
+      );
+    } catch {
+      display(
+        "RECHECK · The saved files are missing or disagree. Open the original archive.",
+      );
+    } finally {
+      running.current = false;
+    }
+  };
+  return (
+    <details
+      className="savedcheck"
+      onToggle={(e) => {
+        if (e.currentTarget.open) void replay();
+      }}
+    >
+      <summary>Replay {data.count} saved receipts offline</summary>
+      <strong aria-live="polite">{result}</strong>
+      <p>
+        This compares saved Horizon responses to the archive and report. It
+        cannot establish current network inclusion. Run{" "}
+        <code>npm run verify:offline</code> for both archives, including
+        signature and ledger checks.
+      </p>
+    </details>
   );
 }
 
@@ -128,6 +187,7 @@ export function Verify({ data }: { data: Report }) {
         <i />
         {check.text}
       </div>
+      <SavedCheck data={data} />
       <details>
         <summary>What does this verify?</summary>
         <p>

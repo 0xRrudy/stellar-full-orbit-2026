@@ -15,6 +15,7 @@ import {
   CirclePause,
   Clock3,
   PlayCircle,
+  GitPullRequest,
   Coins,
   Info,
   ShieldCheck,
@@ -121,7 +122,14 @@ export function Panel({
           <h1>{heading}</h1>
           <p>{subtitle}</p>
         </div>
-        <div className="queueactions">
+        <div
+          className={id === "fifo" ? "queueactions withcase" : "queueactions"}
+        >
+          {id === "fifo" && (
+            <a className="caselaunch" href="#case">
+              <GitPullRequest size={16} /> Open-source case
+            </a>
+          )}
           {id === "fifo" && (
             <a className="guideopen" href="#review">
               <PlayCircle size={16} />

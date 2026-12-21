@@ -1,5 +1,7 @@
 # Reviewing a queue change
 
+For a test that already records one destination per attempt, use the [GitHub Action](action.md) with a separate policy and trace. The build comparison below directly exercises compatible WASM contracts.
+
 ## Start with the local review
 
 The release owner defines a policy before comparing revisions. Suppose a payroll queue must settle every eligible claim within three processing calls, while the second recipient is temporarily unauthorized. Put this array in `payroll.json`.
