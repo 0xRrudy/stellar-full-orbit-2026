@@ -4,6 +4,11 @@ permissions:
   contents: read
 jobs:
   checks:
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      site: ${{ steps.site.outputs.enabled }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -31,6 +36,7 @@ jobs:
           npm run demo -- evidence/repeat
           npm run preflight
           npm run portable
+          python3 scripts/package-demo.py --check
       - name: Confirm pass, hold and recheck exit codes
         run: |
           npm run compare -- evidence baseline split
@@ -41,6 +47,60 @@ jobs:
           npm run compare -- evidence baseline atomic || status=$?
           test "$status" -eq 2
           cat public/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check for an enabled Pages site
+        id: site
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          code=$(curl -sS --retry 2 -w '%{http_code}' -o "$RUNNER_TEMP/pages.json" \
+            -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pages")
+          case "$code" in
+            200)
+              if jq -e '.build_type == "workflow"' "$RUNNER_TEMP/pages.json" >/dev/null; then
+                echo 'enabled=true' >> "$GITHUB_OUTPUT"
+              else
+                echo 'Pages uses a different source. Skipping site deployment.' >> "$GITHUB_STEP_SUMMARY"
+              fi ;;
+            403|404)
+              echo 'Pages unavailable. The verified offline demo is in downloads/PayoutDiff.zip.' >> "$GITHUB_STEP_SUMMARY" ;;
+            *) echo "Pages configuration lookup returned HTTP $code" >&2; exit 1 ;;
+          esac
+      - name: Package the tested static site
+        if: steps.site.outputs.enabled == 'true'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+
+  publish:
+    needs: [checks, consumer, local-host]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.checks.outputs.site == 'true'
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - name: Skip a superseded main commit
+        id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Deploy the reviewed dashboard
+        id: deployment
+        if: steps.tip.outputs.current == 'true'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   payout-diff:
     if: github.event_name == 'pull_request'
@@ -110,7 +170,30 @@ jobs:
         uses: ./
         with:
           policy: fixtures/sdp/policy.json
+          baseline: ${{ steps.host.outputs.folder }}/retry.json
           trace: ${{ steps.host.outputs.folder }}/move.json
+      - name: Check equal totals on fresh host transfers
+        id: swap
+        continue-on-error: true
+        uses: ./
+        with:
+          policy: fixtures/equal/policy.json
+          baseline: ${{ steps.host.outputs.folder }}/equal-base.json
+          trace: ${{ steps.host.outputs.folder }}/equal-change.json
+      - name: Check the repair against the same baseline
+        id: repair
+        uses: ./
+        with:
+          policy: fixtures/equal/policy.json
+          baseline: ${{ steps.host.outputs.folder }}/equal-base.json
+          trace: ${{ steps.host.outputs.folder }}/equal-fix.json
+      - name: Confirm the recipient swap and the repair
+        env:
+          CHANGE: ${{ steps.swap.outcome }}-${{ steps.swap.outputs.decision }}-${{ steps.swap.outputs.new-late-units }}-${{ steps.swap.outputs.first-change }}
+          REPAIR: ${{ steps.repair.outputs.decision }}-${{ steps.repair.outputs.no-longer-late-count }}-${{ steps.repair.outputs.first-change }}
+        run: |
+          test "$CHANGE" = failure-hold-450000000-3
+          test "$REPAIR" = pass-1-2
 
   consumer:
     runs-on: ubuntu-latest
