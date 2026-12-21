@@ -1,32 +1,42 @@
 # PayoutDiff
 
-**Who would wait longer if we shipped this Soroban payout change?**
+**Four successful calls. Three eligible recipients still waiting for 90 DEMO.**
 
-Four successful transactions. Zero payouts. A release reviewer checking transaction status or total funds alone could approve a change that makes three eligible recipients wait. PayoutDiff checks each claim against a declared processing deadline, then checks recovery and retries separately.
+PayoutDiff helps engineers review changes to Soroban withdrawal queues and grant or payroll schedulers. Declare a deadline and compare each claim before and after the change. Trace a late payment back to its Testnet receipt, try a different retry policy and check whether everyone gets paid once after recovery.
 
-Built for engineers reviewing Stellar withdrawal queues, payroll and grant disbursements. An operator can check a batch of Testnet trustlines before a payout. A reviewer can then find the single refusal that would delay the largest eligible amount and try a fix on the same contract. The included Testnet experiment uses fictional recipients and an isolated issued asset called DEMO.
+**[Read the review](docs/review.md) · [Open the Testnet references](#check-the-testnet-evidence) · [Compare your own compatible build](#compare-two-local-builds)**
 
 ## How to run
 
 Use **Node.js 24** with npm in the repository root. No wallet, API key, environment variables or Rust installation are needed for the recorded demo.
 
 ```sh
-npm ci
-npm run demo
+npm ci && npm run demo
 ```
 
 **Expected result** · The demo succeeds and puts the FIFO change on hold. It verifies 52 archived Testnet transactions, checks five queue outcomes, replays 44 local pairs and compares three distribution sizes. It also finds the largest delay caused by one refusal and checks the recorded local repair. No network calls after installation.
 
-For the dashboard, run `npm run dev` and open the printed URL. For a standalone copy, run `npm run portable` and open `dist/PayoutDiff.html`.
+For the interactive dashboard, run `npm run dev`, open the printed URL and choose **60-second review**. For a standalone copy, run `npm run portable` and open `dist/PayoutDiff.html`. The dashboard makes external requests only when you open external links or start a Horizon check.
 
 ## Try the release decision in one minute
 
-1. In **Queue regression**, inspect claim C. It received 30 DEMO after recovery. Four [successful Testnet calls](#check-the-testnet-evidence) had already missed the deadline.
-2. Choose **Preflight → All ready**. Every recipient in this second example could receive DEMO. Three of the four possible single refusals would delay someone else under continuous retry.
-3. Select **Block A**. Switch between **Always retry**, **One retry** and **Move on**. The amount late changes from **90 → 40 → 0 DEMO**. The same four attempts are available in every case. A stays owed 10.
-4. Select **Host record** to download the local contract measurement. With [build prerequisites](#compare-two-local-builds) installed, `npm run prove` identifies the worst row and runs the comparison on the unmodified Stellar Merkle distribution example.
+1. **Compare payouts** · In the recorded Testnet queue, choose **Call 1**, **4 · cutoff**, then **Repair**. Both FIFO and the smaller batch start at zero. Only the smaller batch pays B, C and D by call four. Both end at 100 DEMO. The release decision stays **HOLD**.
+2. **Try a fix** · This separate browser simulation starts with four ready recipients. Block A and switch between **Always retry**, **One retry** and **Move on**. The amount late falls from **90 → 40 → 0 DEMO**. All three policies have four attempts, including refusals. A stays owed 10. Block B to see a different delay.
+3. **Verify** · Open the FIFO receipts or select **Check 11 calls** for a read-only Horizon comparison. For the full records and the different scope of each check, see [Testnet evidence](#check-the-testnet-evidence).
 
-![A hypothetical refusal leaves three eligible claims late. The original trustline snapshot remains visible.](docs/preflight.png)
+![The cutoff shows 90 paid in the baseline and smaller batch while FIFO pays zero](docs/guide.png)
+
+### Why a release reviewer would check this
+
+[Agama's published fix](https://github.com/agamafinance/agama-soroban/pull/10) describes a withdrawal queue stalled by an undeliverable payment. A [follow-up testing note](https://github.com/agamafinance/agama-soroban/pull/25) explains why a permissive mock token could miss that path. The [Stellar Disbursement Platform](https://github.com/stellar/stellar-disbursement-platform-backend/blob/3388d1b50da7eb416e6f79e5d7d8bd432d641788/README.md#L444-L453) documents payment retries. These are examples of engineering problems and existing approaches. We have no integration or adoption data from those projects.
+
+PayoutDiff connects that question to a release decision. It shows exactly which **other** claims would miss the same cutoff, checks that a smaller batch can still pass and tests repayment of the original obligation. Use this rule only when the claims can settle independently.
+
+### Inspect the inputs and rerun the fix
+
+Open **Preflight → All ready** to see the recorded Testnet trustlines. Three of four possible single refusals would delay someone else under continuous retry. With the [build prerequisites](#compare-two-local-builds), `npm run prove` selects the worst case and compares continuous retry with moving on against Stellar’s unchanged Merkle distribution example on a local host.
+
+![A hypothetical refusal leaves three eligible claims late](docs/preflight.png)
 
 | Question | Command after installation | Evidence |
 | --- | --- | --- |
@@ -59,7 +69,9 @@ Every run finished with 100 DEMO paid and zero extra on retry. The 90 DEMO repre
 
 **Try a policy** runs a Rust scheduler in browser WebAssembly. Block A, set **Extra retries** to 1 and keep four attempts. D misses 40 DEMO. Set retries to 0 and all three eligible claims meet the same deadline. Download the plan and run it against the actual upstream contract in a local Soroban host. [Follow the walkthrough](docs/experiment.md) for CSV inputs, retry settings, verification and limits. An optional [offline review exercise](docs/pilot.html) tests four decisions.
 
-![Changing a retry policy in the offline scheduler](docs/policy.png)
+**Try a different file** · Load [second-row.csv](fixtures/second-row.csv) with **Try a policy**, set **Blocked rows** to 2, keep four attempts and set one extra retry. The import takes amounts only and initially blocks row 1. The **Try decimal amounts** shortcut loads the second-row case directly. The change avoids 21.25 DEMO of delay. D still waits for 61.25, and B’s 5 remains reserved. [Reproduce all three policies](docs/experiment.md#second-row-experiment).
+
+![One retry with B blocked leaves D waiting for 61.25 DEMO](docs/policy.png)
 
 With the build prerequisites below, `npm run experiment -- --plan plan.json` checks a downloaded plan. `npm run benchmark` compares one distribution each at 10, 100 and 1,000 recipients. With the first row blocked and one attempt per recipient, moving on paid 999 eligible recipients on time in the largest local example. This experiment uses many separate claim calls.
 
@@ -137,7 +149,17 @@ The [first archive](evidence/archive.json) covers ledgers 6259785–6259798 on D
 | Fourth call | [FIFO still held 100](https://stellar.expert/explorer/testnet/tx/d76df1a6b822aeec34e6102627afe0030db9ff920628d94eff86f089a27baf22) · [Smaller batch paid D](https://stellar.expert/explorer/testnet/tx/472630ccf59d705516af996daaf50dc1de4b5a66f4efa7771afc8e8658852b3f) |
 | Recovery | [Issuer restored A](https://stellar.expert/explorer/testnet/tx/4b1bcf6ff16253f6fad4cf7755fbeeaee18b63b2b71ffd8669514c3d23acace8) · [FIFO paid 100](https://stellar.expert/explorer/testnet/tx/bdbfb34b947680b882aeef58bb2c09a14e568bc6878246f6c933cd7e08062e9b) · [Retry paid zero](https://stellar.expert/explorer/testnet/tx/71924c697c52895a0df0de0a2f9f75f5a24dfaeea5b61ba290f76a6f9ab59b7a) |
 
-`npm run verify` queries the public Testnet RPC. `npm run verify -- evidence/repeat` checks the second archive. RPC history expires and Testnet resets can remove records. An unavailable transaction yields **RECHECK**. The archived demo remains usable. Offline checks establish consistency and source signatures. Only the live lookup corroborates inclusion independently.
+### Choose a verification method
+
+| Command after installation | What a successful check covers |
+| --- | --- |
+| `npm run demo` | Offline checksum, source signatures and consistency of archived events, balances, storage and claims. Independent inclusion requires a live lookup. |
+| `npm run verify` | [Testnet RPC](https://developers.stellar.org/docs/data/apis/rpc/api-reference/methods/getTransaction) inclusion, envelope, result and ledger metadata. Excludes node-local diagnostic events. History is typically about seven days. |
+| `npm run verify:horizon` | [Horizon](https://developers.stellar.org/docs/data/apis/horizon/api-reference/retrieve-a-transaction) transaction identity, ledger, timestamp, success, envelope and result for 52 transactions. Also checks [effects](https://developers.stellar.org/docs/data/apis/horizon/api-reference/retrieve-a-transactions-effects) for 29 calls, matching each credit and contract debit. Soroban storage is outside this check. |
+
+Append `-- evidence/repeat` to any command for the second archive. Both live commands are read-only. Missing or conflicting evidence gives **RECHECK** and exit 2. An unavailable RPC check stays incomplete even if Horizon matches. Testnet resets and retention policies can make either source unavailable.
+
+The browser’s optional check selects the first baseline call, all six FIFO calls, and four smaller-batch calls. It requests public hashes from Testnet Horizon and compares them with the bundled report and recordings. Uploaded CSV, schedules and local results stay on the device. The full CLI checks decode and validate the archive first.
 
 ## Compare archived Testnet cases
 

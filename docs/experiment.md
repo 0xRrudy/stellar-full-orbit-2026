@@ -83,3 +83,23 @@ The original deadline still matters even after everyone receives the full amount
 Build the portable report with `npm run portable`. With Python 3 and Playwright installed, use `python3 test/browser_smoke.py` with a compatible Chromium browser. Set `CHROMIUM_PATH` if you use a system installation. The test loads the HTML contents with networking disabled, checks six viewport sizes and grades synthetic answers to the exercise.
 
 For an independent review, open [the exercise](pilot.html) beside `dist/PayoutDiff.html`. The four tasks cover the release decision, a control, a dispatcher change and a new retry plan. The participant can download their answers, elapsed time and optional feedback. The page has no upload step. Obtain consent before collecting feedback or quoting anyone. Automated checks provide no evidence of independent adoption.
+
+## Second-row experiment
+
+Use [second-row.csv](../fixtures/second-row.csv). A, B, C and D are owed 12.50, 5, 21.25 and 61.25 DEMO. Only B is blocked. When importing a CSV, set **Blocked rows** to 2 after opening the file. Use four attempts. As a shortcut, **Try decimal amounts** starts this experiment with one extra retry.
+
+| Policy | Attempts | Eligible amount late | Delay avoided | Held, including B | Exit |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Always retry | A B B B | 82.50 | 0 | 87.50 | 1 |
+| One extra retry | A B B C | 61.25 | 21.25 | 66.25 | 1 |
+| Move on | A B C D | 0 | 82.50 | 5 | 0 |
+
+Run each command separately with the [local build prerequisites](../README.md#compare-two-local-builds). The first two holds intentionally return 1. The final run must pass with no eligible amounts late, and B must still be able to settle.
+
+```sh
+npm run experiment -- fixtures/second-row.csv --blocked 2 --attempts 4 --retries always
+npm run experiment -- fixtures/second-row.csv --blocked 2 --attempts 4 --retries 1
+npm run experiment -- fixtures/second-row.csv --blocked 2 --attempts 4 --retries 0
+```
+
+Import each generated `run-4.json` in **Try a policy** to compare the recorded host calls with the browser scheduler. The amounts are fictional. The host uses mocked setup and issuer authorization.
