@@ -73,8 +73,25 @@ jobs:
         with:
           path: dist
 
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Install the locked browser test tools
+        run: |
+          python3.12 -m venv "$RUNNER_TEMP/browser"
+          "$RUNNER_TEMP/browser/bin/python" -m pip install --only-binary=:all: --require-hashes -r test/requirements-browser.txt
+      - name: Exercise the downloadable dashboard offline in Chrome
+        run: |
+          CHROMIUM_PATH=$(command -v google-chrome)
+          export CHROMIUM_PATH
+          "$RUNNER_TEMP/browser/bin/python" -u test/browser_smoke.py --package
+
   publish:
-    needs: [checks, consumer, local-host]
+    needs: [checks, consumer, local-host, browser]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.checks.outputs.site == 'true'
     permissions:
       pages: write
@@ -231,7 +248,7 @@ jobs:
           test "$INCOMPLETE" = failure-recheck
       - name: Resolve the pinned Action as a consumer would
         id: published
-        uses: 0xRrudy/stellar-full-orbit-2026@163027c4ed06f5d1df412739920c5dcd5c3153a5
+        uses: 0xRrudy/stellar-full-orbit-2026@1bbbe9cbbc87b0949f3972d90619b71ec660e605
         with:
           policy: fixtures/equal/policy.json
           baseline: fixtures/equal/base.json

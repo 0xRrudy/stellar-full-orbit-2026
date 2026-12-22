@@ -38,7 +38,7 @@ node action/index.mjs fixtures/sdp/policy.json fixtures/sdp/move.json
 To use the published Action directly, keep both checkouts from the [example workflow](../examples/consumer.yml) and replace its final step with this pinned version after reviewing the code.
 
 ```yaml
-- uses: 0xRrudy/stellar-full-orbit-2026@163027c4ed06f5d1df412739920c5dcd5c3153a5
+- uses: 0xRrudy/stellar-full-orbit-2026@1bbbe9cbbc87b0949f3972d90619b71ec660e605
   with:
     policy: base/tests/payout-policy.json
     baseline: base/tests/credits.json

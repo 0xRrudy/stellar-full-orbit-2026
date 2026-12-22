@@ -132,9 +132,11 @@ Check a public revision with `git rev-parse 'PUBLIC_REVISION^{tree}'`, substitut
 
 The revision in each archive identifies the checkout at collection. Compare the actual WASM digest for a build supplied from another checkout. A Git revision alone cannot establish which artifact was uploaded.
 
-## Optional browser test
+## Browser tests
 
-Build the offline HTML with `npm run portable`. In a Python environment with Playwright and a compatible browser installed, run the following from the repository root. Each command selects one browser. Chromium is the default. Set `CHROMIUM_PATH`, `FIREFOX_PATH` or `WEBKIT_PATH` to use an existing Playwright-compatible executable. The runner was tested with Python Playwright 1.62.0.
+The `browser` job runs `python3 test/browser_smoke.py --package` against the HTML in `downloads/PayoutDiff.zip` on every push and pull request. It uses Chrome on Ubuntu 24.04 and [the pinned test dependencies](../test/requirements-browser.txt) for Linux x86-64 with CPython 3.12. The job needs no wallet, Stellar keys, build directory or web server.
+
+To test your own build, run `npm run portable`. In a Python environment with Playwright 1.62.0 and a compatible browser installed, run any of the following from the project root. Chromium is the default. Set `CHROMIUM_PATH`, `FIREFOX_PATH` or `WEBKIT_PATH` to use an existing Playwright-compatible executable.
 
 ```sh
 python3 test/browser_smoke.py
@@ -142,4 +144,4 @@ PAYOUTDIFF_BROWSER=firefox python3 test/browser_smoke.py
 PAYOUTDIFF_BROWSER=webkit python3 test/browser_smoke.py
 ```
 
-The suite exercises six viewport sizes, claim inspection, the eligibility map and exported data. It verifies keyboard focus, mobile transaction links and the display of long decimal amounts. File tests include a UTF-8 byte order mark, invalid bytes and a filename in Korean. It checks overlapping file reads, clearing and retaining drafts, a 100-row snapshot, 1,000 claims with 4,000 attempts, damaged report data, unavailable WebAssembly and missing examples. The exercise uses synthetic answers. Network emulation or blocked HTTP routes keep the review local. A mocked Horizon outage checks that the archived receipts remain available. A WebKit run on Linux does not establish compatibility with a physical iPhone.
+The suite exercises six viewport sizes, claim inspection, the eligibility map and exported data. It verifies keyboard focus, mobile transaction links and the display of long decimal amounts. File tests include a UTF-8 byte order mark, invalid bytes and a filename in Korean. It checks overlapping file reads, clearing and retaining drafts, a 100-row snapshot, 1,000 claims with 4,000 attempts, damaged report data, unavailable WebAssembly and missing examples. The checks also replace a trace during a pending read, filter for the final newly late recipient and change a single byte of transaction metadata. A damaged archive must stop the live check before the first Horizon request. The exercise uses synthetic answers. Network emulation or blocked HTTP routes keep the review local. A mocked Horizon outage checks that the archived receipts remain available. A WebKit run on Linux does not establish compatibility with a physical iPhone.

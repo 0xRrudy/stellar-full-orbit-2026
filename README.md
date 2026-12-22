@@ -71,7 +71,7 @@ All three paths settle 300.06 after repair and pay zero on repeat. These are loc
 
 - [Reproduce ten local trials](docs/open-source.md) with `npm run case` after installing the [build prerequisites](#compare-two-local-builds). The host checks transfer events, reserve, claim state and recovery.
 - [Use the GitHub Action](docs/action.md) with a reviewer-owned policy and credit trace from your test. [A consumer workflow](examples/consumer.yml) keeps the policy on the PR base. The standalone action reads observations and never executes a candidate contract.
-- **Compare traces → Use my traces** in the dashboard. Paste a synthetic policy and both credit traces. Download the Markdown summary or the same Node.js entry used by CI.
+- In **Compare traces → Use my traces**, open `policy.json`, `base.json` and `change.json` from [fixtures/equal](fixtures/equal). Select **Compare locally** to see row 2 miss the cutoff. Replace only the candidate with `fix.json` and compare again for PASS. You can also paste synthetic traces, filter tables over ten rows by **Newly late**, and download the Markdown summary.
 
 ### Why a release reviewer would check this
 
@@ -207,7 +207,7 @@ The [first archive](evidence/archive.json) covers ledgers 6259785–6259798 on D
 
 Append `-- evidence/repeat` to `demo`, `verify` or `verify:horizon` for the second archive. `verify:offline` checks both together. Both live commands are read-only. Missing or conflicting evidence gives **RECHECK** and exit 2. An unavailable RPC check stays incomplete even if Horizon matches. Testnet resets and retention policies can make either source unavailable.
 
-**After a Testnet reset** · `npm run verify:offline` needs no live endpoint after installation. The browser can **Replay 52 saved receipts offline** for the selected archive. The dated Horizon projections contain the fields used in each comparison, including empty effects lists. Checksums detect local file changes. A saved copy cannot establish independent chain inclusion. Use `npm run capture:horizon` for a new read-only comparison of both archives while available. Results go into a new `.local` folder. The committed copies stay intact.
+**After a Testnet reset** · `npm run verify:offline` needs no live endpoint after installation. Select **Replay 52 saved receipts offline** in the browser. The app checks each file’s size and SHA-256 against the build before comparing the saved Horizon fields with the report and archive. This assumes a trusted dashboard and cannot establish current chain inclusion. Use `npm run capture:horizon` for a new read-only comparison of both archives while available. Results go into a new `.local` folder. The committed copies stay intact.
 
 The browser’s optional live check selects the first baseline call, all six FIFO calls, and four smaller-batch calls. It requests public hashes from Testnet Horizon and compares them with the bundled report and recordings. Uploaded CSV, schedules and local results stay on the device. The full CLI checks decode and validate the archive first.
 
@@ -220,7 +220,7 @@ npm run compare -- evidence baseline atomic     # 2 · incomparable
 npm run compare -- evidence baseline fifo evidence/repeat
 ```
 
-The last command compares across independent runs by logical claim ID. A hold is a review recommendation. The tool never merges a change. CI runs the two Rust variants, offline checks, exit-code assertions and report build. It does not submit transactions on pull requests.
+The last command compares across independent runs by logical claim ID. A hold is a review recommendation. The tool never merges a change. CI runs the two Rust variants, offline checks, exit-code assertions and report build. [Chrome tests](docs/integration.md#browser-tests) exercise the downloaded dashboard at six viewport sizes. CI does not submit transactions on pull requests.
 
 ## Optional public Testnet experiment
 

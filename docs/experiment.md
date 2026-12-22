@@ -80,7 +80,7 @@ The original deadline still matters even after everyone receives the full amount
 
 ## Check the workflow offline
 
-Use the [browser checks](integration.md#optional-browser-test) to exercise imports, navigation, recovery and downloads without contacting a public service. With a large file, the latest selection wins. Switching pages cancels a pending read. Save browser imports as UTF-8. A leading byte order mark is accepted. Invalid bytes stop the import and leave your last inputs in place. When pasting into **Blocked rows**, separate row numbers with commas, tabs or line breaks. A banner identifies the failed import. Use **Reset** to restore the default four claims.
+Use the [browser checks](integration.md#browser-tests) to exercise imports, navigation, recovery and downloads without contacting a public service. With a large file, the latest selection wins. Switching pages cancels a pending read. Save browser imports as UTF-8. A leading byte order mark is accepted. Invalid bytes stop the import and leave your last inputs in place. When pasting into **Blocked rows**, separate row numbers with commas, tabs or line breaks. A banner identifies the failed import. Use **Reset** to restore the default four claims.
 
 For an independent review, open [the exercise](pilot.html) beside `dist/PayoutDiff.html`. The four tasks cover the release decision, a control, a dispatcher change and a new retry plan. The participant can download their answers and timing. The page has no upload step. Obtain consent before collecting feedback or quoting anyone. Automated checks provide no evidence of independent adoption.
 
