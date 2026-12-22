@@ -38,6 +38,7 @@ test("Horizon reads stay on the Testnet host and reject oversized or ambiguous r
       ["x", { "Content-Length": "1048577" }, /exceeds 1 MiB/],
       ["x".repeat(1048577), undefined, /exceeds 1 MiB/],
       [new Uint8Array([255]), undefined, /Invalid Horizon UTF-8/],
+      ['{"led\\u0067er":6259785.00000000001}', undefined, /whole numbers/],
       [
         '{"network_passphrase":"a","network_passphrase":"b"}',
         undefined,

@@ -5,7 +5,8 @@ import type { Report } from "./evidence.js";
 import type { RecordXDR } from "./network.js";
 import type { Step, Review } from "./review.js";
 import { valid } from "./scenarios.js";
-import { parseInput } from "./input.js";
+import { decodeInput, parseInput } from "./input.js";
+import { readBytes } from "./response.js";
 
 const root = "https://horizon-testnet.stellar.org";
 const network = "Test SDF Network ; September 2015";
@@ -119,37 +120,13 @@ export async function readHorizon(url: string, signal?: AbortSignal) {
     signal: signal ? AbortSignal.any([signal, limit]) : limit,
   });
   if (!response.ok) throw Error("Horizon HTTP " + response.status);
-  const maxBytes = 1048576;
-  const declared = response.headers.get("content-length");
-  if (declared && Number(declared) > maxBytes)
-    throw Error("Horizon response exceeds 1 MiB");
-  const reader = response.body?.getReader();
-  if (!reader) throw Error("Empty Horizon response");
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > maxBytes) {
-      await reader.cancel();
-      throw Error("Horizon response exceeds 1 MiB");
-    }
-    chunks.push(value);
-  }
-  const bytes = new Uint8Array(size);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  let text: string;
-  try {
-    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-  } catch {
-    throw Error("Invalid Horizon UTF-8");
-  }
-  return parseInput(text, "Invalid Horizon JSON");
+  const bytes = await readBytes(
+    response,
+    1048576,
+    "Horizon response exceeds 1 MiB",
+  );
+  const text = decodeInput(bytes, "Invalid Horizon UTF-8");
+  return parseInput(text, "Invalid Horizon JSON", "horizon");
 }
 
 // The short browser path checks the baseline's first payout, the whole FIFO

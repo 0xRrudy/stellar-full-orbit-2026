@@ -104,6 +104,23 @@ test("imported plans and snapshots reject repeated fields, including escaped nam
     b: { row: 2 },
   });
 });
+test("policy limits, ledger numbers and observation indices cannot round into valid integers", () => {
+  for (const raw of [
+    '{"attempts":1.99999999999999999}',
+    '{"blocked":[1.00000000000000001]}',
+    '{"index":1e-400}',
+    '{"ledger":9007199254740993}',
+    '{"retries":-0}',
+  ])
+    assert.throws(() => parseInput(raw), /whole numbers/);
+  const data = {
+    index: 0,
+    amount: "0.0000001",
+    note: 'e+1 "-0.1"',
+    ledger: 6259785,
+  };
+  assert.deepEqual(parseInput(JSON.stringify(data)), data);
+});
 test("CLI rejects duplicate arguments instead of changing the deadline or policy", () => {
   for (const key of ["blocked", "retries", "size", "attempts", "plan"]) {
     assert.throws(

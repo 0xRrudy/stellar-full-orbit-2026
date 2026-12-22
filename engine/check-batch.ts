@@ -1,11 +1,6 @@
-import {
-  mkdtempSync,
-  mkdirSync,
-  readFileSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { uniqueOptions } from "./input.js";
+import { readLocalText } from "./local-input.js";
 import { parseArgs } from "node:util";
 import { join } from "node:path";
 import { loadArchive, replay } from "./evidence.js";
@@ -14,15 +9,6 @@ import { preflightReview } from "./preflight.js";
 import { server, testnet } from "./network.js";
 import { valid } from "./scenarios.js";
 
-function readCsv(path: string) {
-  try {
-    const file = statSync(path);
-    valid(file.isFile() && file.size <= 65536, "CSV too large");
-    return readFileSync(path, "utf8");
-  } catch {
-    throw Error("Use a readable local CSV file up to 64 KiB");
-  }
-}
 async function main() {
   const { values, tokens } = parseArgs({
     tokens: true,
@@ -50,7 +36,7 @@ async function main() {
   if (live) {
     const batch = sample
       ? source(sample.csv, sample.token)
-      : source(readCsv(values.csv!), values.asset!);
+      : source(readLocalText(values.csv!), values.asset!);
     console.log(
       "Read only · Testnet RPC receives public trustline keys for " +
         batch.rows.length +

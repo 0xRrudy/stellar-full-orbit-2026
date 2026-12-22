@@ -17,15 +17,23 @@ import type { Archive, Run } from "./collect.js";
 import type { RecordXDR } from "./network.js";
 import { amounts, capital, cases, plan, roles } from "./plan.js";
 import { assess, type Ref, type Step } from "./review.js";
-import { parseInput } from "./input.js";
+import { decodeInput, parseInput } from "./input.js";
 
 const sha = (bytes: Uint8Array) =>
   createHash("sha256").update(bytes).digest("hex");
+export function loadArchiveFile(dir: string) {
+  const bytes = readFileSync(join(dir, "archive.json"));
+  const checksum = readFileSync(join(dir, "SHA256SUMS"), "utf8");
+  assert.equal(
+    checksum.trim(),
+    sha(bytes) + "  archive.json",
+    "Archive checksum mismatch",
+  );
+  const archive: Archive = parseInput(decodeInput(bytes));
+  return { archive, bytes, checksum };
+}
 export function loadArchive(dir: string): Archive {
-  const file = readFileSync(join(dir, "archive.json"));
-  const sum = readFileSync(join(dir, "SHA256SUMS"), "utf8").trim();
-  assert.equal(sum, sha(file) + "  archive.json", "Archive checksum mismatch");
-  return parseInput(file.toString()) as Archive;
+  return loadArchiveFile(dir).archive;
 }
 const address = (a: xdr.ScAddress) => Address.fromScAddress(a).toString();
 const native = (v: xdr.ScVal) => scValToNative(v);

@@ -88,10 +88,10 @@ The candidate must pass the entire policy even when the baseline already failed.
 | `still-late-count` | Rows short in both runs. |
 | `first-change` | First one-based attempt with a different row or credit. Empty if the windows match. A later recovery or retry breach still blocks release. |
 
-The Markdown summary lists up to 12 rows per group. The counters cover every row. Use the dashboard for the full table. JSON must use unique keys and ordinary integer literals for row indices and the budget. Files outside the workspace and incomplete attempts trigger RECHECK.
+The Markdown summary lists up to 12 rows per group. The counters cover every row. In the dashboard, use **Newly late** to filter tables over ten rows. JSON must use unique keys and ordinary integer literals for row indices and the budget. The Action returns RECHECK for incomplete attempts, files outside the workspace or symbolic links in an input path, including links between two checkouts.
 
 ## Cost to adopt
 
 The shipped entry is a single JS file using only Node built-ins. The trial needs two JSON files, one workflow and no npm install. A real integration also needs an observation adapter and a reviewed policy. That work depends on the consumer's test harness.
 
-On Linux x64 with Node 24.22.3 the 12,444-byte entry compared the paired examples in a median **65.3 ms** for HOLD and **51.3 ms** for PASS. Each median used 21 fresh processes and includes Node startup, file I/O and writing the summary. Run `npm run action:measure` to repeat it. Timings exclude checkout, hosted runner startup, compilation and trace generation. The check makes zero network requests or ledger submissions. The host build and a GitHub runner have separate compute costs.
+On Linux x64 with Node 24.22.3 the 12,844-byte entry compared the paired examples in a median **46.6 ms** for HOLD and **44.9 ms** for PASS. Each median used 21 fresh processes and includes Node startup, file I/O and writing the summary. Run `npm run action:measure` to repeat it. Timings exclude checkout, hosted runner startup, compilation and trace generation. The check makes zero network requests or ledger submissions. The host build and a GitHub runner have separate compute costs.

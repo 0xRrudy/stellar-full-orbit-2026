@@ -176,7 +176,17 @@ test("standalone Node action in a separate workspace · summary, outputs, bounda
     }
     writeFileSync(join(d, "outside.json"), JSON.stringify(move));
     symlinkSync(join(d, "outside.json"), join(dir, "link.json"));
+    const base = join(dir, "base");
+    const proposed = join(dir, "proposed");
+    mkdirSync(base);
+    mkdirSync(proposed);
+    writeFileSync(join(base, "credits.json"), JSON.stringify(move));
+    symlinkSync(join(base, "credits.json"), join(proposed, "credits.json"));
+    symlinkSync(base, join(proposed, "tests"), "dir");
+    assert.equal(call("base/credits.json")[0], 0);
     for (const bad of [
+      "proposed/credits.json",
+      "proposed/tests/credits.json",
       "link.json",
       "../outside.json",
       "unknown",

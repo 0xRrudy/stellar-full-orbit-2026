@@ -207,6 +207,40 @@
   font-size: 13px;
   font-weight: 600;
 }
+.creditfield {
+  min-width: 0;
+}
+.fieldtools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px 8px;
+}
+.openjson {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--link);
+  gap: 5px;
+  padding: 7px 8px;
+  border-radius: 6px;
+  background: #edf4ff;
+}
+.openjson:hover {
+  background: #ddeaff;
+}
+.openjson:disabled,
+.caselinks button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.fieldsource {
+  display: block;
+  font-size: 12px;
+  color: var(--sub);
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
 .casefields textarea {
   display: block;
   resize: vertical;
@@ -218,6 +252,7 @@
   margin-top: 8px;
   font-size: 13px;
   color: var(--dark);
+  font-family: ui-monospace, monospace;
 }
 .casesources {
   margin: 24px 2px;

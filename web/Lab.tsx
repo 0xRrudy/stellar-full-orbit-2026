@@ -22,7 +22,8 @@ import { roles } from "../engine/plan";
 import queue from "../fixtures/recordings/queue.json";
 import payrollCSV from "../fixtures/payroll.csv?raw";
 import { Dispatch, ReferenceLink } from "./Dispatch";
-import { CopyValue, file, short } from "./common";
+import { CopyValue, short } from "./common";
+import { readRecord } from "./records";
 import "./lab.css";
 
 const standard = { label: "Queue builds", matrix: reviewMatrix(queue) };
@@ -35,11 +36,7 @@ export function Lab() {
   useEffect(() => {
     if (samples) return;
     const controller = new AbortController();
-    fetch(file("lab.json"), { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw Error("Missing examples");
-        return response.json();
-      })
+    readRecord("lab.json", controller.signal)
       .then((rows) => {
         const extra = labels.map((label, i) => ({
           label,

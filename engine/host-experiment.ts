@@ -1,6 +1,7 @@
 import { challenge, type Snapshot } from "./preflight.js";
 import { units } from "./review.js";
 import { parseInput, uniqueOptions } from "./input.js";
+import { readLocalText } from "./local-input.js";
 import { parseArgs } from "node:util";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
@@ -8,7 +9,6 @@ import {
   appendFileSync,
   mkdtempSync,
   readFileSync,
-  statSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
@@ -26,15 +26,6 @@ import { valid } from "./scenarios.js";
 const wasm = ".local/merkle/soroban_merkle_distribution_contract.wasm";
 const digest = () =>
   createHash("sha256").update(readFileSync(wasm)).digest("hex");
-function contents(path: string) {
-  try {
-    const file = statSync(path);
-    valid(file.isFile() && file.size <= 65536, "Input too large");
-    return readFileSync(path, "utf8");
-  } catch {
-    throw Error("Expected a readable local file up to 64 KiB");
-  }
-}
 export function experimentOptions(args: string[]): Experiment {
   const { values, positionals, tokens } = parseArgs({
     tokens: true,
@@ -59,7 +50,7 @@ export function experimentOptions(args: string[]): Experiment {
       Object.keys(values).length === 1 && !positionals.length,
       "Use --plan on its own",
     );
-    return parseInput(contents(values.plan), "Invalid plan JSON");
+    return parseInput(readLocalText(values.plan), "Invalid plan JSON");
   }
   valid(
     positionals.length <= 1 &&
@@ -67,7 +58,7 @@ export function experimentOptions(args: string[]): Experiment {
     "Supply one CSV or a sample size",
   );
   const amounts = positionals.length
-    ? readAmounts(contents(positionals[0]))
+    ? readAmounts(readLocalText(positionals[0]))
     : sample(int(values.size ?? "4")).amounts;
   return {
     amounts,

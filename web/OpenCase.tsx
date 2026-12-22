@@ -39,7 +39,7 @@ const runs = [
 ];
 function Trial() {
   const [output, setOutput] = useState("");
-  const { inputs, reset, read } = useCreditFields(
+  const { inputs, reset, read, disabled } = useCreditFields(
     () => [policy, retry].map((value) => JSON.stringify(value, null, 2)),
     () => setOutput(""),
   );
@@ -51,13 +51,14 @@ function Trial() {
     <details className="casecustom card">
       <summary>Check your own test data</summary>
       <p>
-        Paste fictional test observations. The review runs in this tab. Use one
-        destination per attempt, decimal amounts in the policy and integer
-        strings in 10⁻⁷ units in the trace. Each input is limited to 512 KiB.
+        Open JSON files or paste fictional test observations. The review runs in
+        this tab. Use one destination per attempt, decimal amounts in the policy
+        and integer strings in 10⁻⁷ units in the trace. Each input is limited to
+        512 KiB.
       </p>
       {inputs}
       <div className="caselinks">
-        <button className="primary" onClick={assess}>
+        <button className="primary" disabled={disabled} onClick={assess}>
           Review locally <ArrowRight />
         </button>
         <button
@@ -67,6 +68,9 @@ function Trial() {
           }
         >
           Load passing example
+        </button>
+        <button className="out" onClick={() => reset(["", ""])}>
+          Clear inputs
         </button>
         {output.startsWith("##") && (
           <button

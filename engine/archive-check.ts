@@ -1,14 +1,11 @@
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync } from "node:fs";
-import { createHash } from "node:crypto";
+import { writeFileSync, mkdirSync, mkdtempSync } from "node:fs";
 import { setTimeout as pause } from "node:timers/promises";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { loadArchive, replay } from "./evidence.js";
 import { captureHorizon, verifySaved } from "./saved-horizon.js";
 import { readHorizon } from "./horizon.js";
-import { parseInput } from "./input.js";
-const checksum = (bytes: Uint8Array) =>
-  createHash("sha256").update(bytes).digest("hex") + "  horizon.json\n";
+import { horizonChecksum, loadSavedFile } from "./saved-file.js";
 async function main() {
   const args = process.argv.slice(2);
   const capture = args[0] === "--capture";
@@ -43,15 +40,9 @@ async function main() {
       mkdirSync(base, { recursive: true });
       const bytes = Buffer.from(JSON.stringify(data, null, 2) + "\n");
       writeFileSync(file, bytes);
-      writeFileSync(sums, checksum(bytes));
+      writeFileSync(sums, horizonChecksum(bytes));
     }
-    const bytes = readFileSync(file);
-    assert.equal(
-      checksum(bytes),
-      readFileSync(sums, "utf8"),
-      "Horizon checksum mismatch",
-    );
-    const snapshot = parseInput(bytes.toString());
+    const { snapshot } = loadSavedFile(base);
     const result = await verifySaved(report, transactions, snapshot);
     assert.deepEqual(result, { checked: 52, calls: 29, credits: 20 });
     console.log(

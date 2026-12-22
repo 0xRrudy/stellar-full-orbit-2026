@@ -15,18 +15,7 @@ export function readCreditInput(text: string) {
     new TextEncoder().encode(text).length <= 524288,
     "Input exceeds 512 KiB",
   );
-  const value = parseInput(text);
-  for (const match of text.matchAll(
-    /("(?:[^"\\]|\\.)*")(\s*:)?|[{}]|-?\d[\d.eE+-]*/g,
-  )) {
-    const token = match[0];
-    if (!match[1] && token !== "{" && token !== "}")
-      valid(
-        /^[1-9]\d{0,3}$/.test(token),
-        "Use positive integer row IDs and attempts",
-      );
-  }
-  return value;
+  return parseInput(text, "Invalid JSON", "credit");
 }
 
 export function compareCredits(

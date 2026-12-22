@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Activity, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -47,7 +47,9 @@ const defaults = () =>
   [terms, prior, change].map((d) => JSON.stringify(d, null, 2));
 
 function Inputs({ set }: { set: (next: Pair | null) => void }) {
-  const { inputs, reset, read } = useCreditFields(defaults, () => set(null));
+  const { inputs, reset, read, disabled } = useCreditFields(defaults, () =>
+    set(null),
+  );
   function review() {
     const data = read();
     if (data)
@@ -61,13 +63,13 @@ function Inputs({ set }: { set: (next: Pair | null) => void }) {
     <section className="card diffinput">
       <h2>Compare your own test runs</h2>
       <p>
-        Paste synthetic data for one asset. Keep the same recipients in the same
-        row order and supply every attempt, including refusals. The review stays
-        in this tab. Limit each file to 512 KiB.
+        Open JSON files or paste synthetic data for one asset. Keep the same
+        recipients in the same row order and supply every attempt, including
+        refusals. The review stays in this tab. Limit each file to 512 KiB.
       </p>
       {inputs}
       <div className="caselinks">
-        <button className="primary" onClick={review}>
+        <button className="primary" onClick={review} disabled={disabled}>
           Compare locally <ArrowRight />
         </button>
         <button className="out" onClick={() => reset(defaults())}>
@@ -85,6 +87,15 @@ function Breakdown({ data, diff }: { data: Pair; diff: CreditDiff }) {
   const { policy, base, candidate } = data;
   const { before, after, firstChange } = diff;
   const [page, show] = useState(0);
+  const [filter, select] = useState("All rows");
+  const groups = new Map([
+    ["All rows", policy.amounts.map((_, i) => i + 1)],
+    ["Newly late", diff.newlyLate],
+    ["Still late", diff.stillLate],
+    ["No longer late", diff.noLongerLate],
+    ["Blocked", policy.blocked],
+  ]);
+  const rows = groups.get(filter)!;
   const start = page * 10;
   const blocked = new Set(policy.blocked);
   const transfers = policy.amounts.map(() => 0);
@@ -154,6 +165,24 @@ function Breakdown({ data, diff }: { data: Pair; diff: CreditDiff }) {
           {policy.attempts} attempts · {after.eligible} eligible
         </span>
       </div>
+      {policy.amounts.length > 10 && (
+        <label className="diffrowsfilter">
+          Show claims
+          <select
+            value={filter}
+            onChange={(event) => {
+              select(event.target.value);
+              show(0);
+            }}
+          >
+            {[...groups].map(([name, list]) => (
+              <option key={name} value={name} disabled={!list.length}>
+                {name} ({list.length})
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <table className="diffrows">
         <thead className={wide ? "sr-only" : undefined}>
           <tr>
@@ -164,9 +193,9 @@ function Breakdown({ data, diff }: { data: Pair; diff: CreditDiff }) {
           </tr>
         </thead>
         <tbody>
-          {policy.amounts.slice(start, start + 10).map((due, i) => {
-            const j = start + i,
-              row = j + 1;
+          {rows.slice(start, start + 10).map((row) => {
+            const j = row - 1,
+              due = policy.amounts[j];
             const a = old.has(row),
               b = current.has(row);
             const paid = after.paid[j];
@@ -217,7 +246,9 @@ function Breakdown({ data, diff }: { data: Pair; diff: CreditDiff }) {
         </tbody>
         <tfoot>
           <tr>
-            <th scope="row">Paid</th>
+            <th scope="row">
+              Paid{policy.amounts.length > 10 && <small>All rows</small>}
+            </th>
             <td data-label="Baseline">{baseTotal}</td>
             <td data-label="Candidate">{candidateTotal}</td>
             <td data-label="Total">
@@ -226,16 +257,17 @@ function Breakdown({ data, diff }: { data: Pair; diff: CreditDiff }) {
           </tr>
         </tfoot>
       </table>
-      {policy.amounts.length > 10 && (
+      {rows.length > 10 && (
         <div className="diffpages">
           <button disabled={page === 0} onClick={() => show(page - 1)}>
             <ArrowLeft />
             Previous
           </button>
-          {start + 1}–{Math.min(start + 10, policy.amounts.length)} of{" "}
-          {policy.amounts.length}
+          <span aria-live="polite">
+            {start + 1}–{Math.min(start + 10, rows.length)} of {rows.length}
+          </span>
           <button
-            disabled={start + 10 >= policy.amounts.length}
+            disabled={start + 10 >= rows.length}
             onClick={() => show(page + 1)}
           >
             Next
@@ -489,9 +521,9 @@ export function CreditComparison() {
           </button>
         ))}
       </div>
-      <div hidden={mode !== 2}>
+      <Activity mode={mode === 2 ? "visible" : "hidden"}>
         <Inputs set={set} />
-      </div>
+      </Activity>
       {data && (
         <Result key={mode} data={data} mode={mode} switchTo={switchTo} />
       )}

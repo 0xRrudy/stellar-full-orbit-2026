@@ -19,6 +19,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { parseInput } from "./input.js";
+import { readLocalText } from "./local-input.js";
 import { parseScenarios, valid } from "./scenarios.js";
 import {
   reviewMatrix,
@@ -48,15 +49,7 @@ function run(
   adapter: ModuleRef["adapter"],
   prefix: string,
 ) {
-  const file = statSync(source);
-  valid(
-    file.isFile() && file.size <= 65536,
-    "Expected a policy file up to 64 KiB",
-  );
-  const scenarios = parseInput(
-    readFileSync(source, "utf8"),
-    "Invalid policy JSON",
-  );
+  const scenarios = parseInput(readLocalText(source), "Invalid policy JSON");
   const specs = parseScenarios(scenarios);
   const dispatch = adapter === "retry-first";
   if (dispatch)
@@ -128,18 +121,7 @@ try {
   } else if (cmd === "prove") {
     valid(args.length <= 1, "Usage: npm run prove -- [preflight.json]");
     if (args.length) {
-      const file = statSync(args[0]);
-      valid(
-        file.isFile() && file.size <= 65536,
-        "Use a preflight file up to 64 KiB",
-      );
-      let snapshot;
-      try {
-        snapshot = parseInput(readFileSync(args[0], "utf8"));
-      } catch {
-        throw Error("Cannot read preflight JSON");
-      }
-      prove(snapshot);
+      prove(parseInput(readLocalText(args[0]), "Invalid preflight JSON"));
     } else {
       const archive = loadArchive("evidence");
       replay(archive);
@@ -155,15 +137,7 @@ try {
     valid(args.length <= 1, "Usage: npm run payroll -- [instructions.csv]");
     const sample = !args.length;
     const path = args[0] ?? "fixtures/payroll.csv";
-    let csv: string;
-    try {
-      const file = statSync(path);
-      valid(file.isFile() && file.size <= 65536, "Too large");
-      csv = readFileSync(path, "utf8");
-    } catch {
-      throw Error("Cannot open CSV. Supply a readable file up to 64 KiB.");
-    }
-    const groups = payrollGroups(csv);
+    const groups = payrollGroups(readLocalText(path));
     const folder = mkdtempSync(".local/payroll-");
     const wasm = ".local/merkle/soroban_merkle_distribution_contract.wasm";
     const report = [

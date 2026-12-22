@@ -3,6 +3,7 @@ import { OpenCase } from "./OpenCase";
 import { isStop, Walkthrough } from "./Walkthrough";
 import { PolicyLab } from "./PolicyLab";
 import { file, pages, Simulation } from "./common";
+import { readRecord } from "./records";
 import { Panel } from "./ReviewPanel";
 import { Lab } from "./Lab";
 import { Evidence } from "./Evidence";
@@ -279,11 +280,7 @@ function App({ data }: { data: Report }) {
 }
 
 const root = createRoot(document.getElementById("root")!);
-fetch(file("report.json"))
-  .then((r) => {
-    if (!r.ok) throw Error("Report unavailable");
-    return r.json();
-  })
+readRecord("report.json")
   .then((data: Report) => root.render(<App data={validateDemo(data)} />))
   .catch(() =>
     root.render(

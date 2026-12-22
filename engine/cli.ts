@@ -1,4 +1,6 @@
 import { readHorizon, verifyHorizon } from "./horizon.js";
+import { verifySaved } from "./saved-horizon.js";
+import { loadSavedFile } from "./saved-file.js";
 import { historical } from "./trustlines.js";
 import { preflightReview, challenge } from "./preflight.js";
 import { diagnose } from "./diagnosis.js";
@@ -7,17 +9,17 @@ import { referenceExamples } from "./reference.js";
 import assert from "node:assert/strict";
 import { reverseQueue } from "./matrix.js";
 import { sample, checkHost } from "./experiment.js";
-import {
-  readFileSync,
-  copyFileSync,
-  mkdirSync,
-  writeFileSync,
-  existsSync,
-} from "node:fs";
+import { readFileSync, mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 import { isDeepStrictEqual } from "node:util";
-import { replay, comparable, loadArchive, type Report } from "./evidence.js";
+import {
+  replay,
+  comparable,
+  loadArchive,
+  loadArchiveFile,
+  type Report,
+} from "./evidence.js";
 import { compare, units, type Review } from "./review.js";
 import { server, capture, testnet, type RecordXDR } from "./network.js";
 import { validateDemo } from "./report.js";
@@ -193,7 +195,7 @@ async function main() {
         ? "Expected compare [archive] [base] [candidate] [other archive]"
         : "Expected only one archive directory",
     );
-  const archive = loadArchive(dir);
+  const { archive, bytes, checksum } = loadArchiveFile(dir);
   const { report, transactions } = replay(archive);
   console.log(
     "Archived Testnet ·",
@@ -256,16 +258,18 @@ async function main() {
   const demo = validateDemo({ ...report, checks });
   if (cmd === "report") {
     const { eligibility, merkle, grants } = referenceExamples();
+    const saved = existsSync(join(dir, "horizon.json"))
+      ? loadSavedFile(dir)
+      : null;
+    if (saved) await verifySaved(report, transactions, saved.snapshot);
     mkdirSync("public", { recursive: true });
     writeFileSync(
       "public/lab.json",
       JSON.stringify([eligibility.raw, merkle.raw, grants.raw]),
     );
-    for (const file of ["archive.json", "SHA256SUMS"])
-      copyFileSync(join(dir, file), join("public", file));
-    const saved = join(dir, "horizon.json");
-    if (existsSync(saved)) copyFileSync(saved, "public/horizon.json");
-    else writeFileSync("public/horizon.json", "null");
+    writeFileSync("public/archive.json", bytes);
+    writeFileSync("public/SHA256SUMS", checksum);
+    writeFileSync("public/horizon.json", saved?.bytes ?? "null");
     writeFileSync("public/report.json", JSON.stringify(demo, null, 2));
     writeFileSync(
       "public/summary.md",

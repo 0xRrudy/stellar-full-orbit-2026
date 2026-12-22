@@ -2,14 +2,15 @@
 
 The dashboard and GitHub Action evaluate supplied observations. They do not hold a wallet key or submit a payout. The queue contracts in this repository are bounded Testnet and local-host examples. They have not received an independent security audit.
 
-## Checks made on 21 December 2026
+## Checks made on 21–22 December 2026
 
 - `npm audit` found no published advisories in the locked JavaScript dependencies, including development dependencies.
-- Both Cargo lockfiles were compared with the OSV database. The separate Stellar example now pins `serde_json` 1.0.157, fixing RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659. Cargo also removed an unused `curve25519-dalek` 5.0.0 entry. Its contract source is unchanged. The [upstream source and local lockfile distinction](../third_party/stellar/README.md) is recorded with checksums.
-- Imported JSON rejects repeated fields, including escaped field names. An ambiguous plan or preflight snapshot cannot silently use the final duplicate value. Invalid input messages do not quote pasted data.
+- Both Cargo lockfiles were compared with the OSV database. The separate Stellar example now pins `serde_json` 1.0.157, fixing RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659. The local host now resolves `curve25519-dalek` to 4.1.3 throughout. The contract source is unchanged. The [upstream source and local lockfile distinction](../third_party/stellar/README.md) is recorded with checksums.
+- Imported JSON rejects invalid UTF-8 and repeated fields, including escaped field names. Rows and attempt counts must be written as integers. This prevents numeric rounding from changing the result. Error messages omit the input contents.
 - The optional Horizon reader accepts only the Testnet root and transaction paths created by this tool. It limits each reply to 1 MiB, requires UTF-8 and rejects repeated JSON fields. Live reads send only recorded transaction hashes.
+- Before packaging the default dashboard, the CLI verifies the saved Horizon data against the signed archive. The browser checks the size and SHA-256 of the report, examples, archive and Horizon file as it loads each one. A changed archive blocks replay and stops live verification before a lookup. These checks assume a trusted application bundle. They cannot prove that a transaction remains on Testnet.
 - The packaged site has a Content Security Policy. The standalone HTML permits its hashed application script and the WebAssembly scheduler. The hosted build permits scripts from its own origin. Both limit network requests to their own origin, embedded data and Horizon Testnet. Inline styles remain allowed for the dashboard layout. A browser test confirmed that an extra inline script was blocked while the review and simulation still ran.
-- The Action accepts workspace-relative files up to 512 KiB and resolves symlinks before checking the path. Its summary and outputs contain only validated numeric results. The CI workflow uses read-only permissions for checks and pins third-party Actions by commit.
+- The Action accepts workspace-relative files up to 512 KiB and rejects symbolic links in file and directory names, including links to a different checkout in the same workspace. Its summary and outputs contain only validated numeric results. The CI workflow uses read-only permissions for checks and pins third-party Actions by commit.
 
 ## Remaining dependency notices
 

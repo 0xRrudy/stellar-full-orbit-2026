@@ -187,7 +187,14 @@ function creditSummary(policy, trace) {
   ].join("\n");
 }
 // engine/input.ts
-function parseInput(text, message = "Invalid JSON") {
+function decodeInput(bytes, message = "Invalid UTF-8") {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    throw Error(message);
+  }
+}
+function parseInput(text, message = "Invalid JSON", numbers = "unsigned") {
   let value;
   try {
     value = JSON.parse(text);
@@ -195,14 +202,29 @@ function parseInput(text, message = "Invalid JSON") {
     throw Error(message);
   }
   const stack = [];
-  for (const match of text.matchAll(/("(?:[^"\\]|\\.)*")(\s*:)?|[{}]/g))
+  let key = "";
+  for (const match of text.matchAll(
+    /("(?:[^"\\]|\\.)*")(\s*:)?|[{}]|-?\d[\d.eE+-]*/g,
+  )) {
+    const token = match[0];
     if (match[2]) {
-      const key = JSON.parse(match[1]);
+      key = JSON.parse(match[1]);
       const fields = stack.at(-1);
       if (fields?.has(key)) throw Error("Repeated field");
       fields?.add(key);
-    } else if (match[0] === "{") stack.push(/* @__PURE__ */ new Set());
-    else if (match[0] === "}") stack.pop();
+    } else if (token === "{") stack.push(/* @__PURE__ */ new Set());
+    else if (token === "}") stack.pop();
+    else if (!match[1]) {
+      if (numbers === "credit" && !/^[1-9]\d{0,3}$/.test(token))
+        throw Error("Use positive integer row IDs and attempts");
+      if (
+        (numbers === "unsigned" ||
+          (numbers === "horizon" && key === "ledger")) &&
+        (!/^\d+$/.test(token) || !Number.isSafeInteger(Number(token)))
+      )
+        throw Error("Use whole numbers without decimals or exponents");
+    }
+  }
   return value;
 }
 // engine/credit-diff.ts
@@ -211,18 +233,7 @@ function readCreditInput(text) {
     new TextEncoder().encode(text).length <= 524288,
     "Input exceeds 512 KiB",
   );
-  const value = parseInput(text);
-  for (const match of text.matchAll(
-    /("(?:[^"\\]|\\.)*")(\s*:)?|[{}]|-?\d[\d.eE+-]*/g,
-  )) {
-    const token = match[0];
-    if (!match[1] && token !== "{" && token !== "}")
-      valid(
-        /^[1-9]\d{0,3}$/.test(token),
-        "Use positive integer row IDs and attempts",
-      );
-  }
-  return value;
+  return parseInput(text, "Invalid JSON", "credit");
 }
 function compareCredits(policy, baseline, candidate) {
   const before = creditReview(policy, baseline);
@@ -328,17 +339,16 @@ var env = process.env;
 function read(path) {
   valid(path && !isAbsolute(path), "Relative path required");
   const workspace = realpathSync(env.GITHUB_WORKSPACE || ".");
-  const file = realpathSync(resolve(workspace, path));
+  const file = resolve(workspace, path);
   const rel = relative(workspace, file);
   valid(
     rel && rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel),
     "Outside workspace",
   );
+  valid(realpathSync(file) === file, "Use a file without symbolic links");
   const stat = statSync(file);
   valid(stat.isFile() && stat.size <= 524288, "Invalid file");
-  return readCreditInput(
-    new TextDecoder("utf-8", { fatal: true }).decode(readFileSync(file)),
-  );
+  return readCreditInput(decodeInput(readFileSync(file)));
 }
 function publish(decision, summary, late, missing, diff) {
   console.log(summary);

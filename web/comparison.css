@@ -205,6 +205,30 @@
   opacity: 0.45;
   cursor: default;
 }
+.diffrowsfilter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--sub);
+}
+.diffrowsfilter select {
+  padding: 7px 8px;
+  border: 1px solid #bbc9d8;
+  border-radius: 7px;
+  color: var(--dark);
+  background: white;
+  font: inherit;
+  font-weight: 580;
+}
+.diffrows tfoot small {
+  display: block;
+  font-weight: 500;
+  color: var(--sub);
+}
 .diffinput {
   margin-bottom: 16px;
 }

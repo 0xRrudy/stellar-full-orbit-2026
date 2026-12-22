@@ -12,6 +12,10 @@ node .github/actions/payoutdiff/action/index.mjs tests/payout-policy.json observ
 
 The recorder creates a new directory. Keep it for both comparisons. Choose another name to run it again. The example uses hand-written balance snapshots for the same three cases verified separately on a local Soroban host. See [the contract experiment](https://github.com/0xRrudy/stellar-full-orbit-2026/blob/main/docs/open-source.md#same-total-different-recipient).
 
+## Compare in a browser
+
+Open the [offline dashboard](https://github.com/0xRrudy/stellar-full-orbit-2026/raw/refs/heads/main/downloads/PayoutDiff.zip) after extracting it. Choose **Compare traces → Use my traces**. Use **Open JSON** to select `tests/payout-policy.json`, `cases/base.json` and `cases/change.json` from this starter. Click **Compare locally** to see HOLD. Replace the candidate with `cases/fix.json` and compare again for PASS. All three files stay in the tab. You can repeat the exercise using the traces in `observed`.
+
 ## A trial pull request
 
 1. Review the included `.github` directory. It holds the vendored Action and a read-only workflow. Keep both that directory and `tests` on the trusted base branch. Merge with existing files carefully.

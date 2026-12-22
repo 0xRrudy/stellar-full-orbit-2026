@@ -31,7 +31,7 @@ def package(name, folder, mapping):
 
 
 legal = {"LICENSE": "LICENSE", "licenses/stellar.txt": "third_party/stellar/LICENSE"}
-for dep in ["react", "react-dom", "scheduler", "lucide-react", "csv-parse", "@fontsource-variable/inter"]:
+for dep in ["react", "react-dom", "scheduler", "lucide-react", "csv-parse", "@fontsource-variable/inter", "@noble/hashes"]:
     legal["licenses/" + dep.split("/")[-1] + ".txt"] = "node_modules/" + dep + "/LICENSE"
 
 # Include the same notices in the publishable site.

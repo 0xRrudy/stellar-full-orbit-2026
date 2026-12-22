@@ -1,6 +1,24 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
+
+// Pin the recordings in the application bundle, independently of the JSON
+// served later. npm run report creates these after the CLI replay.
+const records = Object.fromEntries(
+  ["report.json", "lab.json", "archive.json", "horizon.json"].map((name) => {
+    const bytes = readFileSync("public/" + name);
+    return [
+      name,
+      {
+        size: bytes.length,
+        sha256: createHash("sha256").update(bytes).digest("hex"),
+      },
+    ];
+  }),
+);
 export default defineConfig({
   base: "./",
+  define: { __PAYOUT_RECORDS__: JSON.stringify(records) },
   build: {
     assetsInlineLimit: 65536,
     rolldownOptions: {

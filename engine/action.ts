@@ -10,21 +10,23 @@ import {
   type CreditDiff,
 } from "./credit-diff.js";
 import { valid } from "./scenarios.js";
+import { decodeInput } from "./input.js";
 const env = process.env;
 function read(path: string | undefined) {
   valid(path && !isAbsolute(path), "Relative path required");
   const workspace = realpathSync(env.GITHUB_WORKSPACE || ".");
-  const file = realpathSync(resolve(workspace, path));
+  const file = resolve(workspace, path);
   const rel = relative(workspace, file);
   valid(
     rel && rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel),
     "Outside workspace",
   );
+  // Two checkouts can share the workspace. A link in the proposed tree
+  // must never substitute a file from the reviewed base.
+  valid(realpathSync(file) === file, "Use a file without symbolic links");
   const stat = statSync(file);
   valid(stat.isFile() && stat.size <= 524288, "Invalid file");
-  return readCreditInput(
-    new TextDecoder("utf-8", { fatal: true }).decode(readFileSync(file)),
-  );
+  return readCreditInput(decodeInput(readFileSync(file)));
 }
 function publish(
   decision: "pass" | "hold" | "recheck",

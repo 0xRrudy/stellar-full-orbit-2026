@@ -1,8 +1,10 @@
-"""Optional offline browser checks. Run from the project root after npm run portable."""
+"""Offline browser checks for the local build or the published ZIP."""
+import argparse
 import json
 import os
 import re
 from pathlib import Path
+from zipfile import ZipFile
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -17,6 +19,14 @@ def offline_page(browser, *, mock_http=False, **options):
     if not emulate:
         page.route(re.compile(r"^https?://"), lambda route: route.abort())
     return page
+
+
+def bundled_snapshot(page, name):
+    # The packaged dashboard must work without a build directory or a server.
+    return page.evaluate("""async name => {
+        const report = await fetch(window.files["report.json"]).then(r => r.json());
+        return report.checks[name];
+    }""", name)
 
 
 def check_columns(locator):
@@ -205,6 +215,7 @@ def review(browser, html, width, height):
     expect(find(".verify [role=status]")).to_contain_text("No live check")
     find(".savedcheck summary").click()
     expect(find(".savedcheck strong")).to_contain_text("52 transactions · 29 calls · 20 credits")
+    expect(find(".savedcheck strong")).to_contain_text("SHA-256 checks passed")
     check_width()
     expect(find(".vstate")).to_contain_text("No live check")
     find(".walkbuttons .out").click()
@@ -247,7 +258,7 @@ def review(browser, html, width, height):
     assert selected == proof["spec"]
     find(".pfalert button").click()
     expect(find(".pfresult")).to_contain_text("4 of 4")
-    snap = json.loads(Path("public/report.json").read_text())["checks"]["fifo"]
+    snap = bundled_snapshot(page, "fifo")
     snap["rows"][1]["status"] = "missing"
     snap["rows"][2]["status"] = "capacity"
     def load_snapshot():
@@ -285,6 +296,10 @@ def review(browser, html, width, height):
     sim_picker.set_input_files({"name": "ambiguous.json", "mimeType": "application/json", "buffer": b'{"amounts":["1"],"amounts":["100"]}'})
     expect(find(".sim .laberror")).to_contain_text("Repeated field")
     expect(find(".simcontrols textarea")).to_have_value("10, 20, 30, 40")
+    sim_picker.set_input_files({"name": "rounded.json", "mimeType": "application/json",
+                                "buffer": b'{"amounts":["1","2"],"blocked":[1],"attempts":1.99999999999999999,"retries":0}'})
+    expect(find(".sim .laberror")).to_contain_text("whole numbers")
+    expect(find(".simcontrols input[type=number]")).to_have_value("5")
     find(".simcontrols input[type=text]").fill("1,2,3,4")
     expect(find(".simout .badge")).to_have_text("NO ELIGIBLE CLAIMS")
     sim_picker.set_input_files("fixtures/second-row.csv")
@@ -462,6 +477,65 @@ def file_recovery(browser, html):
         page.evaluate("window.finishRead()")
         page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
 
+    page.locator('.queueactions a[href="#diff"]').click()
+    own = page.get_by_role("button", name="Use my traces")
+    own.click()
+    pickers = page.locator(".diffinput input[type=file]")
+    compare = page.locator(".diffinput .primary")
+    decision = page.locator(".diffdecision .verdict")
+    def select_file(i, name, data):
+        pickers.nth(i).set_input_files({
+            "name": name, "mimeType": "application/json", "buffer": data,
+        })
+        if name.startswith("slow-"):
+            page.wait_for_function("typeof window.finishRead === 'function'")
+            expect(compare).to_be_disabled()
+            expect(page.locator(".diffsummary")).to_have_count(0)
+        else:
+            expect(page.locator(".diffinput .fieldsource").nth(i)).to_have_text(name)
+
+    fix = Path("fixtures/equal/fix.json").read_bytes()
+    select_file(2, "수정.json", fix)
+    compare.click()
+    expect(decision).to_have_text("PASS")
+    for invalid, hint in [(b"private-token\xff", "UTF-8"), (b"x" * 524289, "512 KiB")]:
+        pickers.last.set_input_files({"name": "bad.json", "mimeType": "application/json", "buffer": invalid})
+        expect(compare).to_be_disabled()
+        expect(page.locator(".diffinput [role=alert]")).to_contain_text(hint)
+        expect(decision).to_have_count(0)
+        expect(page.locator(".diffsummary")).to_have_count(0)
+        assert "private-token" not in page.locator("body").inner_text()
+    select_file(2, "slow-fix.json", fix)
+    select_file(2, "change.json", Path("fixtures/equal/change.json").read_bytes())
+    finish()
+    compare.click()
+    expect(decision).to_have_text("HOLD")
+    select_file(2, "slow-hidden.json", fix)
+    page.get_by_role("button", name="Changed order").click()
+    finish()
+    own.click()
+    expect(decision).to_have_count(0)
+    expect(page.locator(".diffinput .fieldsource").last).to_have_text("change.json")
+    expect(compare).to_be_enabled()
+
+    # The last eligible row loses its credit on the last allowed attempt.
+    policy = dict(format="payoutdiff.policy.v1", amounts=["1"]*1000, blocked=[1], attempts=4000)
+    candidate = dict(format="payoutdiff.credits.v1", window=[dict(row=1, credit="0")]*4000,
+                     held="10000000000", recovery=["10000000"]*1000, finalReserve="0", retry="0")
+    base = dict(candidate, window=candidate["window"][:-1] + [dict(row=1000, credit="10000000")],
+                held="9990000000", recovery=candidate["recovery"][:-1] + ["0"])
+    for i, item in enumerate([policy, base, candidate]):
+        select_file(i, f"run-{i}.json", json.dumps(item).encode())
+    compare.click()
+    expect(decision).to_have_text("HOLD")
+    expect(page.locator(".diffhead").first).to_contain_text("First change · #4000")
+    page.locator(".diffpages button").last.click()
+    page.locator(".diffgrid select").select_option("Newly late")
+    expect(page.locator(".diffrows tbody tr")).to_have_count(1)
+    expect(page.locator(".diffrows tbody tr")).to_contain_text("Row 1000")
+    check_columns(page.locator(".diffrows, .diffslots, .diffdecision"))
+    assert page.evaluate("document.documentElement.scrollWidth") == 320
+
     switch("policy")
     amounts = page.locator(".sim textarea")
     upload("한글.csv", "\ufeffamount\n10.5\n20.75")
@@ -513,7 +587,7 @@ def file_recovery(browser, html):
     expect(page.locator(".simcontrols select")).to_have_value("2")
     expect(page.locator(".saveplan")).to_be_enabled()
     switch("preflight")
-    snap = json.loads(Path("public/report.json").read_text())["checks"]["healthy"]
+    snap = bundled_snapshot(page, "healthy")
     snap["rows"] = [{"amount":"9223372036.8547758","status":"ready"} for _ in range(100)]
     snap["rows"][0]["status"] = "unauthorized"
     snap["code"] = "TESTUNIT1234"
@@ -553,11 +627,12 @@ def failure_modes(browser, html):
     page.set_content(html)
     assert "needs JavaScript" in page.locator("body").inner_text()
     page.close()
-    for case in ("corrupt", "no-wasm", "missing-lab","missing-saved"):
+    for case in ("corrupt", "no-wasm", "missing-lab", "missing-saved", "changed-meta"):
         page = offline_page(browser)
         page.set_default_timeout(5000)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
+        page.on("request", lambda r: errors.append(r.url[:100]) if r.url.startswith("http") else None)
         if case == "no-wasm":
             page.evaluate("window.WebAssembly = undefined")
         else:
@@ -569,6 +644,14 @@ def failure_modes(browser, html):
                 if (mode === "missing-lab" && url === window.files["lab.json"])
                   return new Response("", {status:404});
                 const response = await real(url, options);
+                if (mode === "changed-meta" && url === window.files["archive.json"]) {
+                    // Same length and all Horizon fields still match. Only
+                    // the digest check can detect this metadata change.
+                    const raw = await response.text();
+                    const meta = JSON.parse(raw).issue.meta;
+                    const changed = (meta[0] === 'A' ? 'B' : 'A') + meta.slice(1);
+                    return new Response(raw.replace(meta, changed));
+                }
                 if (mode === "corrupt" && url === window.files["report.json"]) {
                     const data = await response.json();
                     data.runs[2] = data.runs[1];
@@ -597,10 +680,14 @@ def failure_modes(browser, html):
                 expect(page.locator("button.labrow")).to_have_count(3)
             page.locator('nav a[href="#evidence"]').click()
             expect(page.locator(".receipts tbody tr")).to_have_count(52)
-            if case=="missing-saved":
+            if case in ("missing-saved", "changed-meta"):
                 page.locator(".savedcheck summary").click()
                 expect(page.locator(".savedcheck strong")).to_contain_text("RECHECK")
                 expect(page.locator(".vstate")).to_contain_text("No live check")
+                if case == "changed-meta":
+                    page.get_by_role("button", name="Check 11 calls").click()
+                    expect(page.locator(".vstate")).to_contain_text("RECHECK")
+                    expect(page.locator(".vstate")).to_contain_text("Reopen the original dashboard")
         page.close()
         assert not errors, errors
     print("Corrupt report, disabled scripts or WebAssembly and missing optional examples handled")
@@ -647,7 +734,14 @@ def exercise(browser):
 
 
 if __name__ == "__main__":
-    document = Path("dist/PayoutDiff.html").read_text(encoding="utf-8")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--package", action="store_true", help="Test downloads/PayoutDiff.zip directly")
+    if parser.parse_args().package:
+        with ZipFile("downloads/PayoutDiff.zip") as archive:
+            document = archive.read("PayoutDiff/PayoutDiff.html").decode("utf-8")
+        print("Testing the HTML from downloads/PayoutDiff.zip")
+    else:
+        document = Path("dist/PayoutDiff.html").read_text(encoding="utf-8")
     with sync_playwright() as api:
         name = os.getenv("PAYOUTDIFF_BROWSER", "chromium")
         engine = {"chromium": api.chromium, "webkit": api.webkit, "firefox": api.firefox}[name]

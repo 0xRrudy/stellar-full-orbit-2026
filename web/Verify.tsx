@@ -9,7 +9,7 @@ import {
   reviewSample,
   verifyHorizon,
 } from "../engine/horizon";
-import { file } from "./common";
+import { readRecord } from "./records";
 import "./verify.css";
 
 export function HorizonLink({
@@ -49,13 +49,10 @@ function SavedCheck({ data }: { data: Report }) {
     running.current = true;
     display("Checking the saved files…");
     try {
-      const [archive, snapshot] = await Promise.all(
-        ["archive.json", "horizon.json"].map(async (path) => {
-          const response = await fetch(file(path));
-          if (!response.ok) throw Error();
-          return response.json();
-        }),
-      );
+      const [archive, snapshot] = await Promise.all([
+        readRecord("archive.json"),
+        readRecord("horizon.json"),
+      ]);
       const match = await verifySaved(
         data,
         archivedTransactions(archive),
@@ -70,7 +67,7 @@ function SavedCheck({ data }: { data: Report }) {
           match.credits +
           " credits · captured " +
           snapshot.checkedAt.slice(0, 10) +
-          " UTC",
+          " UTC · SHA-256 checks passed",
       );
     } catch {
       display(
@@ -90,10 +87,10 @@ function SavedCheck({ data }: { data: Report }) {
       <summary>Replay {data.count} saved receipts offline</summary>
       <strong aria-live="polite">{result}</strong>
       <p>
-        This compares saved Horizon responses to the archive and report. It
-        cannot establish current network inclusion. Run{" "}
-        <code>npm run verify:offline</code> for both archives, including
-        signature and ledger checks.
+        This checks file hashes against this build and compares saved Horizon
+        responses with the archive and report. It cannot establish current
+        network inclusion. Run <code>npm run verify:offline</code> for both
+        archives, including signature and ledger checks.
       </p>
     </details>
   );
@@ -115,11 +112,11 @@ export function Verify({ data }: { data: Report }) {
     active.current = controller;
     const { signal } = controller;
     show({ state: "busy", text: "Loading the recorded calls…" });
+    let archiveReady = false;
     try {
-      const response = await fetch(file("archive.json"), { signal });
-      if (!response.ok) throw Error("Archive unavailable");
-      const archive: Archive = await response.json();
+      const archive: Archive = await readRecord("archive.json", signal);
       const sample = reviewSample(archive, data);
+      archiveReady = true;
       const result = await verifyHorizon(
         data,
         sample,
@@ -147,12 +144,13 @@ export function Verify({ data }: { data: Report }) {
       if (signal.aborted) return;
       show({
         state: "recheck",
-        text:
-          "RECHECK · " +
-          (e instanceof Error
-            ? e.message.slice(0, 130)
-            : "Horizon unavailable") +
-          ". Use the saved replay or try again.",
+        text: archiveReady
+          ? "RECHECK · " +
+            (e instanceof Error
+              ? e.message.slice(0, 130)
+              : "Horizon unavailable") +
+            ". Use the saved replay or try again."
+          : "RECHECK · Recording missing or different from this build. Reopen the original dashboard.",
       });
     } finally {
       if (active.current === controller) active.current = null;
