@@ -473,7 +473,9 @@ def file_recovery(browser, html):
         File.prototype.arrayBuffer = function() {
             if (!this.name.startsWith("slow-")) return read.call(this);
             return new Promise(resolve => {
+                document.documentElement.dataset.reading = this.name;
                 window.finishRead = () => {
+                    delete document.documentElement.dataset.reading;
                     delete window.finishRead;
                     resolve(read.call(this));
                 };
@@ -488,7 +490,7 @@ def file_recovery(browser, html):
             "name":name, "mimeType":"text/csv" if name.endswith(".csv") else "application/json",
             "buffer":data if isinstance(data, bytes) else data.encode()})
         if name.startswith("slow-"):
-            page.wait_for_function("typeof window.finishRead === 'function'")
+            expect(page.locator("html")).to_have_attribute("data-reading", name)
     def finish():
         page.evaluate("window.finishRead()")
         page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
@@ -504,7 +506,7 @@ def file_recovery(browser, html):
             "name": name, "mimeType": "application/json", "buffer": data,
         })
         if name.startswith("slow-"):
-            page.wait_for_function("typeof window.finishRead === 'function'")
+            expect(page.locator("html")).to_have_attribute("data-reading", name)
             expect(compare).to_be_disabled()
             expect(page.locator(".diffsummary")).to_have_count(0)
         else:
@@ -776,13 +778,18 @@ def repeated_review(browser, html):
     page.evaluate("""async () => {
         const original = window.fetch;
         const {responses} = await original(window.files["horizon.json"]).then(r => r.json());
-        window.stopped = 0;
+        // Expose an increasing request ID for Playwright's built-in assertions.
+        // Polling a JS expression can require eval, which the offline CSP blocks.
+        const state = document.documentElement.dataset;
+        let started = 0;
         window.fetch = async (url, options) => {
             if (url === window.stall) {
                 window.stall = null;
+                const id = String(++started);
+                state.stalled = id;
                 return new Promise((_, reject) => {
                     options.signal.addEventListener("abort", () => {
-                        window.stopped++;
+                        state.stopped = id;
                         reject(Error("cancelled"));
                     }, {once:true});
                 });
@@ -792,6 +799,7 @@ def repeated_review(browser, html):
         };
     }""")
     for cycle in range(2):
+        saved, live = str(cycle*2+1), str(cycle*2+2)
         find('nav a[href="#evidence"]').click()
         expect(find(".receipts tbody tr")).to_have_count(52)
         find(".check button").click()
@@ -799,14 +807,14 @@ def repeated_review(browser, html):
         find(".check button").click()
         page.evaluate('window.stall = window.files["archive.json"]; void 0')
         find(".savedcheck summary").click()
-        page.wait_for_function("window.stall === null")
+        expect(find("html")).to_have_attribute("data-stalled", saved)
         find(".savedcheck summary").click()
-        page.wait_for_function("n => window.stopped === n", arg=cycle*2+1)
+        expect(find("html")).to_have_attribute("data-stopped", saved)
         find(".savedcheck summary").click()
         expect(find(".savedcheck strong")).to_contain_text("Saved match")
         page.evaluate('window.stall = "https://horizon-testnet.stellar.org/"')
         find(".verify button").click()
-        page.wait_for_function("window.stall === null")
+        expect(find("html")).to_have_attribute("data-stalled", live)
         if cycle:
             find('nav a[href="#policy"]').click()
             expect(find(".simout .badge")).to_have_text("PASS")
@@ -815,7 +823,7 @@ def repeated_review(browser, html):
             expect(find(".vstate")).to_contain_text("Stopped")
             page.get_by_role("button", name="Check again").click()
             expect(find(".vstate")).to_contain_text("MATCH · 11 calls")
-        page.wait_for_function("n => window.stopped === n", arg=cycle*2+2)
+        expect(find("html")).to_have_attribute("data-stopped", live)
         find('nav a[href="#preflight"]').click()
         expect(find(".pfresult")).to_contain_text("100 of 100")
     assert page.evaluate("window.wasmCount") == 1
