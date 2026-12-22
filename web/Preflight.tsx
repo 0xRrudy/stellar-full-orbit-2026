@@ -1,4 +1,4 @@
-import { type CSSProperties, useMemo, useRef, useState } from "react";
+import { Activity, type CSSProperties, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   CircleCheck,
@@ -12,7 +12,7 @@ import type { Checks } from "../engine/report";
 import { type Report } from "../engine/evidence";
 import {
   checkHost,
-  experiment,
+  schedule,
   type Experiment,
   type HostComparison,
 } from "../engine/experiment";
@@ -25,6 +25,7 @@ import {
   type Snapshot,
 } from "../engine/preflight";
 import { useFileImport } from "./imports";
+import { ImportNotice } from "./ImportNotice";
 import { parseInput } from "../engine/input";
 import { units } from "../engine/review";
 import { Link, save } from "./common";
@@ -48,7 +49,15 @@ const rowNames = (ids: number[], n: number) =>
     ? ids.length + " claims"
     : ids.map((id) => label(n, id)).join(", ");
 
-function Analysis({ file, hash }: { file: Snapshot; hash?: string }) {
+function Analysis({
+  file,
+  hash,
+  paused,
+}: {
+  file: Snapshot;
+  hash?: string;
+  paused: boolean;
+}) {
   const recorded = useMemo(() => checkHost(recording), []);
   const original = useMemo(() => planFor(file), [file]);
   const n = file.rows.length;
@@ -83,8 +92,7 @@ function Analysis({ file, hash }: { file: Snapshot; hash?: string }) {
   const options = selectors.map((v) => ({
     policy: v,
     amount: units(
-      (v === retry ? after : experiment({ ...spec, retries: v }).after)
-        .lateAmount,
+      (v === retry ? after : schedule({ ...spec, retries: v })).lateAmount,
     ),
   }));
   const order = after.order;
@@ -302,6 +310,7 @@ function Analysis({ file, hash }: { file: Snapshot; hash?: string }) {
             )}
             <button
               className="textbutton pfdownload"
+              disabled={paused}
               onClick={() => save("plan.json", spec)}
             >
               <Download /> Save selected plan
@@ -324,6 +333,7 @@ function Analysis({ file, hash }: { file: Snapshot; hash?: string }) {
           </div>
           <button
             className="textbutton"
+            disabled={paused}
             onClick={() => save("run-4.json", recording)}
           >
             <Download /> Host record
@@ -399,7 +409,7 @@ function Analysis({ file, hash }: { file: Snapshot; hash?: string }) {
 
 export function Preflight({ data }: { data: Report & { checks: Checks } }) {
   const [which, pick] = useState<keyof Checks | "import">("fifo");
-  const [custom, setCustom] = useState<Snapshot>();
+  const [custom, setCustom] = useState<{ file: Snapshot; name: string }>();
   const [error, notify] = useState("");
   const [revision, restart] = useState(0);
   const input = useRef<HTMLInputElement>(null);
@@ -416,9 +426,9 @@ export function Preflight({ data }: { data: Report & { checks: Checks } }) {
   } = useFileImport(
     65536,
     "File exceeds 64 KiB",
-    (text) => {
+    (text, file) => {
       const snapshot = validateSnapshot(parseInput(text));
-      setCustom(snapshot);
+      setCustom({ file: snapshot, name: file.name });
       choose("import");
     },
     () =>
@@ -426,6 +436,7 @@ export function Preflight({ data }: { data: Report & { checks: Checks } }) {
         "Choose a UTF-8 preflight.json file up to 64 KiB from the CLI. Previous results retained.",
       ),
   );
+  const paused = loading || !!error;
   return (
     <div className="preflight">
       <div className="headline">
@@ -448,12 +459,12 @@ export function Preflight({ data }: { data: Report & { checks: Checks } }) {
           <FileInput /> Open preflight JSON
         </button>
       </div>
-      {loading && <p role="status">Reading selected file…</p>}
-      {!loading && error && (
-        <p role="alert" className="laberror">
-          {error}
-        </p>
-      )}
+      <ImportNotice
+        loading={loading}
+        error={error}
+        cancel={cancel}
+        resume={() => notify("")}
+      />
       <div className="pfcontrols">
         <div className="toggle">
           {(["fifo", "healthy", "import"] as const).map(
@@ -503,15 +514,23 @@ export function Preflight({ data }: { data: Report & { checks: Checks } }) {
           Check your CSV <ArrowRight />
         </a>
       </div>
-      <Analysis
-        key={revision}
-        file={which === "import" ? custom! : data.checks[which]}
-        hash={
-          which === "import"
-            ? undefined
-            : data.runs.find((r) => r.id === which)!.setup.enroll.hash
-        }
-      />
+      <Activity mode={paused ? "hidden" : "visible"}>
+        {which === "import" && (
+          <p className="importsource">
+            Loaded · <bdi>{custom!.name}</bdi>
+          </p>
+        )}
+        <Analysis
+          key={revision}
+          paused={paused}
+          file={which === "import" ? custom!.file : data.checks[which]}
+          hash={
+            which === "import"
+              ? undefined
+              : data.runs.find((r) => r.id === which)!.setup.enroll.hash
+          }
+        />
+      </Activity>
       <details id="check-file" className="card labhelp">
         <summary>Check your CSV and replay a plan</summary>
         <p>

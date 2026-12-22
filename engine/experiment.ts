@@ -92,21 +92,32 @@ type RouterExports = {
   order_ptr(): number;
   route(n: number, budget: number, retries: number): number;
 };
-let module: WebAssembly.Module | undefined;
+// route() builds a new Rust Router for each synchronous call. The module
+// has no imports. Reuse its fixed scratch space and copy out the result
+// before another trial can overwrite it.
+let router: RouterExports | undefined;
+function route(blocked: boolean[], attempts: number, retry: number) {
+  if (!router) {
+    const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
+    router = new WebAssembly.Instance(new WebAssembly.Module(bytes))
+      .exports as unknown as RouterExports;
+  }
+  const { memory, blocked_ptr, order_ptr } = router;
+  const flags = new Uint8Array(memory.buffer, blocked_ptr(), blocked.length);
+  const output = new Uint16Array(memory.buffer, order_ptr(), attempts);
+  for (let i = 0; i < blocked.length; i++) flags[i] = Number(blocked[i]);
+  try {
+    const count = router.route(blocked.length, attempts, retry);
+    valid(count > 0 && count <= attempts, "Invalid dispatch length");
+    return Array.from(output.subarray(0, count));
+  } finally {
+    flags.fill(0);
+    output.fill(0);
+  }
+}
 function execute(input: ReturnType<typeof prepare>, retry: number) {
-  module ??= new WebAssembly.Module(
-    Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0)),
-  );
-  const wasm = new WebAssembly.Instance(module)
-    .exports as unknown as RouterExports;
   const n = input.amounts.length;
-  new Uint8Array(wasm.memory.buffer, wasm.blocked_ptr(), n).set(
-    input.blocked.map(Number),
-  );
-  const count = wasm.route(n, input.attempts, retry);
-  const order = Array.from(
-    new Uint16Array(wasm.memory.buffer, wasm.order_ptr(), count),
-  );
+  const order = route(input.blocked, input.attempts, retry);
   const settled = Array<boolean>(n).fill(false);
   const visited = new Set<number>();
   let repeated = 0;
@@ -139,11 +150,17 @@ function execute(input: ReturnType<typeof prepare>, retry: number) {
   };
 }
 
+// Single-policy trials don't need a baseline and a second counterfactual.
+export function schedule(spec: Experiment) {
+  const input = prepare(spec);
+  return execute(input, input.retries);
+}
+
 export function experiment(spec: Experiment) {
   const input = prepare(spec);
   const before = execute(input, limit);
   const after = execute(input, input.retries);
-  const immediate = execute(input, 0);
+  // With zero retries the first pass tries every row in order.
   const minimum = input.blocked.lastIndexOf(false) + 1;
   const divergence = before.order.findIndex((idx, k) => idx !== after.order[k]);
   const lateBefore = before.late.length,
@@ -151,7 +168,7 @@ export function experiment(spec: Experiment) {
   const note =
     minimum === 0
       ? "No eligible recipients. Check recovery before release."
-      : immediate.late.length
+      : input.attempts < minimum
         ? "Even moving on immediately leaves unpaid claims. Allow at least " +
           minimum +
           " attempts with 0 extra retries or reconsider the cutoff."

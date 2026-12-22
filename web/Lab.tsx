@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { Activity, useEffect, useState, useRef } from "react";
 import {
   FileInput,
   Download,
@@ -16,6 +16,7 @@ import {
   type Matrix,
 } from "../engine/matrix";
 import { useFileImport } from "./imports";
+import { ImportNotice } from "./ImportNotice";
 import { parseInput } from "../engine/input";
 import { units } from "../engine/review";
 import { roles } from "../engine/plan";
@@ -32,9 +33,9 @@ const labels = ["All 16", "Stellar example", "Grant rounds"];
 // Defer the larger examples until the lab is opened. The portable build
 // resolves the same resource from its embedded data, including offline.
 export function Lab() {
-  const [samples, setSamples] = useState<(typeof standard)[]>();
+  const [samples, setSamples] = useState<(typeof standard)[] | null>();
   useEffect(() => {
-    if (samples) return;
+    if (samples !== undefined) return;
     const controller = new AbortController();
     readRecord("lab.json", controller.signal)
       .then((rows) => {
@@ -51,12 +52,17 @@ export function Lab() {
         if (!controller.signal.aborted) setSamples([standard, ...extra]);
       })
       .catch(() => {
-        if (!controller.signal.aborted) setSamples([standard]);
+        if (!controller.signal.aborted) setSamples(null);
       });
     return () => controller.abort();
   }, [samples]);
-  if (!samples) return <p role="status">Loading example recordings…</p>;
-  return <ReviewWorkspace samples={samples} />;
+  return (
+    <ReviewWorkspace
+      samples={samples ?? [standard]}
+      loadingExamples={samples === undefined}
+      retry={() => setSamples(undefined)}
+    />
+  );
 }
 
 function save(name: string, value: unknown) {
@@ -451,8 +457,17 @@ function Results({ matrix }: { matrix: Matrix }) {
     </>
   );
 }
-function ReviewWorkspace({ samples }: { samples: (typeof standard)[] }) {
-  const [choice, choose] = useState(0);
+function ReviewWorkspace({
+  samples,
+  loadingExamples,
+  retry,
+}: {
+  samples: (typeof standard)[];
+  loadingExamples: boolean;
+  retry: () => void;
+}) {
+  // The imported tab must keep its identity if examples arrive later.
+  const [choice, choose] = useState<number | "import">(0);
   const [custom, setCustom] = useState<{
     label: string;
     matrix: Matrix;
@@ -460,7 +475,7 @@ function ReviewWorkspace({ samples }: { samples: (typeof standard)[] }) {
   const [revision, bump] = useState(0);
   const [error, report] = useState("");
   const input = useRef<HTMLInputElement>(null);
-  const source = choice === samples.length && custom ? custom : samples[choice];
+  const source = choice === "import" ? custom! : samples[choice];
   const { open, cancel, loading } = useFileImport(
     2_000_000,
     "File exceeds 2 MB",
@@ -468,11 +483,12 @@ function ReviewWorkspace({ samples }: { samples: (typeof standard)[] }) {
       const matrix = reviewMatrix(parseInput(text));
       setCustom({ matrix, label: file.name });
       bump((v) => v + 1);
-      choose(samples.length);
+      choose("import");
       report("");
     },
     report,
   );
+  const paused = loading || !!error;
   return (
     <div className="lab">
       <div className="headline">
@@ -511,34 +527,55 @@ function ReviewWorkspace({ samples }: { samples: (typeof standard)[] }) {
           Open local JSON
         </button>
       </div>
-      {samples.length === 1 && (
-        <p role="alert" className="laberror">
-          Additional examples unavailable. Queue builds and local file review
-          are still available. Reopen the original report to retry.
-        </p>
+      {loadingExamples ? (
+        <p role="status">Loading additional examples…</p>
+      ) : (
+        samples.length === 1 && (
+          <p role="alert" className="laberror importnotice">
+            <span>
+              Additional examples unavailable. Queue builds and local file
+              review are still available.
+            </span>
+            <button className="textbutton" onClick={retry}>
+              Retry examples
+            </button>
+          </p>
+        )
       )}
+      <ImportNotice
+        loading={loading}
+        error={
+          error &&
+          "Could not open file. " + error + ". Previous inputs retained."
+        }
+        cancel={cancel}
+        resume={() => report("")}
+      />
       <div className="labcontrol">
         <div className="toggle">
-          {[...samples, ...(custom ? [custom] : [])].map((v, i) => (
-            <button
-              key={i}
-              aria-pressed={i === choice}
-              title={v.label}
-              onClick={() => {
-                cancel();
-                choose(i);
-                report("");
-              }}
-            >
-              {i === samples.length ? "My file" : v.label}
-            </button>
-          ))}
+          {[...samples, ...(custom ? [custom] : [])].map((v, i) => {
+            const id = i === samples.length ? "import" : i;
+            return (
+              <button
+                key={id}
+                aria-pressed={id === choice}
+                title={v.label}
+                onClick={() => {
+                  cancel();
+                  choose(id);
+                  report("");
+                }}
+              >
+                {id === "import" ? "My file" : v.label}
+              </button>
+            );
+          })}
         </div>
         {custom && (
           <button
             onClick={() => {
               cancel();
-              if (choice === samples.length) choose(0);
+              if (choice === "import") choose(0);
               setCustom(null);
               report("");
             }}
@@ -553,35 +590,36 @@ function ReviewWorkspace({ samples }: { samples: (typeof standard)[] }) {
           </button>
         )}
         <button
+          disabled={paused}
           onClick={() => save("policies.json", source.matrix.raw.scenarios)}
         >
           <Download />
           Policies
         </button>
-        <button onClick={() => save("recording.json", source.matrix.raw)}>
+        <button
+          disabled={paused}
+          onClick={() => save("recording.json", source.matrix.raw)}
+        >
           <Download />
           Recording
         </button>
         <button
+          disabled={paused}
           onClick={() => save("review.md", matrixMarkdown(source.matrix))}
         >
           <Download />
           Review
         </button>
       </div>
-      {loading && <p role="status">Reading selected file…</p>}
-      {!loading && error && (
-        <p className="laberror" role="alert">
-          Could not open file. {error}. The previous review is still displayed.
-        </p>
-      )}
-      {choice === samples.length && (
+      {!paused && choice === "import" && (
         <p className="filename">
-          Imported · {source.label}. Verdict recomputed from supplied
+          Imported · <bdi>{source.label}</bdi>. Verdict recomputed from supplied
           observations. Run the host to verify the WASM files.
         </p>
       )}
-      <Results key={choice + "-" + revision} matrix={source.matrix} />
+      <Activity mode={paused ? "hidden" : "visible"}>
+        <Results key={choice + "-" + revision} matrix={source.matrix} />
+      </Activity>
       <details className="card labhelp">
         <summary>
           {source.matrix.dispatch

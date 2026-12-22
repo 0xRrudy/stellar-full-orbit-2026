@@ -14,6 +14,7 @@ import {
   type HostComparison,
 } from "../engine/experiment";
 import { useFileImport } from "./imports";
+import { ImportNotice } from "./ImportNotice";
 import { parseInput } from "../engine/input";
 import { readAmounts } from "../engine/payroll";
 import { units } from "../engine/review";
@@ -300,13 +301,15 @@ function HostTable({
 export function PolicyLab() {
   const [fields, edit] = useState(() => specFields(sample(4)));
   const [message, say] = useState("");
+  const [source, identify] = useState("");
   const [csv, showCSV] = useState(false);
   const [host, showHost] = useState<HostComparison | null>(null);
   const picker = useRef<HTMLInputElement>(null);
-  const current = validate(fields);
+  const current = useMemo(() => validate(fields), [fields]);
   const apply = (spec: Experiment, record: HostComparison | null = null) => {
     cancel();
     edit(specFields(spec));
+    identify("");
     showCSV(false);
     showHost(record);
     say("");
@@ -314,6 +317,7 @@ export function PolicyLab() {
   const set = (key: keyof Fields, value: string) => {
     cancel();
     edit({ ...fields, [key]: value });
+    identify("");
     showCSV(false);
     say("");
     showHost(null);
@@ -353,9 +357,11 @@ export function PolicyLab() {
           apply(data);
         }
       }
+      identify(file.name);
     },
     say,
   );
+  const paused = loading || !!message;
   return (
     <div className="sim">
       <div className="headline">
@@ -381,10 +387,15 @@ export function PolicyLab() {
           <FileInput /> Open CSV, plan or run
         </button>
       </div>
-      {loading && <p role="status">Reading selected file…</p>}
-      {!loading && message && (
-        <p role="alert" className="laberror">
-          {message}. Previous inputs retained.
+      <ImportNotice
+        loading={loading}
+        error={message && message + ". Previous inputs retained."}
+        cancel={cancel}
+        resume={() => say("")}
+      />
+      {!paused && source && (
+        <p className="importsource">
+          Loaded · <bdi>{source}</bdi>
         </p>
       )}
       <div className="simgrid">
@@ -420,7 +431,7 @@ export function PolicyLab() {
           >
             Try decimal amounts · B blocked
           </button>
-          {csv && (
+          {csv && !paused && (
             <p className="csvhint" role="status">
               CSV loaded. Only amounts were imported. The simulation starts with
               row 1 blocked. Edit Blocked rows below to change it.
@@ -496,7 +507,7 @@ export function PolicyLab() {
           </small>
           <button
             className="textbutton saveplan"
-            disabled={loading || "error" in current}
+            disabled={paused || "error" in current}
             onClick={() => {
               "spec" in current && save("plan.json", current.spec);
             }}
@@ -505,7 +516,7 @@ export function PolicyLab() {
             Download plan
           </button>
         </section>
-        {"error" in current ? (
+        {paused ? null : "error" in current ? (
           <section role="alert" className="card simout">
             <h2>Check the inputs</h2>
             <p>{current.error}</p>
@@ -514,7 +525,9 @@ export function PolicyLab() {
           <Outcome {...current} />
         )}
       </div>
-      {host && <HostTable rows={[host]} load={(spec) => apply(spec, host)} />}
+      {!paused && host && (
+        <HostTable rows={[host]} load={(spec) => apply(spec, host)} />
+      )}
       <HostTable rows={benchmarks} load={(spec) => apply(spec)} />
       <details className="card labhelp">
         <summary>Verify your plan with the contract</summary>

@@ -1,4 +1,9 @@
-import { experiment, prepare, type Experiment } from "./experiment.js";
+import {
+  experiment,
+  prepare,
+  schedule,
+  type Experiment,
+} from "./experiment.js";
 import { units } from "./review.js";
 import { valid } from "./scenarios.js";
 
@@ -80,7 +85,7 @@ export function forecast(spec: Experiment) {
     next === null ? null : { ...spec, retries: next };
   if (recommendation)
     valid(
-      experiment(recommendation).after.decision === "pass",
+      schedule(recommendation).decision === "pass",
       "Retry boundary did not replay",
     );
   return { spec, result, budget, recommendation };
@@ -95,8 +100,8 @@ export function stress(spec: Experiment) {
     const row = i + 1;
     if (base.has(row)) return [];
     const blocked = [...spec.blocked, row].sort((a, b) => a - b);
-    const candidate = { ...spec, blocked };
-    const { eligible, after } = experiment(candidate);
+    const after = schedule({ ...spec, blocked });
+    const eligible = spec.amounts.length - blocked.length;
     return [
       { row, eligible, late: after.late, amount: after.lateAmount, blocked },
     ];

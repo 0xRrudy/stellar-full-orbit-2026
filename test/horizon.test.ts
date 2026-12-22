@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { getEventListeners } from "node:events";
 import { loadArchive, replay } from "../engine/evidence.js";
 import {
   checkEffects,
@@ -17,6 +18,54 @@ const fifo = report.runs.find((r) => r.id === "fifo")!;
 const paid = fifo.steps[4];
 const tx = sample.find((t) => t.hash === paid.hash)!;
 const network = { network_passphrase: "Test SDF Network ; September 2015" };
+test("receipt reads release abort listeners and do not outlive the user or timeout", async (t) => {
+  const url = "https://horizon-testnet.stellar.org/";
+  const controller = new AbortController();
+  const { signal } = controller;
+  const listeners = () => getEventListeners(signal, "abort").length;
+  const previous = globalThis.fetch;
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  try {
+    let requests = 0;
+    globalThis.fetch = async () => {
+      requests++;
+      return new Response(JSON.stringify(network));
+    };
+    for (let i = 0; i < 23; i++) {
+      assert.deepEqual(await readHorizon(url, signal), network);
+      assert.equal(listeners(), 0);
+    }
+    globalThis.fetch = async (_, options) => {
+      requests++;
+      return new Response(
+        new ReadableStream({
+          start(stream) {
+            stream.enqueue(new Uint8Array([123]));
+            options!.signal!.addEventListener("abort", () =>
+              stream.error(Error("interrupted")),
+            );
+          },
+        }),
+      );
+    };
+    const interrupted = readHorizon(url, signal);
+    await Promise.resolve();
+    assert.equal(listeners(), 1);
+    controller.abort();
+    await assert.rejects(interrupted, /interrupted/);
+    assert.equal(listeners(), 0);
+    await assert.rejects(readHorizon(url, signal), /cancelled/);
+    assert.equal(requests, 24);
+    const stalled = readHorizon(url);
+    await Promise.resolve();
+    t.mock.timers.tick(15000);
+    await assert.rejects(stalled, /timed out/);
+    assert.equal(requests, 25);
+  } finally {
+    globalThis.fetch = previous;
+  }
+});
+
 test("Horizon reads stay on the Testnet host and reject oversized or ambiguous replies", async () => {
   const previous = globalThis.fetch;
   let requests = 0;

@@ -279,17 +279,40 @@ function App({ data }: { data: Report }) {
   );
 }
 
-const root = createRoot(document.getElementById("root")!);
-readRecord("report.json")
-  .then((data: Report) => root.render(<App data={validateDemo(data)} />))
-  .catch(() =>
-    root.render(
-      <main className="wrap">
-        <h1>Recheck the archive</h1>
-        <p>
-          Report data is missing or inconsistent. Reopen the original file or
-          rebuild with <code>npm run portable</code> from a complete checkout.
-        </p>
-      </main>,
-    ),
+function Dashboard() {
+  const [report, setReport] = useState<Report | null | undefined>();
+  useEffect(() => {
+    if (report !== undefined) return;
+    const controller = new AbortController();
+    readRecord("report.json", controller.signal)
+      .then(validateDemo)
+      .then((data) => {
+        if (!controller.signal.aborted) setReport(data);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setReport(null);
+      });
+    return () => controller.abort();
+  }, [report]);
+  if (report) return <App data={report} />;
+  return (
+    <main className="wrap">
+      {report === undefined ? (
+        <p role="status">Checking the saved report…</p>
+      ) : (
+        <>
+          <h1>Recheck the archive</h1>
+          <p role="alert">
+            Report data is missing or inconsistent. Retry the check. If the
+            problem continues, reopen the original file or rebuild with{" "}
+            <code>npm run portable</code> from a complete checkout.
+          </p>
+          <button className="primary" onClick={() => setReport(undefined)}>
+            Retry report
+          </button>
+        </>
+      )}
+    </main>
   );
+}
+createRoot(document.getElementById("root")!).render(<Dashboard />);

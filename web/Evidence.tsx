@@ -59,9 +59,15 @@ export function Evidence({ data }: { data: Report }) {
         .toLowerCase()
         .includes(q.toLowerCase().trim()),
   );
-  const trace = structuredClone(data.runs.find((r) => r.id === "split")!);
-  if (missing) trace.steps[2].transfers = [];
-  const check = assess(trace);
+  const trace = data.runs.find((r) => r.id === "split")!;
+  const check = missing
+    ? assess({
+        ...trace,
+        steps: trace.steps.map((s, i) =>
+          i === 2 ? { ...s, transfers: [] } : s,
+        ),
+      })
+    : trace;
   return (
     <>
       <div className="headline">

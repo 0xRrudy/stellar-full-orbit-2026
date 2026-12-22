@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   sample,
+  schedule,
   experiment,
   checkHost,
   hostMarkdown,
@@ -21,6 +22,27 @@ const matrix = (name: string) =>
   reviewMatrix(
     JSON.parse(readFileSync("fixtures/recordings/" + name + ".json", "utf8")),
   );
+
+test("alternating 4,000 attempts and one-row plans leaves no prior flags, slots or settlement", () => {
+  const large = { ...sample(1000), attempts: 4000, blocked: [1, 1000] };
+  const first = schedule(large);
+  const original = structuredClone(first);
+  for (let round = 0; round < 8; round++) {
+    const small = schedule({ ...sample(1), blocked: [], attempts: 4000 });
+    assert.deepEqual(small.order, [0]);
+    assert.deepEqual(small.settled, [true]);
+    assert.equal(small.decision, "pass");
+    assert.equal(schedule(sample(1)).decision, "recheck");
+    const allReady = schedule({ ...large, blocked: [] });
+    assert.equal(allReady.order.length, 1000);
+    assert.equal(allReady.held, "0");
+    assert.equal(allReady.settled[999], true);
+    assert.deepEqual(schedule(large), original);
+  }
+  assert.equal(first.order.length, 4000);
+  assert.equal(first.held, "20000000");
+  assert.deepEqual(first, original);
+});
 
 test("browser WASM order matches both real claim traces for every authorization pattern", () => {
   for (const row of matrix("merkle").cases) {

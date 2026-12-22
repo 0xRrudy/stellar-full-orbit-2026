@@ -134,6 +134,10 @@ The revision in each archive identifies the checkout at collection. Compare the 
 
 ## Browser tests
 
+**When a file fails to open** · In Preflight, Try a policy and Build lab, the last valid input stays in the tab. Its results and downloads pause while a replacement is being read or has failed. Choose **Use previous inputs** to resume, or open the corrected file. **Cancel read** stops a pending import. Switching pages cancels it too. Reloading the document clears your local work.
+
+**When a recording is unavailable** · Use **Retry report** at startup or **Retry examples** in Build lab after a temporary failure. Retrying the examples leaves an imported recording selected. Even when examples are unavailable you can review a local recording. Closing an offline replay or leaving the evidence page stops outstanding reads.
+
 The `browser` job runs `python3 test/browser_smoke.py --package` against the HTML in `downloads/PayoutDiff.zip` on every push and pull request. It uses Chrome on Ubuntu 24.04 and [the pinned test dependencies](../test/requirements-browser.txt) for Linux x86-64 with CPython 3.12. The job needs no wallet, Stellar keys, build directory or web server.
 
 To test your own build, run `npm run portable`. In a Python environment with Playwright 1.62.0 and a compatible browser installed, run any of the following from the project root. Chromium is the default. Set `CHROMIUM_PATH`, `FIREFOX_PATH` or `WEBKIT_PATH` to use an existing Playwright-compatible executable.

@@ -43,21 +43,29 @@ export function HorizonLink({
 
 function SavedCheck({ data }: { data: Report }) {
   const [result, display] = useState("");
-  const running = useRef(false);
+  const active = useRef<AbortController | null>(null);
+  const stop = () => {
+    active.current?.abort();
+    active.current = null;
+  };
+  useEffect(() => stop, []);
   const replay = async () => {
-    if (running.current) return;
-    running.current = true;
+    if (active.current) return;
+    const controller = new AbortController();
+    active.current = controller;
+    const { signal } = controller;
     display("Checking the saved files…");
     try {
       const [archive, snapshot] = await Promise.all([
-        readRecord("archive.json"),
-        readRecord("horizon.json"),
+        readRecord("archive.json", signal),
+        readRecord("horizon.json", signal),
       ]);
       const match = await verifySaved(
         data,
         archivedTransactions(archive),
         snapshot,
       );
+      if (signal.aborted) return;
       display(
         "Saved match · " +
           match.checked +
@@ -70,11 +78,14 @@ function SavedCheck({ data }: { data: Report }) {
           " UTC · SHA-256 checks passed",
       );
     } catch {
+      if (signal.aborted) return;
+      // If one file failed, do not keep its sibling request running.
+      controller.abort();
       display(
         "RECHECK · The saved files are missing or disagree. Open the original archive.",
       );
     } finally {
-      running.current = false;
+      if (active.current === controller) active.current = null;
     }
   };
   return (
@@ -82,6 +93,7 @@ function SavedCheck({ data }: { data: Report }) {
       className="savedcheck"
       onToggle={(e) => {
         if (e.currentTarget.open) void replay();
+        else stop();
       }}
     >
       <summary>Replay {data.count} saved receipts offline</summary>

@@ -271,6 +271,11 @@ def review(browser, html, width, height):
     snap["rows"][0]["status"] = "fake"
     load_snapshot()
     expect(find(".preflight [role=alert]")).to_contain_text("Previous results retained")
+    expect(find(".pfrecipients")).to_be_hidden()
+    expect(find(".pfdownload")).to_be_disabled()
+    find(".preflight .importnotice button").click()
+    expect(find(".preflight .importsource")).to_contain_text("preflight.json")
+    expect(find(".pfdownload")).to_be_enabled()
     expect(find(".pfresult")).to_contain_text("40 DEMO")
     check_width()
     switch("policy")
@@ -325,6 +330,12 @@ def review(browser, html, width, height):
     bad["readings"][0]["order"] = []
     sim_picker.set_input_files({"name": "bad.json", "mimeType": "application/json", "buffer": json.dumps(bad).encode()})
     expect(find(".sim [role=alert]")).to_contain_text("Host and scheduler disagree")
+    expect(find(".simout")).to_be_hidden()
+    expect(find(".saveplan")).to_be_disabled()
+    expect(find(".hostcard")).to_have_count(1)
+    find(".sim .importnotice button").click()
+    expect(find(".sim .importsource")).to_contain_text("run-100.json")
+    expect(find(".saveplan")).to_be_enabled()
     expect(find(".saved")).to_contain_text("99 DEMO")
     check_width()
     check_columns(find(".hostcard .tablebox"))
@@ -406,6 +417,11 @@ def review(browser, html, width, height):
     expect(find(".filename")).to_contain_text("queue.json")
     picker.set_input_files("fixtures/policies.json")
     expect(find(".laberror")).to_be_visible()
+    expect(find("button.labrow").first).to_be_hidden()
+    for name in ["Review", "Recording", "Policies"]:
+        expect(find(f'.labcontrol>button:has-text("{name}")')).to_be_disabled()
+    find(".lab .importnotice button").click()
+    expect(find("button.labrow").first).to_be_visible()
     expect(find("button.labrow")).to_have_count(9)
     for name in ["Review", "Recording", "Policies"]:
         with page.expect_download() as event:
@@ -561,6 +577,8 @@ def file_recovery(browser, html):
     check_columns(page.locator(".simout .tablebox"))
     check_numbers(page.locator(".simout .saved, .simout tbody"))
     upload("slow-first.csv", "amount\n100\n200")
+    expect(page.locator(".simout")).to_be_hidden()
+    expect(page.locator(".saveplan")).to_be_disabled()
     upload("second.csv", "amount\n8\n9")
     expect(amounts).to_have_value("8, 9")
     finish()
@@ -582,6 +600,14 @@ def file_recovery(browser, html):
     upload("bad.json", '{"x":private-token}')
     expect(page.locator(".lab .laberror")).to_contain_text("Invalid JSON")
     assert "private-token" not in page.locator("body").inner_text()
+    page.locator(".lab .importnotice button").click()
+    upload("slow-lab.json", Path("fixtures/recordings/queue.json").read_bytes())
+    review = page.locator(".labcontrol>button:has-text('Review')")
+    expect(review).to_be_disabled()
+    page.get_by_role("button", name="Cancel read").click()
+    finish()
+    expect(review).to_be_enabled()
+    expect(page.locator(".lab .filename")).to_contain_text("grants.json")
     switch("policy")
     expect(amounts).to_have_value("50.25, 0.0000001, 1024")
     expect(page.locator(".simcontrols select")).to_have_value("2")
@@ -598,6 +624,13 @@ def file_recovery(browser, html):
     check_numbers(page.locator(".pfresult, .pftable tbody, .pfoptions, .pftrials"))
     page.locator(".pfbudget select").select_option("101")
     page.locator(".pfoptions button").last.click()
+    upload("slow-batch.json", json.dumps(bundled_snapshot(page, "fifo")))
+    expect(page.locator(".pfdownload")).to_be_disabled()
+    expect(page.locator(".pfresult")).to_be_hidden()
+    page.get_by_role("button", name="Cancel read").click()
+    finish()
+    expect(page.locator(".pfsummary")).to_contain_text("99 of 100")
+    expect(page.locator(".pfbudget select")).to_have_value("101")
     assert page.evaluate("document.documentElement.scrollWidth") == 320
     switch("lab")
     expect(page.locator(".filename")).to_contain_text("grants.json")
@@ -638,11 +671,14 @@ def failure_modes(browser, html):
         else:
             page.evaluate("""mode => {
               const real = window.fetch;
+              let failed = false;
               window.fetch = async (url, options) => {
                 if (mode === "missing-saved" && url === window.files["horizon.json"])
                   return new Response("null");
-                if (mode === "missing-lab" && url === window.files["lab.json"])
+                if (!failed && mode === "missing-lab" && url === window.files["lab.json"]) {
+                  failed = true;
                   return new Response("", {status:404});
+                }
                 const response = await real(url, options);
                 if (mode === "changed-meta" && url === window.files["archive.json"]) {
                     // Same length and all Horizon fields still match. Only
@@ -652,7 +688,8 @@ def failure_modes(browser, html):
                     const changed = (meta[0] === 'A' ? 'B' : 'A') + meta.slice(1);
                     return new Response(raw.replace(meta, changed));
                 }
-                if (mode === "corrupt" && url === window.files["report.json"]) {
+                if (!failed && mode === "corrupt" && url === window.files["report.json"]) {
+                    failed = true;
                     const data = await response.json();
                     data.runs[2] = data.runs[1];
                     return new Response(JSON.stringify(data));
@@ -664,6 +701,8 @@ def failure_modes(browser, html):
         if case == "corrupt":
             expect(page.locator("h1")).to_have_text("Recheck the archive")
             expect(page.locator(".verdict")).to_have_count(0)
+            page.get_by_role("button", name="Retry report").click()
+            expect(page.locator("h1")).to_contain_text("Three claims were late")
         else:
             if case == "no-wasm":
                 page.locator(".guideopen").click()
@@ -678,6 +717,13 @@ def failure_modes(browser, html):
                 expect(page.get_by_role("alert")).to_contain_text("Additional examples unavailable")
                 page.locator(".lab input[type=file]").set_input_files("fixtures/recordings/grants.json")
                 expect(page.locator("button.labrow")).to_have_count(3)
+                page.get_by_role("button", name="Retry examples").click()
+                expect(page.get_by_role("button", name="Grant rounds")).to_be_visible()
+                expect(page.get_by_role("button", name="My file")).to_have_attribute("aria-pressed", "true")
+                expect(page.locator(".lab .filename")).to_contain_text("grants.json")
+                expect(page.locator("button.labrow")).to_have_count(3)
+                page.get_by_role("button", name="All 16").click()
+                expect(page.locator(".maptiles button")).to_have_count(16)
             page.locator('nav a[href="#evidence"]').click()
             expect(page.locator(".receipts tbody tr")).to_have_count(52)
             if case in ("missing-saved", "changed-meta"):
@@ -691,6 +737,91 @@ def failure_modes(browser, html):
         page.close()
         assert not errors, errors
     print("Corrupt report, disabled scripts or WebAssembly and missing optional examples handled")
+
+
+def repeated_review(browser, html):
+    """Reuse one tab. Simulate older APIs and stall requests without contacting Horizon."""
+    page = offline_page(browser, viewport={"width": 390, "height": 844})
+    page.set_default_timeout(6500)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("request", lambda r: errors.append(r.url[:100]) if r.url.startswith("http") else None)
+    page.evaluate("""() => {
+        AbortSignal.any = undefined;
+        AbortSignal.timeout = undefined;
+        window.structuredClone = undefined;
+        window.wasmCount = 0;
+        WebAssembly.Instance = new Proxy(WebAssembly.Instance, {
+            construct(target, args) {
+                window.wasmCount++;
+                return Reflect.construct(target, args);
+            }
+        });
+    }""")
+    page.set_content(html, wait_until="networkidle")
+    find = page.locator
+    find('nav a[href="#lab"]').click()
+    expect(page.get_by_role("button", name="Grant rounds")).to_be_visible()
+    find('nav a[href="#preflight"]').click()
+    batch = bundled_snapshot(page, "healthy")
+    batch["rows"] = [dict(amount="1", status="ready")] * 100
+    find(".preflight input[type=file]").set_input_files({
+        "name": "refresh.json", "mimeType": "application/json", "buffer": json.dumps(batch).encode()
+    })
+    expect(find(".pftrials button")).to_have_count(100)
+    for i in range(12):
+        find(".pfbudget select").select_option("100" if i % 2 else "99")
+        expect(find(".pfresult")).to_contain_text("100 of 100" if i % 2 else "99 of 100")
+    assert page.evaluate("window.wasmCount") == 1
+    page.evaluate("""async () => {
+        const original = window.fetch;
+        const {responses} = await original(window.files["horizon.json"]).then(r => r.json());
+        window.stopped = 0;
+        window.fetch = async (url, options) => {
+            if (url === window.stall) {
+                window.stall = null;
+                return new Promise((_, reject) => {
+                    options.signal.addEventListener("abort", () => {
+                        window.stopped++;
+                        reject(Error("cancelled"));
+                    }, {once:true});
+                });
+            }
+            if (Object.hasOwn(responses, url)) return new Response(JSON.stringify(responses[url]));
+            return original(url, options);
+        };
+    }""")
+    for cycle in range(2):
+        find('nav a[href="#evidence"]').click()
+        expect(find(".receipts tbody tr")).to_have_count(52)
+        find(".check button").click()
+        expect(find(".check")).to_contain_text("RECHECK")
+        find(".check button").click()
+        page.evaluate('window.stall = window.files["archive.json"]; void 0')
+        find(".savedcheck summary").click()
+        page.wait_for_function("window.stall === null")
+        find(".savedcheck summary").click()
+        page.wait_for_function("n => window.stopped === n", arg=cycle*2+1)
+        find(".savedcheck summary").click()
+        expect(find(".savedcheck strong")).to_contain_text("Saved match")
+        page.evaluate('window.stall = "https://horizon-testnet.stellar.org/"')
+        find(".verify button").click()
+        page.wait_for_function("window.stall === null")
+        if cycle:
+            find('nav a[href="#policy"]').click()
+            expect(find(".simout .badge")).to_have_text("PASS")
+        else:
+            page.get_by_role("button", name="Stop check").click()
+            expect(find(".vstate")).to_contain_text("Stopped")
+            page.get_by_role("button", name="Check again").click()
+            expect(find(".vstate")).to_contain_text("MATCH · 11 calls")
+        page.wait_for_function("n => window.stopped === n", arg=cycle*2+2)
+        find('nav a[href="#preflight"]').click()
+        expect(find(".pfresult")).to_contain_text("100 of 100")
+    assert page.evaluate("window.wasmCount") == 1
+    page.close()
+    assert not errors, errors
+    print("Repeated 100-row checks, interrupted reads, simulated Horizon retry and older browser APIs passed")
 
 
 def exercise(browser):
@@ -749,6 +880,7 @@ if __name__ == "__main__":
         print(f"Running {name} {browser.version}")
         file_recovery(browser, document)
         failure_modes(browser, document)
+        repeated_review(browser, document)
         exercise(browser)
         missing_horizon(browser, document)
         for size in SIZES:

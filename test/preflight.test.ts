@@ -26,6 +26,27 @@ const original = source(csv, token);
 const initial = a.runs.find((r) => r.id === "fifo")!.enroll;
 const originalLines = enrollmentLines(initial, original.asset);
 
+test("repeat preflight trials agree with full comparisons across cutoffs and blocked sets", () => {
+  for (const attempts of [2, 4, 6, 12]) {
+    for (const retries of [0, 2, 8, "always"] as const) {
+      for (const blocked of [[], [3], [1, 2], [1, 2, 3], [1, 2, 3, 4]]) {
+        const spec = { ...sample(4), attempts, retries, blocked };
+        const results = stress(spec);
+        assert.equal(results.trials.length, 4 - blocked.length);
+        for (const trial of results.trials) {
+          const comparison = experiment({
+            ...spec,
+            blocked: [...blocked, trial.row],
+          });
+          assert.deepEqual(trial.late, comparison.after.late);
+          assert.equal(trial.amount, comparison.after.lateAmount);
+          assert.equal(trial.eligible, comparison.eligible);
+        }
+      }
+    }
+  }
+});
+
 test("trustline capacity accounts for limits, buying liabilities and restricted authorization", () => {
   const line = { balance: 60n, limit: 100n, buying: 20n, flags: 5 };
   assert.equal(eligibility(line, 20n), "ready");

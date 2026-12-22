@@ -6,7 +6,7 @@ import type { RecordXDR } from "./network.js";
 import type { Step, Review } from "./review.js";
 import { valid } from "./scenarios.js";
 import { decodeInput, parseInput } from "./input.js";
-import { readBytes } from "./response.js";
+import { fetchBytes } from "./response.js";
 
 const root = "https://horizon-testnet.stellar.org";
 const network = "Test SDF Network ; September 2015";
@@ -111,19 +111,12 @@ export async function readHorizon(url: string, signal?: AbortSignal) {
       ),
     "Unexpected Horizon URL",
   );
-  const limit = AbortSignal.timeout(15000);
-  const response = await fetch(url, {
-    redirect: "error",
-    credentials: "omit",
-    referrerPolicy: "no-referrer",
-    cache: "no-store",
-    signal: signal ? AbortSignal.any([signal, limit]) : limit,
-  });
-  if (!response.ok) throw Error("Horizon HTTP " + response.status);
-  const bytes = await readBytes(
-    response,
+  const bytes = await fetchBytes(
+    url,
+    "Horizon",
     1048576,
     "Horizon response exceeds 1 MiB",
+    signal,
   );
   const text = decodeInput(bytes, "Invalid Horizon UTF-8");
   return parseInput(text, "Invalid Horizon JSON", "horizon");
