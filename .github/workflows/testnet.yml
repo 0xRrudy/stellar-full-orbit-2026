@@ -1,0 +1,58 @@
+name: Testnet receipts
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/testnet.yml
+      - evidence/archive.json
+      - evidence/repeat/archive.json
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: ${{ matrix.source }} · both archives
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [RPC, Horizon]
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check signed archives and disjoint transaction sets
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run verify:offline
+      - name: Compare recorded transactions with public Stellar Testnet data
+        env:
+          SOURCE: ${{ matrix.source }}
+        shell: bash
+        run: |
+          if [[ "$SOURCE" == RPC ]]; then
+            npm run verify -- evidence
+            npm run verify -- evidence/repeat
+            scope='Inclusion, envelopes, results and ledger metadata for 104 transactions. Node diagnostics excluded.'
+          else
+            # Fetch new replies for both runs and verify every recorded effect.
+            npm run capture:horizon
+            scope='104 transactions, 58 payout calls and 40 credits. Horizon does not verify Soroban storage.'
+          fi
+          {
+            echo "## $SOURCE match · $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+            echo "$scope"
+            echo
+            echo "Read-only comparison at commit $GITHUB_SHA. Testnet history can expire."
+            echo
+            echo '### SHA-256 of the checked archives'
+            echo
+            sha256sum evidence/archive.json evidence/repeat/archive.json | sed 's/^/    /'
+          } >> "$GITHUB_STEP_SUMMARY"

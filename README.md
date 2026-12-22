@@ -196,6 +196,8 @@ The [first archive](evidence/archive.json) covers ledgers 6259785–6259798 on D
 | Fourth call | [FIFO still held 100](https://stellar.expert/explorer/testnet/tx/d76df1a6b822aeec34e6102627afe0030db9ff920628d94eff86f089a27baf22) · [Smaller batch paid D](https://stellar.expert/explorer/testnet/tx/472630ccf59d705516af996daaf50dc1de4b5a66f4efa7771afc8e8658852b3f) |
 | Recovery | [Issuer restored A](https://stellar.expert/explorer/testnet/tx/4b1bcf6ff16253f6fad4cf7755fbeeaee18b63b2b71ffd8669514c3d23acace8) · [FIFO paid 100](https://stellar.expert/explorer/testnet/tx/bdbfb34b947680b882aeef58bb2c09a14e568bc6878246f6c933cd7e08062e9b) · [Retry paid zero](https://stellar.expert/explorer/testnet/tx/71924c697c52895a0df0de0a2f9f75f5a24dfaeea5b61ba290f76a6f9ab59b7a) |
 
+**[Dated Testnet checks on GitHub](https://github.com/0xRrudy/stellar-full-orbit-2026/actions/workflows/testnet.yml)** · Open a run to see the two archive hashes and separate results from RPC and Horizon. Each successful job records what the endpoint returned at that time. The [read-only workflow](.github/workflows/testnet.yml) runs on changes to the archives or the workflow on `main`, or on manual request. It never submits a transaction. An expired history can prevent a later match.
+
 ### Choose a verification method
 
 | Command after installation | What a successful check covers |
