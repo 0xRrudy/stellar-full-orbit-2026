@@ -99,6 +99,35 @@ fn four_calls_are_a_budget() {
 }
 
 #[test]
+fn two_calls_keep_the_last_slot_for_d() {
+    // Both policies have exactly two calls. A refusal must not silently
+    // consume D's slot when independent claims can be processed separately.
+    for block_a in [false, true] {
+        let f = Fixture::new(2, false, 100);
+        f.allow(2, false);
+        if block_a {
+            f.allow(0, false);
+        }
+        f.client().process();
+        let due = f.client().process();
+        let fifo = cfg!(feature = "fifo");
+        let a = if block_a { 0 } else { 10 };
+        let b = if fifo && block_a { 0 } else { 20 };
+        let d = if fifo { 0 } else { 40 };
+        assert_eq!(due.balances, vec![&f.env, a, b, 0, d]);
+        assert_eq!(due.reserve, 100 - a - b - d);
+
+        f.allow(0, true);
+        f.allow(2, true);
+        f.client().process();
+        let settled = f.client().process();
+        assert_eq!(settled.balances, settled.queue.amounts);
+        assert_eq!(settled.reserve, 0);
+        assert_eq!(f.client().process().balances, settled.balances);
+    }
+}
+
+#[test]
 fn group_rolls_back_on_late_refusal() {
     let f = Fixture::new(4, true, 100);
     f.allow(2, false);

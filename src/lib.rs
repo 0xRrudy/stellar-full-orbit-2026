@@ -84,6 +84,7 @@ impl ReviewQueue {
                         break;
                     }
                     Err(_) if cfg!(feature = "fifo") => break,
+                    // A refusal consumes one slot, not the rest of the batch.
                     Err(_) => (),
                 }
             }
