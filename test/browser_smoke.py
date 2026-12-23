@@ -109,6 +109,11 @@ def review(browser, html, width, height):
             find(".diffsummary").click()
         md = saved.value.path().read_text()
         assert "Newly late rows · 2" in md and "No longer late · 3" in md
+        assert "| Paid by cutoff | 45 | 45 |" in md
+        with page.expect_download() as saved:
+            find(".diffcsv").click()
+        assert saved.value.suggested_filename == "all-claims.csv"
+        assert saved.value.path().read_text().splitlines()[2] == "2,45,no,45,1,no,0,0,0,yes,45"
         for i,path in enumerate(["action/index.mjs", "fixtures/equal/policy.json", "fixtures/equal/base.json", "fixtures/equal/change.json"]):
             with page.expect_download() as saved:
                 find(".comparison .caserun .caselinks button").nth(i).click()
@@ -221,6 +226,15 @@ def review(browser, html, width, height):
     find(".walkbuttons .out").click()
     expect(find(".decisioncard h2")).to_have_text("70 DEMO late")
     find(".walkbuttons .primary").click()
+    expect(find(".proofcard .hlink")).to_have_count(6)
+    expect(find(".watchdemo")).to_have_count(0)
+    find(".diffnext").click()
+    expect(find(".diffhead").first).to_contain_text("First change · #3")
+    expect(find(".diffdecision .verdict")).to_have_text("HOLD")
+    find(".difffix").press("Enter")
+    expect(find(".diffdecision .verdict")).to_have_text("PASS")
+    expect(find(".difffix")).to_be_focused()
+    find('.casesources a[href="#review/check"]').click()
     expect(find(".proofcard .hlink")).to_have_count(6)
     expect(find(".proofcard .hlink").nth(3)).to_have_attribute("href", "https://horizon-testnet.stellar.org/transactions/d76df1a6b822aeec34e6102627afe0030db9ff920628d94eff86f089a27baf22/effects?limit=200")
     check_width()

@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 import type { CreditPolicy, Credits } from "../engine/credits.js";
 import {
   compareCredits,
+  comparisonCsv,
   comparisonSummary,
   readCreditInput,
 } from "../engine/credit-diff.js";
@@ -27,13 +28,58 @@ test("equal totals do not cancel a newly late 45 DEMO claim", () => {
   assert.equal(delta.firstChange, 3);
   assert.deepEqual(delta.newlyLate, [2]);
   assert.deepEqual(delta.noLongerLate, [3]);
-  assert.match(comparisonSummary(policy, base, change), /Same total shortfall/);
+  const summary = comparisonSummary(policy, base, change);
+  assert.match(summary, /Same total shortfall/);
+  assert.ok(summary.includes("| Paid by cutoff | 45 | 45 |"));
+  assert.ok(summary.includes("| Paid during recovery | 55 | 55 |"));
+  assert.ok(summary.includes("Recovery changed for rows · 2, 3"));
   const repaired = compareCredits(policy, base, fix);
   assert.equal(repaired.after.decision, "pass");
   assert.equal(repaired.firstChange, 2);
   assert.equal(repaired.newShortfall, "0");
   assert.deepEqual(repaired.noLongerLate, [3]);
   assert.equal(fix.held, "100000000");
+});
+test("the linked HOLD and PASS reports match the current evaluator", () => {
+  for (const [name, trace] of [
+    ["change", change],
+    ["fix", fix],
+  ] as const) {
+    const report = readFileSync("fixtures/equal/" + name + ".md", "utf8");
+    assert.equal(
+      report.replaceAll("\r\n", "\n").trimEnd(),
+      comparisonSummary(policy, base, trace).trimEnd(),
+    );
+  }
+});
+
+test("CSV covers all rows and retains single-unit differences across large claims", () => {
+  const sample = comparisonCsv(policy, base, change).trim().split("\r\n");
+  assert.deepEqual(sample.slice(1), [
+    "1,10,yes,0,0,no,10,0,0,no,10",
+    "2,45,no,45,1,no,0,0,0,yes,45",
+    "3,45,no,0,0,yes,45,45,1,no,0",
+  ]);
+  const amounts = Array<string>(1000).fill("1");
+  amounts[999] = "700000000001.0000001";
+  const many = { ...policy, attempts: 1, blocked: [], amounts };
+  const original = {
+    ...base,
+    window: [{ row: 1000, credit: "7000000000010000001" }],
+    recovery: [...Array<string>(999).fill("10000000"), "0"],
+    held: "9990000000",
+  };
+  const short = {
+    ...original,
+    window: [{ row: 1000, credit: "7000000000010000000" }],
+  };
+  const csv = comparisonCsv(many, original, short).trim().split("\r\n");
+  assert.equal(csv.length, 1001);
+  assert.equal(
+    csv.at(-1),
+    "1000,700000000001.0000001,no,700000000001.0000001,1,no,0,700000000001,1,yes,0",
+  );
+  assert.throws(() => comparisonCsv(many, original, { ...short, retry: "=1" }));
 });
 test("a matching cutoff never clears an outstanding claim or a recovery defect", () => {
   const same = compareCredits(policy, base, base);
@@ -49,9 +95,17 @@ test("a matching cutoff never clears an outstanding claim or a recovery defect",
     const result = compareCredits(policy, fix, damaged);
     assert.equal(result.firstChange, null);
     assert.equal(result.after.decision, "hold");
-    assert.match(
-      comparisonSummary(policy, fix, damaged),
-      /All recorded attempts match/,
+    const summary = comparisonSummary(policy, fix, damaged);
+    assert.match(summary, /All attempts through the cutoff match/);
+    assert.ok(summary.includes("| Decision | PASS | HOLD |"));
+    assert.ok(
+      summary.includes(
+        changed.retry
+          ? "| Extra on retry | 0 | 0.0000001 |"
+          : changed.finalReserve
+            ? "| Final reserve | 0 | 0.0000001 |"
+            : "| Paid during recovery | 10 | 0 |",
+      ),
     );
   }
   const partial = structuredClone(fix);

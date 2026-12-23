@@ -1,0 +1,112 @@
+WEBVTT
+
+00:00.295 --> 00:02.100
+Four calls on Stellar Testnet.
+
+00:02.100 --> 00:03.748
+All four succeeded.
+
+00:03.868 --> 00:06.175
+How many people got paid? Zero.
+
+00:06.568 --> 00:09.000
+I built PayoutDiff to catch late payments
+
+00:09.000 --> 00:11.016
+before a team ships a change.
+
+00:11.235 --> 00:13.000
+Imagine you run payroll.
+
+00:13.000 --> 00:15.627
+One employee can't receive the token today.
+
+00:15.702 --> 00:17.535
+Should the other three have to wait?
+
+00:17.868 --> 00:19.860
+I tested that failure on Stellar.
+
+00:19.860 --> 00:21.526
+Watch the smaller batch.
+
+00:21.702 --> 00:24.268
+By call four, it pays B, C and D.
+
+00:24.668 --> 00:27.705
+The first-in, first-out
+queue keeps stopping at A.
+
+00:27.802 --> 00:29.514
+That's ninety tokens late.
+
+00:29.835 --> 00:32.956
+Restore access, and both
+queues finish at a hundred.
+
+00:33.202 --> 00:35.260
+A retry pays nothing extra.
+
+00:35.260 --> 00:37.450
+Final balances hide the delay.
+
+00:37.802 --> 00:39.840
+Let's try a fix in the browser.
+
+00:39.840 --> 00:42.477
+We get four attempts, including refusals.
+
+00:42.735 --> 00:46.081
+Retry once, and D still
+waits for forty tokens.
+
+00:46.435 --> 00:49.656
+Move on immediately, and
+all three get paid on time.
+
+00:49.735 --> 00:51.490
+Ten stay reserved for A.
+
+00:52.002 --> 00:53.860
+Now for a harder case.
+
+00:53.860 --> 00:58.303
+I ran two schedules locally against
+Stellar's Merkle distribution contract.
+
+00:58.502 --> 01:00.844
+Both paid forty-five by the deadline.
+
+01:01.002 --> 01:02.310
+Look at attempt three.
+
+01:02.310 --> 01:05.103
+The change paid row three
+instead of row two.
+
+01:05.202 --> 01:08.680
+PayoutDiff shows exactly who
+slipped past the deadline.
+
+01:08.835 --> 01:10.040
+Try the fix.
+
+01:10.040 --> 01:12.675
+Both eligible recipients are now on time.
+
+01:13.068 --> 01:14.930
+Run that check in GitHub Actions
+
+01:14.930 --> 01:17.379
+before merging a payroll change.
+
+01:17.668 --> 01:20.280
+You can also replay the
+signed Testnet records,
+
+01:20.280 --> 01:22.887
+and check transfers against Horizon.
+
+01:23.335 --> 01:26.524
+Try the sixty-second review.
+No wallet required.

@@ -13,8 +13,10 @@ import {
 } from "lucide-react";
 import {
   compareCredits,
+  comparisonCsv,
   comparisonSummary,
   rowList,
+  totalPaid,
   type CreditDiff,
 } from "../engine/credit-diff";
 import { type Credits, type CreditPolicy } from "../engine/credits";
@@ -39,8 +41,6 @@ const sample = (fixed: boolean) => ({
   candidate: (fixed ? fix : change) as Credits,
 });
 type Pair = ReturnType<typeof sample>;
-const amounts = (values: string[]) =>
-  units(values.reduce((n, x) => n + BigInt(x), 0n));
 const command =
   "node index.mjs policy.json candidate.json --baseline base.json";
 const defaults = () =>
@@ -105,8 +105,8 @@ function Breakdown({ data, diff }: { data: Pair; diff: CreditDiff }) {
   const old = new Set(before.late),
     current = new Set(after.late);
   const step = firstChange === null ? null : firstChange - 1;
-  const baseTotal = amounts(before.paid);
-  const candidateTotal = amounts(after.paid);
+  const baseTotal = totalPaid(before.paid);
+  const candidateTotal = totalPaid(after.paid);
   const wide =
     [baseTotal, candidateTotal, ...policy.amounts].some((v) => v.length > 6) ||
     [before, after].some((run) => run.paid.some((v) => units(v).length > 6));
@@ -120,7 +120,7 @@ function Breakdown({ data, diff }: { data: Pair; diff: CreditDiff }) {
         <h2>Payment attempts</h2>
         <span>
           {step === null
-            ? "All attempts match"
+            ? "Cutoff attempts match"
             : "First change · #" + firstChange}
         </span>
       </div>
@@ -300,7 +300,7 @@ function Result({
             {units(after.missing)} {mode !== 2 && "DEMO "}late at cutoff
           </span>
         </div>
-        <Breakdown data={data} diff={diff} />
+        <Breakdown key={mode} data={data} diff={diff} />
         <section className="card diffdecision" role="status">
           <div>
             <span className={"verdict " + (pass ? "good" : "bad")}>
@@ -355,7 +355,7 @@ function Result({
             </div>
             <div>
               <dt>Paid during repair</dt>
-              <dd>{amounts(candidate.recovery)}</dd>
+              <dd>{totalPaid(candidate.recovery)}</dd>
             </div>
             <div>
               <dt>Final reserve</dt>
@@ -389,6 +389,18 @@ function Result({
             }
           >
             <Download /> Download job summary
+          </button>
+          <button
+            className="diffcsv"
+            onClick={() =>
+              downloadText(
+                "all-claims.csv",
+                comparisonCsv(policy, base, candidate),
+              )
+            }
+          >
+            <Download /> All {policy.amounts.length}{" "}
+            {policy.amounts.length === 1 ? "claim" : "claims"} · CSV
           </button>
         </section>
       </div>
@@ -455,6 +467,9 @@ function Result({
             <a className="out" href="#case">
               Try the SDP amounts <ArrowRight size={14} />
             </a>
+            <a className="out" href="#review/check">
+              Verify Testnet receipts <ArrowRight size={14} />
+            </a>
           </div>
         </section>
       ) : (
@@ -467,8 +482,13 @@ function Result({
     </>
   );
 }
-export function CreditComparison() {
-  const [mode, pick] = useState(0);
+export function CreditComparison({
+  mode,
+  pick,
+}: {
+  mode: number;
+  pick: (mode: number) => void;
+}) {
   const [own, set] = useState<Pair | null>(null);
   const data = mode === 2 ? own : sample(mode === 1);
   const switchTo = (i: number) => {
@@ -524,9 +544,7 @@ export function CreditComparison() {
       <Activity mode={mode === 2 ? "visible" : "hidden"}>
         <Inputs set={set} />
       </Activity>
-      {data && (
-        <Result key={mode} data={data} mode={mode} switchTo={switchTo} />
-      )}
+      {data && <Result data={data} mode={mode} switchTo={switchTo} />}
     </div>
   );
 }

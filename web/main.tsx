@@ -25,6 +25,7 @@ function App({ data }: { data: Report }) {
       : (pages.find(([v]) => v === route)?.[0] ?? "fifo");
   };
   const [page, show] = useState(current);
+  const [comparisonMode, selectComparison] = useState(0);
   // Keep user inputs in this document only. Mount a workspace on first use.
   const [visited, visit] = useState(() => new Set([page]));
   const [exporting, toggle] = useState(false);
@@ -225,7 +226,10 @@ function App({ data }: { data: Report }) {
             visited.has(id) && (
               <Activity key={id} mode={page === id ? "visible" : "hidden"}>
                 {id === "diff" ? (
-                  <CreditComparison />
+                  <CreditComparison
+                    mode={comparisonMode}
+                    pick={selectComparison}
+                  />
                 ) : id === "case" ? (
                   <OpenCase />
                 ) : id === "policy" ? (
@@ -244,7 +248,13 @@ function App({ data }: { data: Report }) {
               </Activity>
             ),
         )}
-        {page === "review/check" && <Walkthrough data={data} stop={page} />}
+        {page === "review/check" && (
+          <Walkthrough
+            data={data}
+            stop={page}
+            openExample={() => selectComparison(0)}
+          />
+        )}
         {page === "evidence" && <Evidence data={data} />}
         {!isStop(page) &&
           page !== "diff" &&

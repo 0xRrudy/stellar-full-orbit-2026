@@ -1,11 +1,17 @@
 import { useState } from "react";
-import { ArrowRight, ArrowLeft, Download, Clock3 } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowLeft,
+  Download,
+  Clock3,
+  CirclePlay,
+} from "lucide-react";
 import type { Report } from "../engine/evidence";
 import { type Experiment, experiment } from "../engine/experiment";
 import { limit, roles } from "../engine/plan";
 import { planFor } from "../engine/preflight";
 import { compare, units } from "../engine/review";
-import { labels, phase, save, Simulation } from "./common";
+import { labels, phase, portable, save, Simulation } from "./common";
 import { HorizonLink, Verify } from "./Verify";
 import type { Checks } from "../engine/report";
 import "./walkthrough.css";
@@ -269,7 +275,15 @@ function Inspect({ data }: { data: Data }) {
   );
 }
 
-export function Walkthrough({ data, stop }: { data: Data; stop: Stop }) {
+export function Walkthrough({
+  data,
+  stop,
+  openExample,
+}: {
+  data: Data;
+  stop: Stop;
+  openExample?: () => void;
+}) {
   const index = stops.findIndex(([key]) => key === stop);
   const next = stops[index + 1];
   return (
@@ -277,6 +291,17 @@ export function Walkthrough({ data, stop }: { data: Data; stop: Stop }) {
       <div className="walkrail">
         <span>
           <Clock3 size={15} /> 60-second review
+          {!portable && (
+            <a
+              className="watchdemo"
+              href="./demo/"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Watch the 89-second demo in a new tab"
+            >
+              <CirclePlay size={16} /> Video · 1:29
+            </a>
+          )}
         </span>
         <div>
           {stops.map(([key, label], i) => (
@@ -299,6 +324,23 @@ export function Walkthrough({ data, stop }: { data: Data; stop: Stop }) {
         </Simulation>
       ) : (
         <Inspect data={data} />
+      )}
+      {index === 2 && (
+        <a
+          className="diffnext"
+          href="#diff"
+          onClick={(e) => {
+            if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey)
+              openExample?.();
+          }}
+        >
+          <span>
+            <strong>Same total, different recipient</strong>
+            Two local Soroban runs each paid 45 DEMO. See whose payment slipped
+            past the cutoff.
+          </span>
+          <ArrowRight size={20} aria-hidden="true" />
+        </a>
       )}
       <div className="walkbuttons">
         <a className="out" href={index ? "#" + stops[index - 1][0] : "#fifo"}>

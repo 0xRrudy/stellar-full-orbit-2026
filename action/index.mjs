@@ -269,6 +269,8 @@ function compareCredits(policy, baseline, candidate) {
     firstChange: first < 0 ? null : first + 1,
   };
 }
+var totalPaid = (values) =>
+  units(values.reduce((sum, value) => sum + BigInt(value), 0n));
 function rowList(rows) {
   return (
     rows.slice(0, 12).join(", ") + (rows.length > 12 ? " …" : "") || "None"
@@ -288,25 +290,37 @@ function comparisonSummary(policy, base, proposed) {
   const step = (t, i) =>
     "row " + t.window[i].row + " (+" + units(t.window[i].credit) + ")";
   const [title, ...rest] = creditSummary(policy, proposed).split("\n");
+  const recoveryChanged = base.recovery.flatMap((amount, i) =>
+    amount === proposed.recovery[i] ? [] : [i + 1],
+  );
+  const line = (label, a, b) => "| " + label + " | " + a + " | " + b + " |";
   return [
     title,
     "",
-    "| At cutoff | Baseline | Candidate |",
+    "| Check | Baseline | Candidate |",
     "| --- | ---: | ---: |",
-    "| Decision | " +
-      before.decision.toUpperCase() +
-      " | " +
-      after.decision.toUpperCase() +
-      " |",
-    "| Eligible shortfall | " +
-      units(before.missing) +
-      " | " +
-      units(after.missing) +
-      " |",
-    "| Reserve | " + units(base.held) + " | " + units(proposed.held) + " |",
+    line(
+      "Decision",
+      before.decision.toUpperCase(),
+      after.decision.toUpperCase(),
+    ),
+    line("Paid by cutoff", totalPaid(before.paid), totalPaid(after.paid)),
+    line("Eligible shortfall", units(before.missing), units(after.missing)),
+    line("Reserve at cutoff", units(base.held), units(proposed.held)),
+    line(
+      "Paid during recovery",
+      totalPaid(base.recovery),
+      totalPaid(proposed.recovery),
+    ),
+    line(
+      "Final reserve",
+      units(base.finalReserve),
+      units(proposed.finalReserve),
+    ),
+    line("Extra on retry", units(base.retry), units(proposed.retry)),
     "",
     firstChange === null
-      ? "All recorded attempts match."
+      ? "All attempts through the cutoff match."
       : "**First change at attempt " +
         firstChange +
         "** · " +
@@ -325,6 +339,9 @@ function comparisonSummary(policy, base, proposed) {
       units(priorShortfall) +
       ")",
     "- Still late · " + rowList(stillLate),
+    ...(recoveryChanged.length
+      ? ["- Recovery changed for rows · " + rowList(recoveryChanged)]
+      : []),
     ...(before.missing === after.missing && newlyLate.length
       ? ["", "**Same total shortfall. Different recipients are waiting.**"]
       : []),

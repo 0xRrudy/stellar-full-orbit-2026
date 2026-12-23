@@ -84,11 +84,12 @@ jobs:
         run: |
           python3.12 -m venv "$RUNNER_TEMP/browser"
           "$RUNNER_TEMP/browser/bin/python" -m pip install --only-binary=:all: --require-hashes -r test/requirements-browser.txt
-      - name: Exercise the downloadable dashboard offline in Chrome
+      - name: Check the standalone dashboard and video chapters in Chrome
         run: |
           CHROMIUM_PATH=$(command -v google-chrome)
           export CHROMIUM_PATH
           "$RUNNER_TEMP/browser/bin/python" -u test/browser_smoke.py --package
+          "$RUNNER_TEMP/browser/bin/python" -u test/demo_smoke.py
 
   publish:
     needs: [checks, consumer, local-host, browser]

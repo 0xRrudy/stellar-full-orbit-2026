@@ -32,4 +32,5 @@ dist/
 *.tsbuildinfo
 *.partial
 test_snapshots/
-/public/
+/public/*
+!/public/demo/

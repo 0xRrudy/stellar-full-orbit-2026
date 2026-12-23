@@ -46,6 +46,7 @@ export function Simulation({ children }: { children: ReactNode }) {
 }
 
 type Embedded = { files?: Record<string, string> };
+export const portable = Boolean((globalThis as Embedded).files);
 export function file(name: string) {
   return (globalThis as Embedded).files?.[name] ?? "./" + name;
 }
@@ -157,7 +158,11 @@ export function downloadText(name: string, body: string) {
   const a = document.createElement("a");
   a.download = name;
   a.href = URL.createObjectURL(
-    new Blob([body], { type: "text/plain;charset=utf-8" }),
+    new Blob([body], {
+      type: name.endsWith(".csv")
+        ? "text/csv;charset=utf-8"
+        : "text/plain;charset=utf-8",
+    }),
   );
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);

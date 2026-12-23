@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <title>PayoutDiff · Four Stellar calls succeeded. Who got paid?</title>
+    <meta
+      name="description"
+      content="Watch a Soroban payout review in 89 seconds. Check which recipient missed the deadline even when two schedules paid the same total."
+    />
+    <meta
+      property="og:image"
+      content="https://0xrrudy.github.io/stellar-full-orbit-2026/demo/poster.jpg"
+    />
+    <meta name="theme-color" content="#10273f" />
+    <link rel="icon" href="mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="site.css" />
+    <script defer src="player.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a href="../#review" class="brand"
+          ><img alt="" width="30" height="30" src="mark.svg" />PayoutDiff</a
+        >
+        <span>Stellar Hacks · Full Orbit</span>
+      </div>
+    </header>
+    <main class="wrap">
+      <p class="label">Product demo · 1 min 29 sec</p>
+      <h1>Four Stellar calls succeeded. Who got paid?</h1>
+      <div class="stage">
+        <div>
+          <video
+            controls
+            playsinline
+            preload="none"
+            poster="poster.jpg"
+            width="1920"
+            height="1080"
+            aria-label="PayoutDiff narrated demonstration"
+            aria-describedby="info"
+            src="PayoutDiff.mp4"
+          >
+            <track
+              default
+              kind="captions"
+              label="English"
+              srclang="en"
+              src="en.vtt"
+            />
+            <track kind="subtitles" label="한국어" srclang="ko" src="ko.vtt" />
+            <a href="PayoutDiff.mp4">Watch the MP4</a>
+          </video>
+          <p role="status" id="notice" hidden></p>
+          <div class="tools">
+            <span id="info">English narration</span>
+            <label id="languages" hidden>
+              Captions
+              <select id="captions">
+                <option value="en">English</option>
+                <option value="ko" lang="ko">한국어</option>
+                <option value="">Off</option>
+              </select>
+            </label>
+            <a download href="PayoutDiff.mp4">Download MP4 (13 MB)</a>
+          </div>
+        </div>
+        <aside>
+          <h2>Jump to a chapter</h2>
+          <nav aria-label="Video chapters">
+            <a href="PayoutDiff.mp4#t=0"
+              ><time datetime="PT0S">0:00</time>Why payroll can stall</a
+            >
+            <a href="PayoutDiff.mp4#t=17.7"
+              ><time datetime="PT17.7S">0:17</time>Testnet · 90 DEMO late</a
+            >
+            <a href="PayoutDiff.mp4#t=37.6"
+              ><time datetime="PT37.6S">0:37</time>Simulate a fix</a
+            >
+            <a href="PayoutDiff.mp4#t=51.8"
+              ><time datetime="PT51.8S">0:51</time>Same total, different
+              recipient</a
+            >
+            <a href="PayoutDiff.mp4#t=73"
+              ><time datetime="PT73S">1:13</time>GitHub Actions and receipts</a
+            >
+          </nav>
+          <a class="primary" href="../#review"
+            >Try the 60-second review <span aria-hidden="true">→</span></a
+          >
+        </aside>
+      </div>
+      <section>
+        <h2>Check the results yourself</h2>
+        <div class="links">
+          <a href="../#diff"
+            ><b>Compare two schedules <span aria-hidden="true">→</span></b
+            >Both paid 45 DEMO. See who missed the cutoff on the local Soroban
+            host.</a
+          >
+          <a href="../#review/check"
+            ><b>Replay the Testnet receipts <span aria-hidden="true">→</span></b
+            >Check 52 saved transactions or compare 11 calls with Horizon.</a
+          >
+          <a href="PayoutDiff.pdf"
+            ><b>Open the one-page brief <span aria-hidden="true">→</span></b
+            >Read the evidence, the limits and the steps to reproduce the
+            review.</a
+          >
+        </div>
+      </section>
+      <details>
+        <summary>English transcript</summary>
+        <div>
+          <p>
+            Four calls on Stellar Testnet. All four succeeded. How many people
+            got paid? Zero.
+          </p>
+          <p>
+            I built PayoutDiff to catch late payments before a team ships a
+            change. Imagine you run payroll. One employee can't receive the
+            token today. Should the other three have to wait?
+          </p>
+          <p>
+            I tested that failure on Stellar. Watch the smaller batch. By call
+            four, it pays B, C and D. The first-in, first-out queue keeps
+            stopping at A. That's ninety tokens late.
+          </p>
+          <p>
+            Restore access, and both queues finish at a hundred. A retry pays
+            nothing extra. Final balances hide the delay.
+          </p>
+          <p>
+            Let's try a fix in the browser. We get four attempts, including
+            refusals. Retry once, and D still waits for forty tokens. Move on
+            immediately, and all three get paid on time. Ten stay reserved for
+            A.
+          </p>
+          <p>
+            Now for a harder case. I ran two schedules locally against Stellar's
+            Merkle distribution contract. Both paid forty-five by the deadline.
+            Look at attempt three. The change paid row three instead of row two.
+            PayoutDiff shows exactly who slipped past the deadline. Try the fix.
+            Both eligible recipients are now on time.
+          </p>
+          <p>
+            Run that check in GitHub Actions before merging a payroll change.
+            You can also replay the signed Testnet records, and check transfers
+            against Horizon.
+          </p>
+          <p>Try the sixty-second review. No wallet required.</p>
+        </div>
+      </details>
+    </main>
+    <footer class="wrap">
+      <span>Recorded demo · Synthetic voice · No wallet required</span>
+      <a href="https://github.com/0xRrudy/stellar-full-orbit-2026"
+        >Source on GitHub <span aria-hidden="true">→</span></a
+      >
+    </footer>
+  </body>
+</html>

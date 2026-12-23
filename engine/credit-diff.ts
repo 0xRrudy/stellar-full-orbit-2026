@@ -58,6 +58,49 @@ export function compareCredits(
   };
 }
 export type CreditDiff = ReturnType<typeof compareCredits>;
+export const totalPaid = (values: string[]) =>
+  units(values.reduce((sum, value) => sum + BigInt(value), 0n));
+
+// Export every claim, independently of UI filters and summary row limits.
+// Only validated numbers and fixed labels enter the spreadsheet.
+export function comparisonCsv(
+  policy: CreditPolicy,
+  base: Credits,
+  proposed: Credits,
+) {
+  const { before, after } = compareCredits(policy, base, proposed);
+  const blocked = new Set(policy.blocked);
+  const status = (trace: Credits, paid: string[]) => {
+    const transfers = policy.amounts.map(() => 0);
+    for (const { row, credit } of trace.window)
+      if (credit !== "0") transfers[row - 1]++;
+    return (i: number) => [
+      units(paid[i]),
+      transfers[i],
+      !blocked.has(i + 1) &&
+      BigInt(paid[i]) < BigInt(amountToUnits(policy.amounts[i]))
+        ? "yes"
+        : "no",
+      units(trace.recovery[i]),
+    ];
+  };
+  const original = status(base, before.paid);
+  const candidate = status(proposed, after.paid);
+  return [
+    "row,due,blocked,baseline_paid,baseline_transfers,baseline_late,baseline_recovery,candidate_paid,candidate_transfers,candidate_late,candidate_recovery",
+    ...policy.amounts.map((due, i) =>
+      [
+        i + 1,
+        units(amountToUnits(due)),
+        blocked.has(i + 1) ? "yes" : "no",
+        ...original(i),
+        ...candidate(i),
+      ].join(","),
+    ),
+    "",
+  ].join("\r\n");
+}
+
 export function rowList(rows: number[]) {
   return (
     rows.slice(0, 12).join(", ") + (rows.length > 12 ? " …" : "") || "None"
@@ -82,25 +125,38 @@ export function comparisonSummary(
   const step = (t: Credits, i: number) =>
     "row " + t.window[i].row + " (+" + units(t.window[i].credit) + ")";
   const [title, ...rest] = creditSummary(policy, proposed).split("\n");
+  const recoveryChanged = base.recovery.flatMap((amount, i) =>
+    amount === proposed.recovery[i] ? [] : [i + 1],
+  );
+  const line = (label: string, a: string, b: string) =>
+    "| " + label + " | " + a + " | " + b + " |";
   return [
     title,
     "",
-    "| At cutoff | Baseline | Candidate |",
+    "| Check | Baseline | Candidate |",
     "| --- | ---: | ---: |",
-    "| Decision | " +
-      before.decision.toUpperCase() +
-      " | " +
-      after.decision.toUpperCase() +
-      " |",
-    "| Eligible shortfall | " +
-      units(before.missing) +
-      " | " +
-      units(after.missing) +
-      " |",
-    "| Reserve | " + units(base.held) + " | " + units(proposed.held) + " |",
+    line(
+      "Decision",
+      before.decision.toUpperCase(),
+      after.decision.toUpperCase(),
+    ),
+    line("Paid by cutoff", totalPaid(before.paid), totalPaid(after.paid)),
+    line("Eligible shortfall", units(before.missing), units(after.missing)),
+    line("Reserve at cutoff", units(base.held), units(proposed.held)),
+    line(
+      "Paid during recovery",
+      totalPaid(base.recovery),
+      totalPaid(proposed.recovery),
+    ),
+    line(
+      "Final reserve",
+      units(base.finalReserve),
+      units(proposed.finalReserve),
+    ),
+    line("Extra on retry", units(base.retry), units(proposed.retry)),
     "",
     firstChange === null
-      ? "All recorded attempts match."
+      ? "All attempts through the cutoff match."
       : "**First change at attempt " +
         firstChange +
         "** · " +
@@ -119,6 +175,9 @@ export function comparisonSummary(
       units(priorShortfall) +
       ")",
     "- Still late · " + rowList(stillLate),
+    ...(recoveryChanged.length
+      ? ["- Recovery changed for rows · " + rowList(recoveryChanged)]
+      : []),
     ...(before.missing === after.missing && newlyLate.length
       ? ["", "**Same total shortfall. Different recipients are waiting.**"]
       : []),

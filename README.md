@@ -2,15 +2,21 @@
 
 **Four successful Stellar calls. Three eligible people still waiting for 90 DEMO.**
 
-PayoutDiff is a release check for teams changing a Soroban payout queue or rewards scheduler. Compare two runs against the same deadline, find the first changed attempt, and see exactly who would get paid late. Check that the unpaid funds stay reserved and that a retry after recovery pays zero.
+[**Try the 60-second review**](https://0xrrudy.github.io/stellar-full-orbit-2026/#review) · [**Watch the 89-second demo**](https://0xrrudy.github.io/stellar-full-orbit-2026/demo/) · [One-page brief](public/demo/PayoutDiff.pdf) · [Testnet receipts](#check-the-testnet-evidence)
 
-**[Download the offline dashboard](https://github.com/0xRrudy/stellar-full-orbit-2026/raw/refs/heads/main/downloads/PayoutDiff.zip) · [Try the GitHub Action](docs/action.md) · [Inspect the Testnet receipts](#check-the-testnet-evidence) · [View CI](https://github.com/0xRrudy/stellar-full-orbit-2026/actions/workflows/review.yml)**
+PayoutDiff helps developers review a Soroban payout queue before merging a change. See who gets paid late even when totals match, check that unpaid claims stay funded and confirm that a retry pays zero extra.
+
+**[Same total, different recipient](https://0xrrudy.github.io/stellar-full-orbit-2026/#diff)** · In a separate local Soroban experiment, both schedules paid 45 DEMO. Attempt three changed who got paid. Select **Try the fix** to see both eligible recipients paid on time, with 10 DEMO still reserved.
+
+Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail). [Scope and prior work](#scope-and-prior-work) · [GitHub Action](docs/action.md) · [CI results](https://github.com/0xRrudy/stellar-full-orbit-2026/actions/workflows/review.yml)
 
 [Security review and remaining limits](docs/security.md) covers imported files, the optional network check and locked dependencies.
 
 ## How to run
 
-**In a browser** · Unzip [PayoutDiff.zip](downloads/PayoutDiff.zip) and open `PayoutDiff.html`. No server, installation, wallet or sign-in. Select **60-second review** for Stellar Testnet or **Compare traces → Try the fix** for the local Soroban experiment. The dashboard works offline. External links and optional live Horizon checks require a connection.
+**In a browser** · [Open the review](https://0xrrudy.github.io/stellar-full-orbit-2026/#review) without a wallet or sign-in. For offline use, unzip [PayoutDiff.zip](downloads/PayoutDiff.zip) and open `PayoutDiff.html`. Choose **60-second review** for Testnet or **Compare traces → Try the fix** for the local experiment. Only external links and optional live Horizon checks need a connection in the standalone copy.
+
+**Video** · The [chapter player](https://0xrrudy.github.io/stellar-full-orbit-2026/demo/) includes English narration, English and Korean captions and an English transcript. Jump to **0:51** to see the two 45 DEMO runs. The video loads separately from the review.
 
 **From source** · Use Node.js 24 and npm in the repository root. No environment variables, keys or Rust tools are required for the recorded demo.
 
@@ -29,8 +35,8 @@ A rewards team changes the order in which it submits claims. One recipient is te
 | Within three attempts | Paid | Who is late? | Release |
 | --- | ---: | --- | --- |
 | [Baseline](fixtures/equal/base.json) · 1 → 1 → 2 | 45 | Row 3 | HOLD |
-| [Changed order](fixtures/equal/change.json) · 1 → 1 → 3 | 45 | Row 2, newly short by 45 | HOLD |
-| [Move on after refusal](fixtures/equal/fix.json) · 1 → 2 → 3 | 90 | Nobody eligible | PASS |
+| [Changed order](fixtures/equal/change.json) · 1 → 1 → 3 | 45 | Row 2, newly short by 45 | [HOLD report](fixtures/equal/change.md) |
+| [Move on after refusal](fixtures/equal/fix.json) · 1 → 2 → 3 | 90 | No eligible recipients late | [PASS report](fixtures/equal/fix.md) |
 
 [Three local Soroban runs](docs/open-source.md#same-total-different-recipient) use the same unchanged Stellar Merkle contract, root, synthetic payees and attempt budget. The issuer restores row 1 after the cutoff. The repair keeps 10 DEMO available for that claim. Setup and issuer authorizations are mocked in the local host. The Testnet queue below has its own four-call deadline.
 
@@ -51,7 +57,7 @@ Follow the [release review](docs/review.md) in **60-second review**.
 
 1. **Compare payouts** · In the recorded Testnet queue, choose **Call 1**, **4 · cutoff**, then **Repair**. Both FIFO and the smaller batch start at zero. Only the smaller batch pays B, C and D by call four. Both end at 100 DEMO. The release decision stays **HOLD**.
 2. **Try a fix** · This separate browser simulation starts with four ready recipients. Block A and switch between **Always retry**, **One retry** and **Move on**. The amount late falls from **90 → 40 → 0 DEMO**. All three policies have four attempts, including refusals. A stays owed 10. Block B to see a different delay.
-3. **Verify** · Open the FIFO receipts or select **Check 11 calls** for a read-only Horizon comparison. For the full records and the different scope of each check, see [Testnet evidence](#check-the-testnet-evidence).
+3. **Verify** · Replay the 52 saved receipts or select **Check 11 calls** for a read-only Horizon comparison. Open **Same total, different recipient** to reproduce the separate three-attempt case. See [Testnet evidence](#check-the-testnet-evidence) for the scope of each check.
 
 ![The cutoff shows 90 paid in the baseline and smaller batch while FIFO pays zero](docs/guide.png)
 
@@ -71,7 +77,7 @@ All three paths settle 300.06 after repair and pay zero on repeat. These are loc
 
 - [Reproduce ten local trials](docs/open-source.md) with `npm run case` after installing the [build prerequisites](#compare-two-local-builds). The host checks transfer events, reserve, claim state and recovery.
 - [Use the GitHub Action](docs/action.md) with a reviewer-owned policy and credit trace from your test. [A consumer workflow](examples/consumer.yml) keeps the policy on the PR base. The standalone action reads observations and never executes a candidate contract.
-- In **Compare traces → Use my traces**, open `policy.json`, `base.json` and `change.json` from [fixtures/equal](fixtures/equal). Select **Compare locally** to see row 2 miss the cutoff. Replace only the candidate with `fix.json` and compare again for PASS. You can also paste synthetic traces, filter tables over ten rows by **Newly late**, and download the Markdown summary.
+- In **Compare traces → Use my traces**, open `policy.json`, `base.json` and `change.json` from [fixtures/equal](fixtures/equal). Select **Compare locally** to see row 2 miss the cutoff. Replace only the candidate with `fix.json` and compare again for PASS. You can paste synthetic traces, filter tables over ten rows by **Newly late**, and download the Markdown summary or a CSV of all claims.
 
 ### Why a release reviewer would check this
 
@@ -120,7 +126,7 @@ Every run finished with 100 DEMO paid and zero extra on retry. The 90 DEMO repre
 
 ![One retry with B blocked leaves D waiting for 61.25 DEMO](docs/policy.png)
 
-With the build prerequisites below, `npm run experiment -- --plan plan.json` checks a downloaded plan. `npm run benchmark` compares one distribution each at 10, 100 and 1,000 recipients. With the first row blocked and one attempt per recipient, moving on paid 999 eligible recipients on time in the largest local example. This experiment uses many separate claim calls.
+With the build prerequisites below, `npm run experiment -- --plan plan.json` checks a downloaded plan. Run `npm run benchmark` to compare local Soroban distributions of 10, 100 and 1,000 synthetic recipients. With the first row blocked and a budget of 1,000 attempts, continuous retry paid **0 of 999** eligible recipients by the cutoff. Moving on paid **999 of 999**. Both runs settled after repair. Each attempt is a separate local claim call. These figures measure the scheduling policy and give no estimate of mainnet throughput.
 
 ## What if the contract stays the same?
 
@@ -209,7 +215,7 @@ The [first archive](evidence/archive.json) covers ledgers 6259785–6259798 on D
 
 Append `-- evidence/repeat` to `demo`, `verify` or `verify:horizon` for the second archive. `verify:offline` checks both together. Both live commands are read-only. Missing or conflicting evidence gives **RECHECK** and exit 2. An unavailable RPC check stays incomplete even if Horizon matches. Testnet resets and retention policies can make either source unavailable.
 
-**After a Testnet reset** · `npm run verify:offline` needs no live endpoint after installation. Select **Replay 52 saved receipts offline** in the browser. The app checks each file’s size and SHA-256 against the build before comparing the saved Horizon fields with the report and archive. This assumes a trusted dashboard and cannot establish current chain inclusion. Use `npm run capture:horizon` for a new read-only comparison of both archives while available. Results go into a new `.local` folder. The committed copies stay intact.
+**After a Testnet reset** · Run `npm run verify:offline` after installation, or select **Replay 52 saved receipts** in the browser. The website retrieves the saved files from its own host. The offline ZIP includes them. The app checks each file’s size and SHA-256 against the build before comparing the saved Horizon fields with the report and archive. This assumes a trusted dashboard and cannot establish current chain inclusion. [An earlier RPC and Horizon run](https://github.com/0xRrudy/stellar-full-orbit-2026/actions/runs/50965829735) records the checks while history was available. Use `npm run capture:horizon` for a new read-only comparison of both archives while available. Results go into a new `.local` folder. The committed copies stay intact.
 
 The browser’s optional live check selects the first baseline call, all six FIFO calls, and four smaller-batch calls. It requests public hashes from Testnet Horizon and compares them with the bundled report and recordings. Uploaded CSV, schedules and local results stay on the device. The full CLI checks decode and validate the archive first.
 
@@ -249,6 +255,8 @@ Read [the integration and verification guide](docs/integration.md) for the requi
 After `npm ci`, run `npm run portable` and `python3 scripts/package-demo.py` with Python 3.10 or later. Use `python3 scripts/package-demo.py --check` to compare every packaged file to the current build and exercise the extracted Action in a clean folder. The downloads include licenses. The packaging script also writes `dist/LICENSES.txt` for static hosting.
 
 The [workflow](.github/workflows/review.yml) can publish the tested `dist` directory on GitHub Pages when a maintainer selects **Settings → Pages → Source → GitHub Actions**. Run **Payout review** on `main` after enabling it. Pull requests never deploy. The standalone dashboard also works with Pages disabled.
+
+Vite serves [the player](public/demo/) under `/demo/` and copies it to `dist/demo/`. The video uses recorded PayoutDiff screens, synthetic English narration and an original soundtrack. The standalone dashboard ZIP excludes these media files.
 
 ## Scope and prior work
 

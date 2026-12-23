@@ -138,7 +138,9 @@ The revision in each archive identifies the checkout at collection. Compare the 
 
 **When a recording is unavailable** · Use **Retry report** at startup or **Retry examples** in Build lab after a temporary failure. Retrying the examples leaves an imported recording selected. Even when examples are unavailable you can review a local recording. Closing an offline replay or leaving the evidence page stops outstanding reads.
 
-The `browser` job runs `python3 test/browser_smoke.py --package` against the HTML in `downloads/PayoutDiff.zip` on every push and pull request. It uses Chrome on Ubuntu 24.04 and [the pinned test dependencies](../test/requirements-browser.txt) for Linux x86-64 with CPython 3.12. The job needs no wallet, Stellar keys, build directory or web server.
+The `browser` job runs `python3 test/browser_smoke.py --package` against the HTML in `downloads/PayoutDiff.zip` on every push and pull request. It also runs `python3 test/demo_smoke.py` on the static player, including a cold jump to the 45 DEMO case, the four other chapters and both caption tracks. It uses Chrome on Ubuntu 24.04 and [the pinned test dependencies](../test/requirements-browser.txt) for Linux x86-64 with CPython 3.12. The job needs no wallet, Stellar keys, build directory or web server.
+
+After `npm run portable`, use `python3 test/demo_smoke.py --built` with a Chrome build that supports H.264 and AAC. This also exercises the links between the player, the local comparison, the fix and the saved Testnet receipts under a project subpath. All requests are served from the build directory.
 
 To test your own build, run `npm run portable`. In a Python environment with Playwright 1.62.0 and a compatible browser installed, run any of the following from the project root. Chromium is the default. Set `CHROMIUM_PATH`, `FIREFOX_PATH` or `WEBKIT_PATH` to use an existing Playwright-compatible executable.
 

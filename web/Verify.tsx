@@ -10,6 +10,7 @@ import {
   verifyHorizon,
 } from "../engine/horizon";
 import { readRecord } from "./records";
+import { portable } from "./common";
 import "./verify.css";
 
 export function HorizonLink({
@@ -96,9 +97,14 @@ function SavedCheck({ data }: { data: Report }) {
         else stop();
       }}
     >
-      <summary>Replay {data.count} saved receipts offline</summary>
+      <summary>
+        Replay {data.count} saved receipts{portable ? " offline" : ""}
+      </summary>
       <strong aria-live="polite">{result}</strong>
       <p>
+        {portable
+          ? "This copy includes the saved files."
+          : "The saved files load from this site without contacting Horizon."}{" "}
         This checks file hashes against this build and compares saved Horizon
         responses with the archive and report. It cannot establish current
         network inclusion. Run <code>npm run verify:offline</code> for both
@@ -205,6 +211,16 @@ export function Verify({ data }: { data: Report }) {
         {check.text}
       </div>
       <SavedCheck data={data} />
+      {check.state === "recheck" && (
+        <a
+          className="out"
+          href="https://github.com/0xRrudy/stellar-full-orbit-2026/actions/runs/50965829735"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Earlier RPC and Horizon checks <ArrowUpRight size={14} />
+        </a>
+      )}
       <details>
         <summary>What does this verify?</summary>
         <p>

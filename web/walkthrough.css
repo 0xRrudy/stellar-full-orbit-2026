@@ -55,6 +55,40 @@
 .walkrail > span {
   color: var(--teal);
 }
+.walkrail .watchdemo {
+  border-left: 1px solid #c9d7df;
+  margin-left: 5px;
+  padding: 6px 0 6px 12px;
+  color: var(--link);
+}
+.walk .diffnext {
+  margin-top: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 15px 18px;
+  border-radius: 12px;
+  color: var(--sub);
+  background: #e8f7f2;
+  border: 1px solid #bce6db;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.diffnext strong {
+  display: block;
+  color: var(--teal);
+  font-size: 16px;
+  margin-bottom: 3px;
+}
+.diffnext svg {
+  flex: none;
+  color: var(--teal);
+}
+.diffnext:hover strong,
+.walkrail .watchdemo:hover {
+  text-decoration: underline;
+}
 .walkrail > div {
   gap: 16px;
 }
