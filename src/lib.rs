@@ -84,6 +84,12 @@ impl ReviewQueue {
                         break;
                     }
                     Err(_) if cfg!(feature = "fifo") => break,
+                    // PR exercise: yield the rest of a partial batch after a refusal.
+                    // The next call resumes at the following claim.
+                    Err(_) if q.batch < 4 => {
+                        q.cursor = (i + 1) % 4;
+                        break;
+                    }
                     Err(_) => (),
                 }
             }
