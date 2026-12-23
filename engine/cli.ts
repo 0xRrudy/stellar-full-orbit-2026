@@ -270,6 +270,10 @@ async function main() {
     writeFileSync("public/archive.json", bytes);
     writeFileSync("public/SHA256SUMS", checksum);
     writeFileSync("public/horizon.json", saved?.bytes ?? "null");
+    writeFileSync(
+      "public/schedules.json",
+      readFileSync("fixtures/schedules/traces.json"),
+    );
     writeFileSync("public/report.json", JSON.stringify(demo, null, 2));
     writeFileSync(
       "public/summary.md",

@@ -1,12 +1,18 @@
 # PayoutDiff
 
-**Four successful Stellar calls. Three eligible people still waiting for 90 DEMO.**
+**Which payment will be late if you merge this change?**
 
 [**Try the 60-second review**](https://0xrrudy.github.io/stellar-full-orbit-2026/#review) · [**Watch the 89-second demo**](https://0xrrudy.github.io/stellar-full-orbit-2026/demo/) · [One-page brief](public/demo/PayoutDiff.pdf) · [Testnet receipts](#check-the-testnet-evidence)
 
-PayoutDiff helps developers review a Soroban payout queue before merging a change. See who gets paid late even when totals match, check that unpaid claims stay funded and confirm that a retry pays zero extra.
+PayoutDiff tests changes to Stellar payroll, grants and rewards. It compares who received funds by a fixed cutoff, checks reserves for blocked claims and confirms that a retry pays zero extra.
 
-**[Same total, different recipient](https://0xrrudy.github.io/stellar-full-orbit-2026/#diff)** · In a separate local Soroban experiment, both schedules paid 45 DEMO. Attempt three changed who got paid. Select **Try the fix** to see both eligible recipients paid on time, with 10 DEMO still reserved.
+| See it in action | What to check |
+| --- | --- |
+| [Stellar Testnet](https://0xrrudy.github.io/stellar-full-orbit-2026/#review) | Four calls succeeded. Nobody got paid. A smaller batch paid all three eligible recipients 90 DEMO by the same deadline. |
+| [Compare 70 schedules](https://0xrrudy.github.io/stellar-full-orbit-2026/#schedules) | Two local runs each paid four people 220 DEMO in total. **Nobody was on time in both runs.** Select **Try the fix** to pay all eight eligible people. |
+| [Pull request #1](https://github.com/0xRrudy/stellar-full-orbit-2026/pull/1) | In a separate self-test, a queue change passed the ordinary PR test job but left D short by 40 DEMO in two scenarios. [HOLD](fixtures/pr/hold.md) → [PASS in all nine](fixtures/pr/pass.md). |
+
+[Reproduce the PR and choose a release policy](docs/field-test.md) · [Failed check](https://github.com/0xRrudy/stellar-full-orbit-2026/actions/runs/51408301096/job/158845438251) · [Repaired check](https://github.com/0xRrudy/stellar-full-orbit-2026/actions/runs/51408907977/job/158847541062)
 
 Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail). [Scope and prior work](#scope-and-prior-work) · [GitHub Action](docs/action.md) · [CI results](https://github.com/0xRrudy/stellar-full-orbit-2026/actions/workflows/review.yml)
 
@@ -29,6 +35,14 @@ The command succeeds when the expected regression is detected. It verifies 52 ar
 **In a pull request** · The [starter project](https://github.com/0xRrudy/stellar-full-orbit-2026/raw/refs/heads/main/downloads/PayoutDiff-action.zip) includes a balance recorder, policy, example workflow and Node 24 Action. [Compare two WASM builds](#compare-two-local-builds) to test a compatible contract directly.
 
 ## Same total, different recipient
+
+**[Nine distinct amounts](https://0xrrudy.github.io/stellar-full-orbit-2026/#schedules)** · At attempt six, the next recipient changes. By attempt nine the original order has paid rows 2, 5, 6 and 9. The proposed order has paid rows 3, 4, 7 and 8. Both hold 230 DEMO and eventually settle all 450. Both miss the cutoff. Moving on after the first refusal pays 440 on time and keeps 10 reserved for row 1.
+
+![The two sets of four on-time recipients share no rows despite equal totals](docs/schedules.png)
+
+Run `npm run schedules` after `npm ci` for an offline replay, CSV and two job summaries. [How the 70 sets were selected](docs/open-source.md#nine-distinct-amounts) explains the scope and [how to regenerate the transfers](#compare-two-local-builds). The local Soroban host uses synthetic recipients and mocked setup and issuer authorization.
+
+### Three rows from the video
 
 A rewards team changes the order in which it submits claims. One recipient is temporarily blocked. **Both runs pay 45 DEMO by the cutoff, hold 55, and eventually settle all 100.** A totals check misses the change. PayoutDiff traces it to attempt three.
 
@@ -75,7 +89,7 @@ All three paths settle 300.06 after repair and pay zero on repeat. These are loc
 
 ![One retry delays row 3 on the same unmodified Stellar example](docs/case.png)
 
-- [Reproduce ten local trials](docs/open-source.md) with `npm run case` after installing the [build prerequisites](#compare-two-local-builds). The host checks transfer events, reserve, claim state and recovery.
+- [Reproduce ten local trials and the 71-run schedule experiment](docs/open-source.md) with `npm run case` after installing the [build prerequisites](#compare-two-local-builds). The host checks transfer events, reserve, claim state and recovery.
 - [Use the GitHub Action](docs/action.md) with a reviewer-owned policy and credit trace from your test. [A consumer workflow](examples/consumer.yml) keeps the policy on the PR base. The standalone action reads observations and never executes a candidate contract.
 - In **Compare traces → Use my traces**, open `policy.json`, `base.json` and `change.json` from [fixtures/equal](fixtures/equal). Select **Compare locally** to see row 2 miss the cutoff. Replace only the candidate with `fix.json` and compare again for PASS. You can paste synthetic traces, filter tables over ten rows by **Newly late**, and download the Markdown summary or a CSV of all claims.
 
@@ -205,6 +219,8 @@ The [first archive](evidence/archive.json) covers ledgers 6259785–6259798 on D
 **[Dated Testnet checks on GitHub](https://github.com/0xRrudy/stellar-full-orbit-2026/actions/workflows/testnet.yml)** · Open a run to see the two archive hashes and separate results from RPC and Horizon. Each successful job records what the endpoint returned at that time. The [read-only workflow](.github/workflows/testnet.yml) runs on changes to the archives or the workflow on `main`, or on manual request. It never submits a transaction. An expired history can prevent a later match.
 
 ### Choose a verification method
+
+Start with `npm run verify:offline`. If a live RPC call returns RECHECK because its history has expired, try Horizon for envelopes, results and payout effects. Horizon cannot confirm contract storage. On Node 24 behind a trusted HTTPS proxy, use `NODE_USE_ENV_PROXY=1 NODE_USE_SYSTEM_CA=1 npm run verify:horizon` if the default client cannot connect.
 
 | Command after installation | What a successful check covers |
 | --- | --- |

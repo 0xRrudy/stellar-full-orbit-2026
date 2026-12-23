@@ -5,7 +5,13 @@ import { defineConfig } from "vite";
 // Pin the recordings in the application bundle, independently of the JSON
 // served later. npm run report creates these after the CLI replay.
 const records = Object.fromEntries(
-  ["report.json", "lab.json", "archive.json", "horizon.json"].map((name) => {
+  [
+    "report.json",
+    "lab.json",
+    "archive.json",
+    "horizon.json",
+    "schedules.json",
+  ].map((name) => {
     const bytes = readFileSync("public/" + name);
     return [
       name,

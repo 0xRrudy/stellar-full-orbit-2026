@@ -1,4 +1,5 @@
 import { CreditComparison } from "./CreditComparison";
+import { ScheduleReview } from "./ScheduleReview";
 import { OpenCase } from "./OpenCase";
 import { isStop, Walkthrough } from "./Walkthrough";
 import { PolicyLab } from "./PolicyLab";
@@ -19,6 +20,7 @@ function App({ data }: { data: Report }) {
   const current = () => {
     const route = location.hash.slice(1);
     if (route === "diff") return "diff" as const;
+    if (route === "schedules") return "schedules" as const;
     if (route === "case") return "case" as const;
     return isStop(route)
       ? route
@@ -101,7 +103,7 @@ function App({ data }: { data: Report }) {
           </a>
           <div className="network">
             <Orbit />
-            {page === "diff"
+            {page === "diff" || page === "schedules"
               ? "Local comparison"
               : page === "policy" || page === "review/try"
                 ? "Browser WASM"
@@ -110,6 +112,7 @@ function App({ data }: { data: Report }) {
                   : "Stellar Testnet"}
           </div>
           {page === "diff" ||
+          page === "schedules" ||
           page === "case" ||
           page === "lab" ||
           page === "policy" ||
@@ -256,7 +259,9 @@ function App({ data }: { data: Report }) {
           />
         )}
         {page === "evidence" && <Evidence data={data} />}
+        {page === "schedules" && <ScheduleReview />}
         {!isStop(page) &&
+          page !== "schedules" &&
           page !== "diff" &&
           page !== "case" &&
           page !== "policy" &&
@@ -269,13 +274,15 @@ function App({ data }: { data: Report }) {
       <footer className="wrap">
         <span>
           Test assets only ·{" "}
-          {page === "diff"
-            ? "Supplied observations"
-            : page === "policy" || page === "review/try"
-              ? "Local policy simulation"
-              : page === "preflight"
-                ? "Read-only checks"
-                : "Archived results"}
+          {page === "schedules"
+            ? "Recorded local Soroban transfers"
+            : page === "diff"
+              ? "Supplied observations"
+              : page === "policy" || page === "review/try"
+                ? "Local policy simulation"
+                : page === "preflight"
+                  ? "Read-only checks"
+                  : "Archived results"}
         </span>
         <a
           href="https://github.com/0xRrudy/stellar-full-orbit-2026"

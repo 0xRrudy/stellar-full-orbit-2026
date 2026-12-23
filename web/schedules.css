@@ -1,0 +1,231 @@
+.comparison-options,
+.schedule-tools,
+.schedule-tools > div,
+.schedule-verdict,
+.schedule-verdict > div,
+.schedule-pick,
+.schedule-sum,
+.pr-proof,
+.pr-runs,
+.pr-proof a {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.comparison-options,
+.schedule-tools,
+.schedule-verdict,
+.schedule-pick,
+.pr-proof {
+  justify-content: space-between;
+}
+.comparison-options {
+  margin: 14px 0 18px;
+}
+.comparison-options .casetoggle {
+  flex: 1 1 430px;
+  margin: 0;
+}
+.schedule-board {
+  border-top: 3px solid #1b8377;
+}
+.schedule-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+.schedule-run {
+  min-width: 0;
+}
+.schedule-pick b {
+  color: var(--dark);
+  font-size: 15px;
+}
+.schedule-pick select,
+.schedule-pick > span {
+  font-weight: 540;
+  color: var(--link);
+  font-size: 13px;
+  padding: 8px;
+  border: 1px solid #cedde9;
+  border-radius: 7px;
+  background: white;
+  max-width: 100%;
+}
+.schedule-pick select {
+  cursor: pointer;
+}
+.schedule-pick > span {
+  border-color: transparent;
+  color: var(--teal);
+}
+.schedule-sum {
+  margin: 12px 0;
+  font-size: 13px;
+  color: var(--sub);
+}
+.schedule-sum strong {
+  color: var(--dark);
+  font-size: 25px;
+  letter-spacing: -0.045em;
+}
+.schedule-rows {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 5px;
+}
+.schedule-rows > div {
+  display: grid;
+  text-align: center;
+  padding: 7px 0;
+  color: #566b82;
+  background: #f1f5f9;
+  border: 1px solid #e9eff5;
+  border-radius: 7px;
+  font-size: 13px;
+}
+.schedule-rows span {
+  font-size: 11px;
+}
+.schedule-rows .credited {
+  color: #065449;
+  background: #d9f7ed;
+  border-color: #9ae2cf;
+}
+.schedule-verdict {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+  padding-top: 16px;
+}
+.schedule-verdict div > span:last-child,
+.schedule-tools p,
+.pr-proof p,
+.schedule-scope {
+  color: var(--sub);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 0;
+}
+.schedule-tools {
+  padding: 14px 0 18px;
+}
+.schedule-tools button,
+.pr-proof a {
+  font-weight: 600;
+  color: var(--link);
+  font-size: 13px;
+  gap: 6px;
+}
+.schedule-tools button:hover,
+.pr-proof a:hover {
+  text-decoration: underline;
+}
+.pr-proof {
+  background: #e8f0fb;
+  border: 1px solid #d5e3f5;
+  border-radius: 12px;
+  padding: 16px 22px;
+  margin: 0 0 18px;
+}
+.pr-proof > div:first-child {
+  flex: 1 1 400px;
+}
+.pr-proof p {
+  margin-top: 4px;
+  color: #415971;
+}
+.pr-proof .pr-details {
+  display: inline;
+  white-space: normal;
+}
+.pr-runs {
+  gap: 9px;
+}
+.pr-runs a {
+  display: inline-flex;
+  gap: 5px;
+  flex-wrap: nowrap;
+  border-radius: 8px;
+  padding: 9px 11px;
+  background: white;
+  box-shadow: var(--shadow);
+  color: var(--teal);
+}
+.pr-runs a:first-child {
+  color: var(--red);
+}
+.schedule-scope {
+  max-width: 820px;
+  margin: 16px 0;
+}
+@media (max-width: 950px) {
+  .schedule-pair {
+    gap: 18px;
+  }
+  .schedule-pick {
+    gap: 6px;
+  }
+  .schedule-sum strong {
+    font-size: 22px;
+  }
+}
+@media (max-width: 800px) {
+  .schedule-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+  }
+  .schedule-verdict > div {
+    gap: 7px 10px;
+  }
+  .schedule-sum {
+    margin: 5px 0;
+  }
+  .pr-proof {
+    padding: 14px;
+  }
+}
+@media (max-width: 540px) {
+  .comparison-options .caselaunch {
+    font-size: 13px;
+  }
+  .schedule-verdict {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+  .schedule-verdict .primary {
+    width: 100%;
+    justify-content: center;
+  }
+  .schedule-rows {
+    gap: 3px;
+  }
+  .schedule-rows > div {
+    font-size: 12px;
+    padding: 4px 0;
+  }
+  .schedule-pick select,
+  .schedule-pick > span {
+    font-size: 12px;
+    padding: 7px 4px;
+  }
+  .schedule-pick b {
+    font-size: 13px;
+  }
+  .schedule-sum strong {
+    font-size: 19px;
+  }
+  .schedule-sum {
+    font-size: 12px;
+  }
+  .pr-runs a {
+    font-size: 12px;
+    padding: 9px 7px;
+  }
+  .pr-proof {
+    padding: 12px;
+  }
+  .pr-runs {
+    gap: 6px;
+  }
+}

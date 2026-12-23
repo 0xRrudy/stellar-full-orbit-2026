@@ -18,6 +18,8 @@ Open the [offline dashboard](https://github.com/0xRrudy/stellar-full-orbit-2026/
 
 ## A trial pull request
 
+See [the project's own PR with a failed check and a repair](https://github.com/0xRrudy/stellar-full-orbit-2026/blob/main/docs/field-test.md). That exercise builds two queue contracts. This smaller starter compares recorded payment data with no Rust toolchain.
+
 1. Review the included `.github` directory. It holds the vendored Action and a read-only workflow. Keep both that directory and `tests` on the trusted base branch. Merge with existing files carefully.
 2. The base `tests/credits.json` represents the passing run. In a trial change, replace this one file with `observed/change.json`. Expect a failed job and row 2 newly late. Restore `observed/fix.json` to see the check clear. The included `cases` directory also has all three traces from the host.
 3. Check the job summary. `decision` is `pass`, `hold` or `recheck`. Only PASS succeeds. The first command above compares two failing orders, while the workflow starts from a passing base. In both cases row 2 misses the deadline in the candidate.

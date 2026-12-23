@@ -246,7 +246,43 @@ def review(browser, html, width, height):
     find(".walkbuttons .primary").click()
     expect(find(".proofcard .hlink")).to_have_count(6)
     expect(find(".watchdemo")).to_have_count(0)
-    find(".diffnext").click()
+    expect(find(".pr-runs a")).to_have_count(2)
+    expect(find(".pr-proof .pr-details")).to_have_attribute("href", "https://github.com/0xRrudy/stellar-full-orbit-2026/blob/main/docs/field-test.md")
+    find('.diffnext[href="#schedules"]').click()
+    expect(find(".schedules h1")).to_contain_text("No overlap")
+    expect(find(".schedule-verdict")).to_contain_text("0 of 4 recipients in common")
+    expect(find(".schedule-verdict")).to_contain_text("Newly late rows · 2, 5, 6, 9")
+    expect(find(".diffhead").first).to_contain_text("First change · #6")
+    expect(find(".diffdecision .verdict")).to_have_text("HOLD")
+    expect(find(".schedule-rows .credited")).to_have_count(8)
+    check_columns(find(".schedule-rows, .schedule-run, .diffrows"))
+    check_width()
+    find(".schedule-verdict button").press("Enter")
+    expect(find(".diffdecision .verdict")).to_have_text("PASS")
+    expect(find(".schedule-verdict")).to_contain_text("440 paid · 10 reserved")
+    expect(find(".schedule-verdict button")).to_be_focused()
+    expect(find(".schedule-rows .credited")).to_have_count(12)
+    check_width()
+    find(".schedule-verdict button").click()
+    select = find(".schedule-pick select")
+    expect(select.last.locator("option")).to_have_count(70)
+    select.last.select_option("0")
+    expect(find(".schedule-sum").last).to_contain_text("140 DEMO")
+    expect(find(".schedule-verdict")).to_contain_text("2 of 4 recipients in common")
+    select.first.select_option("69")
+    expect(find(".schedule-sum").first).to_contain_text("300 DEMO")
+    expect(select.last.locator("option[value='69']")).to_be_disabled()
+    if width == 1440:
+        with page.expect_download() as saved:
+            find(".schedule-tools button").last.click()
+        lines = saved.value.path().read_text().splitlines()
+        assert len(lines) == 72 and lines[-1].endswith(",440,10,450,0")
+    find(".schedule-tools button").first.click()
+    expect(find(".schedules h1")).to_contain_text("No overlap")
+    expect(find(".diffdecision dl")).to_contain_text("Held at cutoff230")
+    check_width()
+    find('.schedules .casesources a[href="#review/check"]').click()
+    find('.diffnext[href="#diff"]').click()
     expect(find(".diffhead").first).to_contain_text("First change · #3")
     expect(find(".diffdecision .verdict")).to_have_text("HOLD")
     find(".difffix").press("Enter")
@@ -700,7 +736,7 @@ def failure_modes(browser, html):
     page.set_content(html)
     assert "needs JavaScript" in page.locator("body").inner_text()
     page.close()
-    for case in ("corrupt", "no-wasm", "missing-lab", "missing-saved", "changed-meta"):
+    for case in ("corrupt", "no-wasm", "missing-lab", "missing-saved", "changed-meta", "changed-schedules"):
         page = offline_page(browser)
         page.set_default_timeout(5000)
         errors = []
@@ -720,6 +756,10 @@ def failure_modes(browser, html):
                   return new Response("", {status:404});
                 }
                 const response = await real(url, options);
+                if (!failed && mode === "changed-schedules" && url === window.files["schedules.json"]) {
+                    failed = true;
+                    return new Response((await response.text()).replace('"retry":"0"', '"retry":"1"'));
+                }
                 if (mode === "changed-meta" && url === window.files["archive.json"]) {
                     // Same length and all Horizon fields still match. Only
                     // the digest check can detect this metadata change.
@@ -744,6 +784,12 @@ def failure_modes(browser, html):
             page.get_by_role("button", name="Retry report").click()
             expect(page.locator("h1")).to_contain_text("Three claims were late")
         else:
+            if case == "changed-schedules":
+                page.locator('.queueactions a[href="#schedules"]').click()
+                expect(page.get_by_role("alert")).to_contain_text("No decision")
+                expect(page.locator(".schedule-verdict")).to_have_count(0)
+                page.get_by_role("button", name="Retry schedules").click()
+                expect(page.locator(".schedule-verdict")).to_contain_text("HOLD")
             if case == "no-wasm":
                 page.locator(".guideopen").click()
                 page.locator(".walk:visible .walkbuttons .primary").click()

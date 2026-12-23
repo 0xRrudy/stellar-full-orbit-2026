@@ -4,7 +4,12 @@ import { decodeInput, parseInput } from "../engine/input";
 import { fetchBytes } from "../engine/response";
 import { file } from "./common";
 
-type RecordName = "report.json" | "lab.json" | "archive.json" | "horizon.json";
+type RecordName =
+  | "report.json"
+  | "lab.json"
+  | "archive.json"
+  | "horizon.json"
+  | "schedules.json";
 declare const __PAYOUT_RECORDS__: Record<
   RecordName,
   { size: number; sha256: string }

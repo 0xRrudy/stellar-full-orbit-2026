@@ -9,6 +9,7 @@ const files = Object.fromEntries(
     "lab.json",
     "archive.json",
     "horizon.json",
+    "schedules.json",
     "summary.md",
     "SHA256SUMS",
   ].map((name) => {

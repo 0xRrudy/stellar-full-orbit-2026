@@ -134,6 +134,9 @@ export function Panel({
               <a className="caselaunch" href="#diff">
                 <GitCompareArrows size={16} /> Compare traces
               </a>
+              <a className="caselaunch" href="#schedules">
+                <GitCompareArrows size={16} /> 70 schedules
+              </a>
             </div>
           )}
           {id === "fifo" && (

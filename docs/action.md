@@ -1,5 +1,7 @@
 # Review a payout change in a pull request
 
+[PR #1](https://github.com/0xRrudy/stellar-full-orbit-2026/pull/1) shows the full contract comparison in this repository. The [saved results](field-test.md) include both revisions. For a project with its own payout interface, use the credit recorder below.
+
 A rewards team has three claim attempts before its cutoff. One account cannot receive the asset. Does one extra retry delay someone else? Use a policy owned by the reviewer and a separate file of actual credits from the candidate's test. No contract deployment or user data is needed.
 
 ## Compare two runs without installing packages

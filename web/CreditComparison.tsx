@@ -281,19 +281,22 @@ function Breakdown({ data, diff }: { data: Pair; diff: CreditDiff }) {
     </section>
   );
 }
-function Result({
+export function Result({
   data,
   mode,
   switchTo,
+  schedule,
 }: {
   data: Pair;
   mode: number;
   switchTo: (i: number) => void;
+  schedule?: typeof ref;
 }) {
   const { policy, base, candidate } = data;
   const diff = compareCredits(policy, base, candidate);
   const { after, before, newShortfall, newlyLate } = diff;
   const pass = after.decision === "pass";
+  const source = schedule ?? ref;
   // A zero delta can hide a claim that was already late, an accounting
   // failure or a retry that moved funds despite an on-time payout.
   const retryPaid = candidate.retry !== "0" && after.missing === "0";
@@ -349,7 +352,17 @@ function Result({
               </small>
             </h2>
           )}
-          {mode === 0 ? (
+          {schedule ? (
+            <p>
+              {pass
+                ? "All eight eligible rows are paid. Row 1 can claim its 10 DEMO after recovery."
+                : "Newly late rows · " + rowList(newlyLate)}
+              <br />
+              No longer late · {rowList(diff.noLongerLate)}
+              <br />
+              Still late · {rowList(diff.stillLate)}
+            </p>
+          ) : mode === 0 ? (
             <p>
               Row 2 loses its slot to row 3. Each run pays 45 DEMO, yet a
               different person misses the cutoff.
@@ -400,7 +413,7 @@ function Result({
               <dd>{units(candidate.retry)}</dd>
             </div>
           </dl>
-          {mode !== 2 && (
+          {mode !== 2 && !schedule && (
             <button className="difffix" onClick={() => switchTo(mode ? 0 : 1)}>
               {mode ? (
                 <>
@@ -482,21 +495,22 @@ function Result({
         <section className="casesources">
           <h2>How this was recorded</h2>
           <p>
-            Three local runs of Stellar’s unchanged Merkle distribution
-            contract, with synthetic amounts and mocked setup and issuer
-            authorizations. The same root fixes the recipients and amounts.
-            Refusals consume one attempt. Both the baseline and the changed
-            order miss the deadline. The fix is a third recording.
+            {schedule ? "Seventy schedules and one repair" : "Three local runs"}{" "}
+            of Stellar’s unchanged Merkle distribution contract, with synthetic
+            amounts and mocked setup and issuer authorizations. The same root
+            fixes the recipients and amounts. Refusals consume one attempt. Both
+            the baseline and the changed order miss the deadline. The fix is a
+            separate recording.
           </p>
           <div className="caselinks">
             <code>npm run case</code>
             <span>
-              WASM {short(ref.sha256)}{" "}
-              <CopyValue value={ref.sha256} label="Copy WASM hash" />
+              WASM {short(source.sha256)}{" "}
+              <CopyValue value={source.sha256} label="Copy WASM hash" />
             </span>
             <span>
-              Merkle root {short(ref.root)}{" "}
-              <CopyValue value={ref.root} label="Copy Merkle root" />
+              Merkle root {short(source.root)}{" "}
+              <CopyValue value={source.root} label="Copy Merkle root" />
             </span>
             <a className="out" href="#case">
               Try the SDP amounts <ArrowRight size={14} />
@@ -558,22 +572,27 @@ export function CreditComparison({
           <ArrowLeft size={15} /> Testnet review
         </a>
       </div>
-      <div
-        className="casetoggle"
-        role="group"
-        aria-label="Compare payout traces"
-      >
-        {["Changed order", "Move on", "Use my traces"].map((label, i) => (
-          <button
-            key={label}
-            aria-pressed={mode === i}
-            onClick={() => {
-              if (mode !== i) switchTo(i);
-            }}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="comparison-options">
+        <div
+          className="casetoggle"
+          role="group"
+          aria-label="Compare payout traces"
+        >
+          {["Changed order", "Move on", "Use my traces"].map((label, i) => (
+            <button
+              key={label}
+              aria-pressed={mode === i}
+              onClick={() => {
+                if (mode !== i) switchTo(i);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <a className="caselaunch" href="#schedules">
+          Explore 70 schedules <ArrowRight size={15} />
+        </a>
       </div>
       <Activity mode={mode === 2 ? "visible" : "hidden"}>
         <Inputs set={set} />

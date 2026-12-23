@@ -11,6 +11,7 @@ import { type Experiment, experiment } from "../engine/experiment";
 import { limit, roles } from "../engine/plan";
 import { planFor } from "../engine/preflight";
 import { compare, units } from "../engine/review";
+import { PullRequestProof } from "./PullRequestProof";
 import { labels, phase, portable, save, Simulation } from "./common";
 import { HorizonLink, Verify } from "./Verify";
 import type { Checks } from "../engine/report";
@@ -326,22 +327,33 @@ export function Walkthrough({
         <Inspect data={data} />
       )}
       {index === 2 && (
-        <a
-          className="diffnext"
-          href="#diff"
-          onClick={(e) => {
-            if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey)
-              openExample?.();
-          }}
-        >
-          <span>
-            <strong>Same total, different recipient</strong>
-            Two local Soroban runs each paid 45 DEMO. See whose payment slipped
-            past the cutoff.
-          </span>
-          <ArrowRight size={20} aria-hidden="true" />
-        </a>
+        <div className="walk-examples">
+          <a
+            className="diffnext"
+            href="#diff"
+            onClick={(e) => {
+              if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey)
+                openExample?.();
+            }}
+          >
+            <span>
+              <strong>Same total, different recipient</strong>
+              Two local Soroban runs each paid 45 DEMO. See whose payment
+              slipped past the cutoff.
+            </span>
+            <ArrowRight size={20} aria-hidden="true" />
+          </a>
+          <a className="diffnext" href="#schedules">
+            <span>
+              <strong>Four paid in each run. No overlap.</strong>
+              Compare 70 local schedules. Two pay 220 DEMO to completely
+              different groups.
+            </span>
+            <ArrowRight size={20} aria-hidden="true" />
+          </a>
+        </div>
       )}
+      {index === 2 && <PullRequestProof />}
       <div className="walkbuttons">
         <a className="out" href={index ? "#" + stops[index - 1][0] : "#fifo"}>
           <ArrowLeft size={14} />
