@@ -19,15 +19,64 @@ if (tracks.length === 2) {
   document.querySelector("#languages").hidden = false;
 }
 
-// Browsers may discard a seek made before they know the duration.
-// Keep only the last requested chapter if the first load is slow.
+// Keep the most recent choice while the duration or the full file loads.
 let pending = null;
-video.addEventListener("loadedmetadata", () => {
-  if (pending !== null) {
-    video.currentTime = pending;
+let loadingFile = false;
+const source = video.src;
+
+function play() {
+  video.play().catch((error) => {
+    if (error.name === "AbortError") return;
+    if (video.error) unavailable();
+    else message("Use the play button on the video to continue.");
+  });
+}
+
+// Some static servers return a single, non-seekable 200 response. Only
+// buffer the MP4 in this case, when the viewer actually asks to jump.
+async function loadSeekableFile() {
+  loadingFile = true;
+  video.pause();
+  // Release the partially buffered request before fetching the same URL.
+  video.removeAttribute("src");
+  video.load();
+  message("Loading the video for chapter playback…");
+  try {
+    const response = await fetch(source);
+    if (!response.ok) throw Error();
+    const file = await response.blob();
+    video.src = URL.createObjectURL(file);
+    play();
+  } catch {
+    video.src = source;
     pending = null;
+    message(
+      "Could not jump to that chapter. Play from the start or download the MP4.",
+    );
+  } finally {
+    loadingFile = false;
   }
-});
+}
+function jump() {
+  if (pending === null || loadingFile) return;
+  if (video.readyState === video.HAVE_NOTHING) {
+    play();
+    return;
+  }
+  const ranges = video.seekable;
+  if (
+    pending > 0 &&
+    video.src === source &&
+    (!ranges.length || ranges.end(ranges.length - 1) < pending)
+  ) {
+    void loadSeekableFile();
+    return;
+  }
+  video.currentTime = pending;
+  pending = null;
+  play();
+}
+video.addEventListener("loadedmetadata", jump);
 function markChapter() {
   const active = starts.findLastIndex(
     (time) => time <= video.currentTime + 0.02,
@@ -64,13 +113,8 @@ chapters.forEach((link, index) => {
     )
       return;
     event.preventDefault();
-    if (video.readyState === video.HAVE_NOTHING) pending = starts[index];
-    else video.currentTime = starts[index];
-    video.play().catch((error) => {
-      if (error.name === "AbortError") return;
-      if (video.error) unavailable();
-      else message("Use the play button on the video to continue.");
-    });
+    pending = starts[index];
+    jump();
     if (video.getBoundingClientRect().top < 0)
       video.scrollIntoView({ block: "nearest" });
   });

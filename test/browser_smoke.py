@@ -129,11 +129,27 @@ def review(browser, html, width, height):
     expect(find(".diffdecision")).to_have_count(0)
     find(".diffinput .primary").click()
     expect(find(".diffdecision .verdict")).to_have_text("HOLD")
+    expect(find(".diffcards")).to_be_focused()
+    expect(find(".diffbrief" if width <= 820 else ".diffdecision h2")).to_be_in_viewport()
     inputs = find(".diffinput textarea")
     inputs.last.fill(Path("fixtures/equal/fix.json").read_text())
     expect(find(".diffdecision")).to_have_count(0)
     find(".diffinput .primary").click()
     expect(find(".diffdecision .verdict")).to_have_text("PASS")
+    if width in (320, 1024):
+        fixed = json.loads(inputs.last.input_value())
+        for broken, message in [
+            (dict(fixed, retry="1"), "0.0000001 extra on retry"),
+            (dict(fixed, recovery=["0", "0", "0"]), "Recovery must settle"),
+            (json.loads(inputs.nth(1).input_value()), "45 late at cutoff"),
+        ]:
+            inputs.last.fill(json.dumps(broken))
+            find(".diffinput .primary").press("Enter")
+            expect(find(".diffdecision .verdict")).to_have_text("HOLD")
+            expect(find(".diffdecision h2")).to_contain_text(message)
+            expect(find(".diffbrief")).to_contain_text(message)
+            expect(find(".diffcards")).to_be_focused()
+            check_width()
     check_width()
     inputs.nth(1).fill('{"private-test":5,"private-test":4}')
     expect(find(".diffsummary")).to_have_count(0)
@@ -171,6 +187,8 @@ def review(browser, html, width, height):
     find(".casecustom summary").click()
     find(".casecustom .primary").click()
     expect(find(".customresult")).to_contain_text("HOLD")
+    expect(find(".customresult")).to_be_focused()
+    expect(find(".customresult")).to_be_in_viewport()
     find(".casecustom button.out").first.click()
     expect(find(".customresult")).to_have_count(0)
     find(".casecustom .primary").click()
@@ -387,6 +405,12 @@ def review(browser, html, width, height):
     with page.expect_download() as event:
         find('.menu a[download="archive.json"]').click()
     assert event.value.path().read_bytes() == Path("evidence/archive.json").read_bytes()
+    if width == 1440:
+        find(".download").click()
+        with page.expect_download() as checksum:
+            find('.menu a[download="SHA256SUMS"]').click()
+        assert checksum.value.suggested_filename == "SHA256SUMS"
+        assert checksum.value.path().read_bytes() == Path("evidence/SHA256SUMS").read_bytes()
 
     switch("lab")
     expect(find("button.labrow")).to_have_count(9)

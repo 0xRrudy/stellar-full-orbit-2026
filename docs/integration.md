@@ -142,6 +142,10 @@ The `browser` job runs `python3 test/browser_smoke.py --package` against the HTM
 
 After `npm run portable`, use `python3 test/demo_smoke.py --built` with a Chrome build that supports H.264 and AAC. This also exercises the links between the player, the local comparison, the fix and the saved Testnet receipts under a project subpath. All requests are served from the build directory.
 
+The chapter test covers HTTP 206 and servers that return the full video with HTTP 200. If the browser cannot seek to a selected chapter, the player loads the 13 MB file into memory for that jump. The dashboard never loads the video itself.
+
+The standalone review tests check focus after a successful submission, a retry that pays one extra base unit and cases where a zero change in late payments still blocks release. The exported `SHA256SUMS` file should keep its name alongside `archive.json`. In the download directory, run `sha256sum -c SHA256SUMS` to check the pair.
+
 To test your own build, run `npm run portable`. In a Python environment with Playwright 1.62.0 and a compatible browser installed, run any of the following from the project root. Chromium is the default. Set `CHROMIUM_PATH`, `FIREFOX_PATH` or `WEBKIT_PATH` to use an existing Playwright-compatible executable.
 
 ```sh

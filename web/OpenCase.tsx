@@ -39,7 +39,7 @@ const runs = [
 ];
 function Trial() {
   const [output, setOutput] = useState("");
-  const { inputs, reset, read, disabled } = useCreditFields(
+  const { inputs, reset, read, disabled, resultId } = useCreditFields(
     () => [policy, retry].map((value) => JSON.stringify(value, null, 2)),
     () => setOutput(""),
   );
@@ -82,7 +82,7 @@ function Trial() {
         )}
       </div>
       {output && (
-        <pre className="customresult" role="status">
+        <pre id={resultId} tabIndex={-1} className="customresult" role="status">
           {output}
         </pre>
       )}

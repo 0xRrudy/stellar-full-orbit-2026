@@ -15,13 +15,18 @@ const examples = (values: string[]): Field[] =>
 
 // Both editors validate the complete set together, so the files can be
 // selected in any order. A failed replacement cannot reuse a previous PASS.
-export function useCreditFields(defaults: () => string[], clear: () => void) {
+export function useCreditFields(
+  defaults: () => string[],
+  clear: () => void,
+  targetId?: string,
+) {
   const [fields, edit] = useState(() => examples(defaults()));
   const [error, fail] = useState<{ index: number; reason: string } | null>(
     null,
   );
   const controls = useRef<(HTMLTextAreaElement | null)[]>([]);
   const id = useId();
+  const resultId = targetId ?? id + "-result";
   const pickers = useRef<(HTMLInputElement | null)[]>([]);
   const labels =
     fields.length === 3
@@ -75,6 +80,14 @@ export function useCreditFields(defaults: () => string[], clear: () => void) {
         traces.push(trace);
       }
       fail(null);
+      // Both editors render the decision below a tall form. Move focus only
+      // after a successful submission, including a repeat of the same input.
+      requestAnimationFrame(() => {
+        const result = document.getElementById(resultId);
+        if (!result?.getClientRects().length) return;
+        result.focus({ preventScroll: true });
+        result.scrollIntoView({ block: "start" });
+      });
       return { policy, traces };
     } catch (e) {
       clear();
@@ -147,5 +160,5 @@ export function useCreditFields(defaults: () => string[], clear: () => void) {
       })}
     </div>
   );
-  return { inputs, reset, read, disabled };
+  return { inputs, reset, read, disabled, resultId };
 }

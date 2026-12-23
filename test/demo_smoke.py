@@ -12,6 +12,7 @@ SITE = "https://payout.test/stellar-full-orbit-2026/"
 def check(browser, root):
     page = browser.new_page(viewport={"width": 1366, "height": 900})
     errors, fetched = [], []
+    ranges = True
 
     def serve(route):
         url = route.request.url
@@ -29,7 +30,7 @@ def check(browser, root):
         if asset.suffix == ".vtt":
             return route.fulfill(path=asset, content_type="text/vtt")
         # Support media seeking on first play, as on a static Pages deployment.
-        if asset.suffix == ".mp4" and "range" in route.request.headers:
+        if ranges and asset.suffix == ".mp4" and "range" in route.request.headers:
             start, end = route.request.headers["range"].removeprefix("bytes=").split("-")
             size = asset.stat().st_size
             first, last = int(start), min(int(end) if end else size - 1, size - 1)
@@ -40,7 +41,7 @@ def check(browser, root):
 
     page.route("**/*", serve)
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.set_default_timeout(15000)
+    page.set_default_timeout(30000)
     if root == Path("dist"):
         page.goto(SITE + "#review")
         expect(page.locator(".watchdemo")).to_have_attribute("href", "./demo/")
@@ -85,6 +86,20 @@ def check(browser, root):
     assert video.evaluate("v => [...v.textTracks].every(t => t.mode === 'disabled')")
     video.evaluate("v => v.textTracks[1].mode='showing'")
     expect(captions).to_have_value("ko")
+    assert video.evaluate("v => !v.currentSrc.startsWith('blob:')")
+    # A server that ignores Range can report one seekable interval [0, 0].
+    # Start from a cold player with Korean subtitles on that server as well.
+    ranges = False
+    page.reload()
+    captions.select_option("ko")
+    chapters.nth(3).click()
+    page.wait_for_function("""() => {
+        const v = document.querySelector("video");
+        return !v.paused && !v.seeking && v.currentTime > 52.1 && v.currentTime < 55 &&
+            v.textTracks[1].mode === "showing" && v.textTracks[1].activeCues?.length;
+    }""")
+    expect(chapters.nth(3)).to_have_attribute("aria-current", "time")
+    expect(page.locator("#notice")).to_be_hidden()
     if root == Path("dist"):
         page.locator('a[href="../#diff"]').click()
         expect(page.locator(".diffdecision .verdict")).to_have_text("HOLD")
@@ -95,7 +110,7 @@ def check(browser, root):
         expect(page.locator(".savedcheck strong")).to_contain_text("52 transactions")
     assert not errors, errors
     page.close()
-    print("Video, 5 chapter jumps, 2 caption tracks, transcript and 6 screen widths passed")
+    print("Video with and without byte ranges, 5 chapters, 2 caption tracks, transcript and 6 widths passed")
 
 
 if __name__ == "__main__":

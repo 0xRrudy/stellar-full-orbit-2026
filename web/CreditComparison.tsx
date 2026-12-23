@@ -45,10 +45,13 @@ const command =
   "node index.mjs policy.json candidate.json --baseline base.json";
 const defaults = () =>
   [terms, prior, change].map((d) => JSON.stringify(d, null, 2));
+const resultId = "local-comparison-result";
 
 function Inputs({ set }: { set: (next: Pair | null) => void }) {
-  const { inputs, reset, read, disabled } = useCreditFields(defaults, () =>
-    set(null),
+  const { inputs, reset, read, disabled } = useCreditFields(
+    defaults,
+    () => set(null),
+    resultId,
   );
   function review() {
     const data = read();
@@ -291,14 +294,40 @@ function Result({
   const diff = compareCredits(policy, base, candidate);
   const { after, before, newShortfall, newlyLate } = diff;
   const pass = after.decision === "pass";
+  // A zero delta can hide a claim that was already late, an accounting
+  // failure or a retry that moved funds despite an on-time payout.
+  const retryPaid = candidate.retry !== "0" && after.missing === "0";
+  const reason =
+    !pass && !retryPaid && after.missing === "0"
+      ? (after.issues[0] ?? "No eligible recipients")
+      : undefined;
+  const existing = newShortfall === "0" && after.missing !== "0";
+  const amount = units(
+    retryPaid ? candidate.retry : existing ? after.missing : newShortfall,
+  );
+  const unit = mode !== 2 ? "DEMO " : "";
+  const label = retryPaid
+    ? "extra on retry"
+    : existing
+      ? "late at cutoff"
+      : "newly late";
+  const brief =
+    reason ??
+    (retryPaid
+      ? amount + " extra on retry"
+      : units(after.missing) + " " + unit + "late at cutoff");
   return (
     <>
-      <div className="casegrid diffcards">
+      <div
+        className="casegrid diffcards"
+        id={mode === 2 ? resultId : undefined}
+        role="group"
+        aria-label={after.decision.toUpperCase() + " · " + brief}
+        tabIndex={mode === 2 ? -1 : undefined}
+      >
         <div className={"diffbrief " + (pass ? "good" : "bad")} role="status">
           <b>{after.decision.toUpperCase()}</b>
-          <span>
-            {units(after.missing)} {mode !== 2 && "DEMO "}late at cutoff
-          </span>
+          <span>{brief}</span>
         </div>
         <Breakdown key={mode} data={data} diff={diff} />
         <section className="card diffdecision" role="status">
@@ -309,14 +338,17 @@ function Result({
             </span>{" "}
             Candidate · baseline {before.decision.toUpperCase()}
           </div>
-          <h2
-            className={
-              units(newShortfall).length > 10 ? "longvalue" : undefined
-            }
-          >
-            {units(newShortfall)}{" "}
-            <small>{mode !== 2 && "DEMO "}newly late</small>
-          </h2>
+          {reason ? (
+            <h2 className="diffreason">{reason}</h2>
+          ) : (
+            <h2 className={amount.length > 10 ? "longvalue" : undefined}>
+              {amount}{" "}
+              <small>
+                {unit}
+                {label}
+              </small>
+            </h2>
+          )}
           {mode === 0 ? (
             <p>
               Row 2 loses its slot to row 3. Each run pays 45 DEMO, yet a
@@ -336,9 +368,11 @@ function Result({
                 <br />
                 Still late · {rowList(diff.stillLate)}
               </p>
-              {after.issues.map((reason) => (
-                <p key={reason}>{reason}</p>
-              ))}
+              {after.issues
+                .filter((issue) => issue !== reason)
+                .map((issue) => (
+                  <p key={issue}>{issue}</p>
+                ))}
               {after.decision === "recheck" && (
                 <p>Include at least one eligible recipient.</p>
               )}

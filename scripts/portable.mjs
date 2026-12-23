@@ -12,7 +12,13 @@ const files = Object.fromEntries(
     "summary.md",
     "SHA256SUMS",
   ].map((name) => {
-    const mime = name.endsWith(".json") ? "application/json" : "text/plain";
+    // Chromium adds .txt to extensionless text/plain data downloads.
+    const mime =
+      name === "SHA256SUMS"
+        ? "application/octet-stream"
+        : name.endsWith(".json")
+          ? "application/json"
+          : "text/plain";
     return [
       name,
       "data:" +

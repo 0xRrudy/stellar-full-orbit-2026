@@ -1,3 +1,8 @@
+.diffcards,
+.customresult {
+  scroll-margin-top: 24px;
+}
+
 .opencase {
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
