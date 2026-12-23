@@ -34,6 +34,7 @@
     "action:build": "node scripts/build-action.mjs",
     "case:source": "node scripts/verify-sdp.mjs",
     "case": "bash scripts/merkle.sh case",
+    "schedules": "tsx engine/run-local.ts schedules",
     "verify:offline": "tsx engine/archive-check.ts",
     "capture:horizon": "tsx engine/archive-check.ts --capture",
     "action:measure": "node scripts/measure-action.mjs"

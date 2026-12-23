@@ -28,7 +28,7 @@ The separate [Testnet queue review](review.md) counts four **successful processi
 
 ## Same total, different recipient
 
-The final three trials in `npm run case` use separate synthetic amounts of **10, 45 and 45 DEMO**. Two equal claims make it possible to change who receives funds while holding the totals constant. These are independent local SDK runs of the same upstream contract. Setup and issuer authorizations use mocks. The [runner](../examples/merkle/scale.rs) submits explicit schedules from [the experiment](../engine/case.ts). No upstream contract code is changed.
+Trials eight through ten in `npm run case` use separate synthetic amounts of **10, 45 and 45 DEMO**. Two equal claims make it possible to change who receives funds while holding the totals constant. These are independent local SDK runs of the same upstream contract. Setup and issuer authorizations use mocks. The [runner](../examples/merkle/scale.rs) submits explicit schedules from [the experiment](../engine/case.ts). No upstream contract code is changed.
 
 | Schedule | Attempt 1 | Attempt 2 | Attempt 3 | Held | Recovery | Repeat |
 | --- | --- | --- | --- | ---: | ---: | ---: |
@@ -38,4 +38,26 @@ The final three trials in `npm run case` use separate synthetic amounts of **10,
 
 All three runs must reproduce the same [Merkle root](../fixtures/equal/reference.json) and the checked-in credit traces. The runner checks the submitted order, claim flags, asset transfers, actual balances and reserve, including a duplicate claim after recovery. The host comparison in [CI](../.github/workflows/review.yml) feeds newly recorded traces to the Action. The dashboard replays the saved results. Select **Compare traces → Try the fix** to repeat this comparison offline.
 
-A [separate test](../test/credit-diff.test.ts) checks all 27 possible three-attempt orders against each other under eight eligibility patterns. Those 5,832 comparisons use synthetic credit records and a separate set-based calculation. They measure evaluator behavior. Only the ten trials above execute the local contract in `npm run case`.
+A [separate test](../test/credit-diff.test.ts) checks all 27 possible three-attempt orders against each other under eight eligibility patterns. Those 5,832 comparisons use synthetic credit records and a separate set-based calculation. They measure evaluator behavior. The ten local contract trials above are followed by the separate schedule experiment below.
+
+## Nine distinct amounts
+
+[Choose any two of 70 schedules](https://0xrrudy.github.io/stellar-full-orbit-2026/#schedules). Each of nine people is owed a different amount, from 10 to 90 DEMO. Row 1 cannot receive its payment. The deadline is the ninth attempt. The same [policy](../fixtures/schedules/policy.json) and [Merkle root](../fixtures/schedules/reference.json) apply to every run.
+
+We spend the first five attempts on row 1. The four remaining attempts go to four different eligible recipients in ascending row order. There are 70 ways to choose four of eight. We record one order per set. A control visits all nine rows once.
+
+| Recording | Rows paid by cutoff | Paid | Held | Total after recovery | Extra on retry |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Original | 2, 5, 6, 9 | 220 | 230 | 450 | 0 |
+| Proposed | 3, 4, 7, 8 | 220 | 230 | 450 | 0 |
+| Move on | 2 through 9 | 440 | 10 | 450 | 0 |
+
+There are **17 totals** across the 70 sets. For 66 sets, another set shares the same total. Of the 2,415 unordered comparisons, 160 have equal totals. Eight different sets pay 220. We chose the two above because they have no recipient in common. These counts describe this constructed experiment. They do not estimate the frequency of late payments in production.
+
+### Check the data
+
+1. After `npm ci`, use `npm run schedules` to check all [recorded traces](../fixtures/schedules/traces.json). The command prints a new folder containing `schedules.csv`, both Markdown reports and the input files for the Action. The dashboard exports the same CSV.
+2. For fresh transfers, [install the build tools](../README.md#compare-two-local-builds) and run `npm run case`. The [host check](../engine/check-schedules.ts) compares every transfer trace and Merkle root with the recordings before it reports success. The [push workflow](../.github/workflows/review.yml) runs this check under **local-host**. The WASM digest can vary with the compiler.
+3. Run `npm test` to check [all 2,415 comparisons](../test/schedules.test.ts) against an independent set difference. Each pair reuses the host recordings. There were 71 contract runs in this experiment.
+
+This is a local Soroban exercise with synthetic claims and mocked setup and issuer authorization. Recovery clears the blocked claim only after the cutoff. In the [separate PR demonstration](field-test.md), a queue contract is rebuilt and the deadline counts calls rather than individual attempts.

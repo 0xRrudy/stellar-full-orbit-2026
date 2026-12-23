@@ -12,6 +12,7 @@ import {
 import { compareCredits, comparisonSummary } from "./credit-diff.js";
 import { experiment, prepare } from "./experiment.js";
 import { units } from "./review.js";
+import { checkSchedules } from "./check-schedules.js";
 
 export function runCase() {
   const wasm = ".local/merkle/soroban_merkle_distribution_contract.wasm";
@@ -180,4 +181,6 @@ export function runCase() {
   console.log(
     "Ten local Soroban trials reproduced. Credit traces saved in " + path,
   );
+  checkSchedules({ record, sha256 });
+  assert.equal(sha256, digest(), "WASM changed while recording schedules");
 }

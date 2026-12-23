@@ -1,4 +1,5 @@
 import { runCase } from "./case.js";
+import { checkSchedules } from "./check-schedules.js";
 import { loadArchive, replay } from "./evidence.js";
 import { historical } from "./trustlines.js";
 import { runExperiment, prove } from "./host-experiment.js";
@@ -115,7 +116,10 @@ function run(
 try {
   const [cmd, ...args] = process.argv.slice(2);
   mkdirSync(".local", { recursive: true });
-  if (cmd === "case") {
+  if (cmd === "schedules") {
+    valid(!args.length, "Schedules replay uses the bundled observations");
+    checkSchedules();
+  } else if (cmd === "case") {
     valid(!args.length, "This case uses the pinned public fixture");
     runCase();
   } else if (cmd === "prove") {
