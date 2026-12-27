@@ -154,3 +154,58 @@ fn insufficient_reserve_stops_before_any_payment() {
     assert!(f.client().try_process().is_err());
     assert_eq!(TokenClient::new(&f.env, &f.asset).balance(&f.queue), 99);
 }
+
+#[test]
+#[should_panic]
+fn rejects_a_payout_to_the_queue_itself() {
+    let f = Fixture::new(4, false, 100);
+    let queue = Address::generate(&f.env);
+    let mut owners = f.users.clone();
+    owners.set(2, queue.clone());
+    f.env.register_at(
+        &queue,
+        ReviewQueue,
+        (
+            &f.asset,
+            owners,
+            vec![&f.env, 10_i128, 20, 30, 40],
+            4_u32,
+            false,
+        ),
+    );
+}
+
+#[test]
+#[should_panic]
+fn rejects_an_unrepresentable_total_before_funding() {
+    let f = Fixture::new(4, false, 100);
+    f.env.register(
+        ReviewQueue,
+        (
+            &f.asset,
+            f.users,
+            vec![&f.env, i128::MAX, 1, 1, 1],
+            4_u32,
+            false,
+        ),
+    );
+}
+
+#[test]
+fn accepts_a_representable_total_at_the_boundary() {
+    let f = Fixture::new(4, false, 100);
+    let amounts = vec![&f.env, i128::MAX - 3, 1, 1, 1];
+    let queue = f.env.register(
+        ReviewQueue,
+        (&f.asset, f.users, amounts.clone(), 4_u32, false),
+    );
+    f.env.as_contract(&queue, || {
+        let state: Queue = f
+            .env
+            .storage()
+            .instance()
+            .get(&symbol_short!("queue"))
+            .unwrap();
+        assert_eq!(state.amounts, amounts);
+    });
+}

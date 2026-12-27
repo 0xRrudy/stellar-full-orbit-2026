@@ -4,7 +4,9 @@
 
 [**Try the 60-second review**](https://0xrrudy.github.io/stellar-full-orbit-2026/#review) · [**Watch the 89-second demo**](https://0xrrudy.github.io/stellar-full-orbit-2026/demo/) · [One-page brief](public/demo/PayoutDiff.pdf) · [Testnet receipts](#check-the-testnet-evidence)
 
-PayoutDiff tests changes to Stellar payroll, grants and rewards. It compares who received funds by a fixed cutoff, checks reserves for blocked claims and confirms that a retry pays zero extra.
+PayoutDiff helps developers who maintain Stellar payroll, grants and rewards decide whether to merge a change. Compare who received funds by a fixed cutoff, check reserves for blocked claims and confirm that a retry pays zero extra.
+
+**Both payroll tests report 98 successes out of 100. Did the same people get paid?** [Compare two payment exports](https://0xrrudy.github.io/stellar-full-orbit-2026/#exports) from the Stellar Disbursement Platform (SDP). Each reports 4,949 DEMO in successes. Rows 1 and 100 now succeed, masking 101 DEMO in new gaps on rows 50 and 51. We ran [Stellar’s exporter locally](examples/sdp/README.md) with synthetic states. The files show status at a chosen checkpoint. [Try the offline CLI](downloads/PayoutDiff-sdp.zip) or [check the matching rules](docs/exports.md).
 
 | See it in action | What to check |
 | --- | --- |
@@ -32,7 +34,11 @@ npm ci && npm run demo
 
 The command succeeds when the expected regression is detected. It verifies 52 archived Testnet transactions, checks five queue outcomes, replays 44 local pairs and compares three distribution sizes. Use `npm run dev` for the dashboard or `npm run portable` to rebuild the standalone copy.
 
+**Verify both Testnet runs** · After installation, `npm run verify:offline` checks 104 signed transactions. On 27 December 2026 UTC, [Horizon matched both archives](docs/review.md#repeat-the-network-check), including 40 credits. The first run had already aged out of the separate RPC history window. That optional storage check returns RECHECK when history is unavailable.
+
 **In a pull request** · The [starter project](https://github.com/0xRrudy/stellar-full-orbit-2026/raw/refs/heads/main/downloads/PayoutDiff-action.zip) includes a balance recorder, policy, example workflow and Node 24 Action. [Compare two WASM builds](#compare-two-local-builds) to test a compatible contract directly.
+
+**With existing SDP test files** · Open **SDP exports** in the [offline dashboard](downloads/PayoutDiff.zip). With Python 3 and Node 24 installed, `npm run sdp` after `npm ci` independently checks 400 result rows and a filtered export. Try **Status only** to see why one row needs a different check even though the same payments remain open. No settlement or timing is inferred.
 
 ## Same total, different recipient
 
@@ -95,7 +101,7 @@ All three paths settle 300.06 after repair and pay zero on repeat. These are loc
 
 ### Why a release reviewer would check this
 
-[Agama's published fix](https://github.com/agamafinance/agama-soroban/pull/10) describes a withdrawal queue stalled by an undeliverable payment. A [follow-up testing note](https://github.com/agamafinance/agama-soroban/pull/25) explains why a permissive mock token could miss that path. The [Stellar Disbursement Platform](https://github.com/stellar/stellar-disbursement-platform-backend/blob/3388d1b50da7eb416e6f79e5d7d8bd432d641788/README.md#L444-L453) documents payment retries. These are examples of engineering problems and existing approaches. We have no integration or adoption data from those projects.
+[Agama's published fix](https://github.com/agamafinance/agama-soroban/pull/10) describes a withdrawal queue stalled by an undeliverable payment. A [follow-up testing note](https://github.com/agamafinance/agama-soroban/pull/25) explains why a permissive mock token could miss that path. [Stellar’s cancellation fix](https://github.com/stellar/stellar-disbursement-platform-backend/pull/1245) documents a payment that appeared canceled even though it settled. Our [CSV exercise](docs/exports.md) uses unedited responses from the local SDP export handler. We have no evidence of adoption by either project.
 
 PayoutDiff connects that question to a release decision. It shows exactly which **other** claims would miss the same cutoff, checks that a smaller batch can still pass and tests repayment of the original obligation. Use this rule only when the claims can settle independently.
 

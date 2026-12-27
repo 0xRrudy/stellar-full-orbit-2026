@@ -270,6 +270,29 @@ async function main() {
     writeFileSync("public/archive.json", bytes);
     writeFileSync("public/SHA256SUMS", checksum);
     writeFileSync("public/horizon.json", saved?.bytes ?? "null");
+    const exportFiles = [
+      "instructions",
+      "base",
+      "change",
+      "repair",
+      "reordered",
+      "filtered",
+      "sample-instructions",
+      "sample-base",
+      "sample-change",
+      "canceled",
+    ];
+    writeFileSync(
+      "public/exports.json",
+      JSON.stringify(
+        Object.fromEntries(
+          exportFiles.map((name) => [
+            name,
+            readFileSync("fixtures/sdp-exports/" + name + ".csv", "utf8"),
+          ]),
+        ),
+      ),
+    );
     writeFileSync(
       "public/schedules.json",
       readFileSync("fixtures/schedules/traces.json"),

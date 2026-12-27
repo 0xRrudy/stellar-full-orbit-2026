@@ -39,9 +39,14 @@ impl ReviewQueue {
     ) {
         assert!(owners.len() == 4 && amounts.len() == 4);
         assert!((1..=4).contains(&batch) && (!atomic || batch == 4));
+        let mut total = 0_i128;
         for i in 0..4 {
             assert!(amounts.get_unchecked(i) > 0);
             assert!(owners.first_index_of(owners.get_unchecked(i)) == Some(i));
+            assert!(owners.get_unchecked(i) != env.current_contract_address());
+            total = total
+                .checked_add(amounts.get_unchecked(i))
+                .expect("payout total overflow");
         }
         let q = Queue {
             asset,

@@ -54,8 +54,13 @@
 }
 .walkrail > span {
   color: var(--teal);
+  flex-wrap: wrap;
 }
-.walkrail .watchdemo {
+.walk-short {
+  display: none;
+}
+.walkrail .watchdemo,
+.walkrail .walk-csv {
   border-left: 1px solid #c9d7df;
   margin-left: 5px;
   padding: 6px 0 6px 12px;
@@ -92,6 +97,7 @@
   color: var(--teal);
 }
 .diffnext:hover strong,
+.walkrail .walk-csv:hover,
 .walkrail .watchdemo:hover {
   text-decoration: underline;
 }
@@ -327,6 +333,21 @@
     gap: 5px;
     width: 100%;
     justify-content: space-between;
+  }
+  .walkrail > span {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .walkrail .walk-title {
+    display: none;
+  }
+  .walkrail .walk-short {
+    display: inline;
+  }
+  .walkrail .watchdemo,
+  .walkrail .walk-csv {
+    padding-left: 6px;
+    margin-left: 2px;
   }
   .walkrail a {
     font-size: 11px;

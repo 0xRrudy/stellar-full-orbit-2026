@@ -9,6 +9,7 @@ type RecordName =
   | "lab.json"
   | "archive.json"
   | "horizon.json"
+  | "exports.json"
   | "schedules.json";
 declare const __PAYOUT_RECORDS__: Record<
   RecordName,

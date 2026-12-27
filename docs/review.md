@@ -22,6 +22,18 @@ The table gives cumulative DEMO. Each number opens the effects of that individua
 
 **Suggested change** · If the product permits independent settlement, retain A’s entitlement and reserve, continue with eligible claims, then retry A after authorization returns. Keep the cutoff fixed when testing the fix. Where strict order is required, define the intended policy before comparing builds.
 
+## Repeat the network check
+
+The local checks on 27 December 2026 UTC returned the following results. Each transfer comparison checked transaction envelopes, results and payout effects through Horizon. The live commands are read-only and depend on public history retention.
+
+| Run after `npm ci` | UTC | Observed result |
+| --- | --- | --- |
+| `npm run verify:horizon` | 10:10:28 | MATCH · 52 transactions, 29 payout calls, 20 credits |
+| `npm run verify:horizon -- evidence/repeat` | 10:11:09 | MATCH · 52 transactions, 29 payout calls, 20 credits |
+| `npm run verify` | 10:17:40 | RECHECK · all 52 transactions from the first run were outside RPC ledgers 6,347,640–6,468,599 |
+
+Horizon does not verify Soroban storage. [Earlier network checks](https://github.com/0xRrudy/stellar-full-orbit-2026/actions/runs/50965829735) cover the period when RPC history was available. For a repeatable check of both signed archives and saved effects, use `npm run verify:offline`. It checks local records and cannot establish current network inclusion.
+
 ## Reproduce the decision
 
 With Node 24 in the repository root, run the following commands individually. The first two exit 0. The deliberate regression exits 1. The policy mismatch exits 2.

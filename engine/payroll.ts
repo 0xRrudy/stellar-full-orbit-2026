@@ -4,6 +4,12 @@ import { amountToUnits, parseScenarios, valid } from "./scenarios.js";
 
 // The output is built from decimal amounts and positional labels only.
 // Do not pass parser exceptions to callers. They can include the original row.
+// The upstream SDP sample uses ".1". Keep the JSON and on-chain formats strict.
+export function csvAmount(value: string) {
+  const decimal = value.startsWith(".") ? "0" + value : value;
+  amountToUnits(decimal);
+  return decimal;
+}
 function parseRows(input: string) {
   valid(new TextEncoder().encode(input).length <= 65536, "CSV exceeds 64 KiB");
   let table: string[][];
@@ -42,7 +48,7 @@ function parseRows(input: string) {
   const column = header.indexOf("amount");
   for (const [i, row] of table.entries()) {
     try {
-      amountToUnits(row[column]);
+      row[column] = csvAmount(row[column]);
     } catch {
       throw Error(
         "Check the amount in data row " +

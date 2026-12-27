@@ -1,4 +1,4 @@
-"""Build two small downloads from a strict allowlist. Run after npm run portable."""
+"""Build offline downloads from a strict allowlist. Run after npm run portable."""
 from argparse import ArgumentParser
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
@@ -8,7 +8,7 @@ import json
 import os
 
 args = ArgumentParser()
-args.add_argument("--check", action="store_true", help="Compare every file in both downloads to this build")
+args.add_argument("--check", action="store_true", help="Compare every download to this build")
 check = args.parse_args().check
 
 
@@ -39,6 +39,26 @@ Path("dist/LICENSES.txt").write_bytes(b"\n\n".join(
     key.encode() + b"\n\n" + Path(file).read_bytes() for key, file in legal.items()
 ))
 package("PayoutDiff", "PayoutDiff", {"PayoutDiff.html": "dist/PayoutDiff.html", **legal})
+sdp = package("PayoutDiff-sdp", "PayoutDiff-sdp", {
+    "check.mjs": ".local/check.mjs",
+    "README.md": "docs/sdp-starter.md",
+    "audit.py": "examples/sdp/audit.py",
+    "LICENSE": "LICENSE",
+    "licenses/csv-parse.txt": "node_modules/csv-parse/LICENSE",
+    "licenses/stellar.txt": "third_party/stellar/LICENSE",
+    **{f"fixtures/exports/{k}.csv": f"fixtures/exports/{k}.csv"
+       for k in ("instructions", "base", "change", "repair")},
+    **{f"fixtures/sdp-exports/{k}.csv": f"fixtures/sdp-exports/{k}.csv"
+       for k in ("instructions", "base", "change", "repair", "reordered", "filtered", "canceled",
+                 "sample-instructions", "sample-base", "sample-change", "integration-base", "integration-change")},
+})
+with TemporaryDirectory() as tmp:
+    root = Path(tmp, "PayoutDiff-sdp")
+    with ZipFile(sdp) as archive:
+        archive.extractall(tmp)
+    env = {"PATH": os.environ["PATH"]}
+    subprocess.run(["python3", "audit.py", "--bundle", "check.mjs"], cwd=root, env=env, check=True)
+    subprocess.run(["node", "check.mjs"], cwd=root, env=env, check=True, stdout=subprocess.DEVNULL)
 vendor = ".github/actions/payoutdiff/"
 starter = package("PayoutDiff-action", "PayoutDiff-action", {
     **{vendor + item: item for item in ["action.yml", "action/index.mjs", "LICENSE"]},

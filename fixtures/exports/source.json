@@ -1,0 +1,74 @@
+{
+  "repository": "stellar/stellar-disbursement-platform-backend",
+  "commit": "17660115b515ea2a33168afbb7bedd402bb25729",
+  "test": {
+    "path": "internal/serve/httphandler/export_handler_test.go",
+    "sha256": "64df64afa897ea0a418765943859189d456095b13bf3deda00be662831c64b5a"
+  },
+  "instructions": [
+    {
+      "path": "internal/integrationtests/resources/disbursement_instructions_email.csv",
+      "sha256": "af87d6a0346414d98c392ee33c729497f9d60e5db5b195820a181bffadbdca5a",
+      "amounts": [
+        "0.1"
+      ],
+      "fields": [
+        "email",
+        "id",
+        "amount",
+        "verification"
+      ]
+    },
+    {
+      "path": "internal/integrationtests/resources/disbursement_instructions_embedded_wallet.csv",
+      "sha256": "75c740a0bf39d3112bea3cea767fb052716fd3d8c7e32bb39016527dba119295",
+      "amounts": [
+        "0.1"
+      ],
+      "fields": [
+        "phone",
+        "id",
+        "amount"
+      ]
+    },
+    {
+      "path": "internal/integrationtests/resources/disbursement_instructions_phone.csv",
+      "sha256": "3e0103826dc8279be49afada65f93cc7e36e644353359c61a9b021cbca9efa74",
+      "amounts": [
+        "0.1"
+      ],
+      "fields": [
+        "phone",
+        "id",
+        "amount",
+        "verification"
+      ]
+    },
+    {
+      "path": "internal/integrationtests/resources/disbursement_instructions_phone_with_wallet.csv",
+      "sha256": "42cb412c539d17b1404a7afe77cdb9b104b9be6fa2b98f11988a64f734c753a4",
+      "amounts": [
+        "0.1"
+      ],
+      "fields": [
+        "phone",
+        "id",
+        "amount",
+        "walletAddress"
+      ]
+    },
+    {
+      "path": "dev/sample/sample-disbursement.csv",
+      "sha256": "40c8a27de66a9bbe35a80e11a4f023dae24a157cf557dfcd8e1d3916c4caf005",
+      "amounts": [
+        ".1"
+      ],
+      "fields": [
+        "phone",
+        "id",
+        "amount",
+        "verification"
+      ]
+    }
+  ]
+}

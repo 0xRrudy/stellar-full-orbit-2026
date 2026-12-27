@@ -1,0 +1,4 @@
+ID,Amount,StellarTransactionID,Status,Type,Disbursement.ID,Asset.Code,Asset.Issuer,Wallet.Name,Receiver.ID,Receiver.PhoneNumber,Receiver.Email,Receiver.ExternalID,ReceiverWallet.Address,ReceiverWallet.Status,CreatedAt,UpdatedAt,ExternalPaymentID,CircleTransactionID,CircleTransactionType
+base-3,300.0000000,,SUCCESS,DISBURSEMENT,base,DEMO,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF,,base-receiver-3,,,test-3,,REGISTERED,,,PAY03,,
+base-2,200.0000000,,SUCCESS,DISBURSEMENT,base,DEMO,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF,,base-receiver-2,,,test-2,,REGISTERED,,,PAY02,,
+base-1,100.0000000,,SUCCESS,DISBURSEMENT,base,DEMO,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF,,base-receiver-1,,,test-1,,REGISTERED,,,PAY01,,

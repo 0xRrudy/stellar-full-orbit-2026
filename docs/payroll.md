@@ -59,6 +59,8 @@ The amount is DEMO in each independent scenario. B’s own blocked 20 DEMO stays
 
 ## CSV and privacy boundaries
 
+The amount importer accepts the leading dot in the upstream sample (`.1` becomes `0.1`). The [separate status comparison](exports.md) joins the list to two test exports by stable payment IDs or, for one payment per receiver in a single batch, unique receiver IDs.
+
 The [SDP sample](https://github.com/stellar/stellar-disbursement-platform-backend/blob/3388d1b50da7eb416e6f79e5d7d8bd432d641788/dev/sample/sample-disbursement.csv) and [instruction fields](https://github.com/stellar/stellar-disbursement-platform-backend/blob/3388d1b50da7eb416e6f79e5d7d8bd432d641788/internal/data/disbursement_instructions.go#L16-L25) informed the importer. Use synthetic values and keep private files outside version control. Only the amount column is needed. The importer accepts known headers, checks amounts and groups rows in their original order. It does not validate an SDP submission, resolve wallets, check that real people are distinct or infer real authorization flags.
 
 A data row is counted from 1 after the header. Keep one positive decimal amount per instruction. Blank instructions and missing amounts are rejected so later row numbers stay aligned. One final line ending is fine. A quoted field can contain a newline. Read the data row in the error message before reimporting. Specify each command-line option only once.

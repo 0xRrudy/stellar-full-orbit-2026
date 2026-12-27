@@ -1,5 +1,12 @@
 name: Payout review
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: payout-review-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -31,6 +38,8 @@ jobs:
           npm run action:build
           git diff --exit-code -- action/index.mjs
           npm test
+          (cd fixtures/sdp-exports && sha256sum -c SHA256SUMS)
+          npm run sdp
           npm run verify:offline
           npm run demo
           npm run demo -- evidence/repeat

@@ -10,6 +10,7 @@ const records = Object.fromEntries(
     "lab.json",
     "archive.json",
     "horizon.json",
+    "exports.json",
     "schedules.json",
   ].map((name) => {
     const bytes = readFileSync("public/" + name);

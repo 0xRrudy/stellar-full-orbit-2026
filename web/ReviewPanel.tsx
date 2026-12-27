@@ -18,6 +18,7 @@ import {
   GitCompareArrows,
   GitPullRequest,
   Coins,
+  FileSpreadsheet,
   Info,
   ShieldCheck,
   UsersRound,
@@ -136,6 +137,9 @@ export function Panel({
               </a>
               <a className="caselaunch" href="#schedules">
                 <GitCompareArrows size={16} /> 70 schedules
+              </a>
+              <a className="caselaunch" href="#exports">
+                <FileSpreadsheet size={16} /> SDP exports
               </a>
             </div>
           )}

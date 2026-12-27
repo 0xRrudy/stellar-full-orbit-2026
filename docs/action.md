@@ -100,4 +100,6 @@ JSON must use unique keys and ordinary integer literals for row indices and the 
 
 The shipped entry is a single JS file using only Node built-ins. The trial needs two JSON files, one workflow and no npm install. A real integration also needs an observation adapter and a reviewed policy. That work depends on the consumer's test harness.
 
+This repository runs the full review workflow on pushes to main, on pull requests and on manual dispatch. Branch pushes wait for a pull request or manual dispatch. An updated pull request cancels its superseded review. This setting leaves an in-progress main-branch deployment running.
+
 On Linux x64 with Node 24.22.3 the 13,562-byte entry compared the paired examples in a median **49.1 ms** for HOLD and **69.0 ms** for PASS. Each median used 21 fresh processes and includes Node startup, file I/O and writing the summary. Repeat with `npm run action:measure`. Times depend on host load. They exclude checkout, hosted runner startup, compilation and trace generation. The check makes zero network requests or ledger submissions. The host build and a GitHub runner have separate compute costs.

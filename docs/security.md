@@ -2,6 +2,8 @@
 
 The dashboard and GitHub Action evaluate supplied observations. They do not hold a wallet key or submit a payout. The queue contracts in this repository are bounded Testnet and local-host examples. They have not received an independent security audit.
 
+The [24 December candidate review](security-2026-12-24.md) records the current dependency results and fixes. The candidate pins Axios 1.23.0, bounds opened-file reads and rejects self-recipients and overflowing liabilities when constructing a queue. These changes have local regression coverage. The existing Testnet recordings are retained.
+
 ## Checks made on 21–22 December 2026
 
 - `npm audit` found no published advisories in the locked JavaScript dependencies, including development dependencies.
@@ -14,13 +16,13 @@ The dashboard and GitHub Action evaluate supplied observations. They do not hold
 
 ## Remaining dependency notices
 
-The OSV lookup still lists the following Rust notices. None is used by the deployed WebAssembly contract in the tested configuration. They should be reassessed before changing the Rust toolchain, Soroban SDK or deployment scope.
+The 24 December OSV lookup lists the following Rust notices. The WebAssembly runtime dependency trees exclude these packages in the tested configuration. They should be reassessed before changing the Rust toolchain, Soroban SDK or deployment scope.
 
 | Notice | Current use and limit |
 | --- | --- |
 | RUSTSEC-2026-0387 for `crypto-bigint` 0.5.5 | Soroban SDK 30 pulls it into the local host. The reported timing issue concerns operations on secret integers. The contract WebAssembly build does not include this crate. A fixed version requires a newer major dependency chain. |
 | RUSTSEC-2026-0620 for `curve25519-dalek` 4.1.3 | This is a local-host dependency. The affected AVX-512 backend for this version requires nightly Rust. The tested builds use stable Rust, and the contract target is WebAssembly. |
-| RUSTSEC-2026-0543 for `chrono` | This is an unmaintained notice. The package is in the lockfiles but is not in the current dependency tree. |
+| RUSTSEC-2026-0543 for `chrono` 0.4.45 and 0.4.46 | This is an unmaintained notice. These versions are in the lockfiles and absent from the current normal host dependency tree. |
 | RUSTSEC-2024-0436 for `paste` | This is an unmaintained notice for a macro dependency. It is used at build time through the Soroban toolchain. |
 
 The local host and these examples are evidence for a payout review, not a production wallet or an authorization boundary. Before handling real funds, a deploying team would need its own contract audit, key management, access control and live-network verification.

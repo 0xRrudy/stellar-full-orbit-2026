@@ -5,6 +5,7 @@ import {
   Download,
   Clock3,
   CirclePlay,
+  FileSpreadsheet,
 } from "lucide-react";
 import type { Report } from "../engine/evidence";
 import { type Experiment, experiment } from "../engine/experiment";
@@ -49,8 +50,8 @@ function CompareCalls({ data }: { data: Data }) {
     <>
       <h1>Four calls succeeded. Who got paid?</h1>
       <p>
-        A cannot receive DEMO. B, C and D must each be paid within four
-        successful calls. A’s 10 stays reserved.
+        A’s trustline is blocked. Before merging, check that B, C and D get paid
+        within four calls and A’s 10 DEMO stays reserved.
       </p>
       <div className="walkgrid">
         <section className="card pathcard">
@@ -291,7 +292,9 @@ export function Walkthrough({
     <div className="walk">
       <div className="walkrail">
         <span>
-          <Clock3 size={15} /> 60-second review
+          <Clock3 size={15} />{" "}
+          <span className="walk-title">60-second review</span>
+          <span className="walk-short">60s review</span>
           {!portable && (
             <a
               className="watchdemo"
@@ -303,6 +306,11 @@ export function Walkthrough({
               <CirclePlay size={16} /> Video · 1:29
             </a>
           )}
+          <a className="walk-csv" href="#exports">
+            <FileSpreadsheet size={16} />{" "}
+            <span className="walk-title">Compare 100 payouts</span>
+            <span className="walk-short">100 payouts</span>
+          </a>
         </span>
         <div>
           {stops.map(([key, label], i) => (

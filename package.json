@@ -20,13 +20,16 @@
     "report": "tsx engine/cli.ts report",
     "predev": "npm run report",
     "prebuild": "npm run report",
-    "portable": "npm run build && node scripts/portable.mjs",
+    "portable": "npm run build && node scripts/portable.mjs && node scripts/build-export-cli.mjs",
     "compare:testnet": "bash scripts/compare.sh",
     "lab": "bash scripts/build.sh && tsx engine/run-local.ts demo",
     "merkle": "bash scripts/merkle.sh merkle",
     "payroll": "bash scripts/merkle.sh payroll",
     "prove": "bash scripts/merkle.sh prove",
     "preflight": "tsx engine/check-batch.ts",
+    "exports": "tsx engine/check-exports.ts",
+    "sdp": "python3 examples/sdp/audit.py",
+    "exports:source": "tsx scripts/verify-exports.mts",
     "experiment": "bash scripts/merkle.sh experiment",
     "benchmark": "bash scripts/merkle.sh benchmark",
     "router": "bash scripts/router.sh",
@@ -47,6 +50,9 @@
     "lucide-react": "1.92.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
+  },
+  "overrides": {
+    "axios": "1.23.0"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

@@ -593,6 +593,9 @@ export function CreditComparison({
         <a className="caselaunch" href="#schedules">
           Explore 70 schedules <ArrowRight size={15} />
         </a>
+        <a className="caselaunch" href="#exports">
+          Compare SDP exports <ArrowRight size={15} />
+        </a>
       </div>
       <Activity mode={mode === 2 ? "visible" : "hidden"}>
         <Inputs set={set} />

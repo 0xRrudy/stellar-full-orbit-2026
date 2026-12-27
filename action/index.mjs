@@ -1,5 +1,13 @@
 // Generated from engine/action.ts by npm run action:build.
-import { appendFileSync, readFileSync, realpathSync, statSync } from "node:fs";
+import {
+  appendFileSync,
+  closeSync,
+  constants,
+  fstatSync,
+  openSync,
+  readSync,
+  realpathSync,
+} from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 // engine/scenarios.ts
 function valid(ok, reason) {
@@ -351,6 +359,40 @@ function comparisonSummary(policy, base, proposed) {
     ...rest,
   ].join("\n");
 }
+// engine/local-input.ts
+function readLocalText(path, limit = 65536) {
+  let descriptor;
+  try {
+    if (!Number.isSafeInteger(limit) || limit < 1 || limit > 524288)
+      throw Error();
+    descriptor = openSync(
+      path,
+      constants.O_RDONLY |
+        (constants.O_NONBLOCK ?? 0) |
+        (constants.O_NOFOLLOW ?? 0),
+    );
+    const file = fstatSync(descriptor);
+    if (!file.isFile() || file.size > limit) throw Error();
+    const bytes = new Uint8Array(limit + 1);
+    let length = 0;
+    while (length < bytes.length) {
+      const read = readSync(
+        descriptor,
+        bytes,
+        length,
+        bytes.length - length,
+        null,
+      );
+      if (!read) break;
+      length += read;
+    }
+    if (length <= limit) return decodeInput(bytes.subarray(0, length));
+  } catch {
+  } finally {
+    if (descriptor !== void 0) closeSync(descriptor);
+  }
+  throw Error("Use a readable local UTF-8 file up to " + limit / 1024 + " KiB");
+}
 // engine/action.ts
 var env = process.env;
 function read(path) {
@@ -363,9 +405,7 @@ function read(path) {
     "Outside workspace",
   );
   valid(realpathSync(file) === file, "Use a file without symbolic links");
-  const stat = statSync(file);
-  valid(stat.isFile() && stat.size <= 524288, "Invalid file");
-  return readCreditInput(decodeInput(readFileSync(file)));
+  return readCreditInput(readLocalText(file, 524288));
 }
 function publish(decision, summary, late, missing, diff) {
   console.log(summary);

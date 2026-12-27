@@ -1,0 +1,333 @@
+.exportview {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.exportview .headline {
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.exline,
+.exmodes,
+.exlinks {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.exline {
+  justify-content: space-between;
+}
+.exscope {
+  margin: 9px 0;
+  gap: 6px;
+}
+.exscope .textbutton {
+  font-size: 13px;
+  min-height: 32px;
+  color: var(--link);
+  font-weight: 610;
+}
+.exscope button:disabled {
+  cursor: default;
+  color: var(--sub);
+  opacity: 0.55;
+}
+.exscope small {
+  font-size: 12px;
+}
+.exreason {
+  margin-top: 12px;
+  padding: 22px;
+}
+.exreason strong {
+  color: var(--red);
+}
+.exreason p {
+  max-width: 70ch;
+}
+.exreason button {
+  margin-top: 16px;
+}
+.exlinks {
+  gap: 16px;
+}
+.exlinks button,
+.exhelp a,
+.exload .textbutton {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--link);
+  min-height: 32px;
+}
+.exhelp a:hover,
+.exlinks button:hover {
+  text-decoration: underline;
+}
+.extoolbar {
+  margin-bottom: 16px;
+}
+.exmodes {
+  border-radius: 11px;
+  background: #e5edf4;
+  padding: 4px;
+  gap: 4px;
+}
+.exmodes button {
+  font-size: 13px;
+  font-weight: 620;
+  padding: 10px 16px;
+  color: #415977;
+  border-radius: 8px;
+  justify-content: center;
+}
+.exmodes button[aria-pressed="true"] {
+  color: var(--dark);
+  background: white;
+  box-shadow: 0 1px 3px #10284022;
+}
+.exstats {
+  display: grid;
+  grid-template-columns: 1.35fr repeat(3, minmax(0, 1fr));
+  background: var(--dark);
+  border-radius: 14px;
+  padding: 24px 4px;
+  margin-bottom: 18px;
+}
+.exstats > div {
+  padding: 0 22px;
+  min-width: 0;
+}
+.exstats > div + div {
+  border-left: 1px solid #365068;
+}
+.exportview small,
+.exnote {
+  color: var(--sub);
+  font-size: 13px;
+}
+.exstats small,
+.exstats span {
+  display: block;
+  color: #d5e2ef;
+  font-size: 12px;
+}
+.exstats small {
+  font-size: 13px;
+  font-weight: 550;
+}
+.exstats strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin: 3px 0;
+  color: white;
+  font-size: clamp(21px, 2.2vw, 31px);
+  letter-spacing: -0.8px;
+}
+.exstats strong svg {
+  color: #60dfc5;
+}
+.exstats > div:first-child strong {
+  color: #7bf0d5;
+}
+.exreview,
+.exload {
+  padding: 20px 24px 16px;
+}
+.exreview table {
+  margin: 15px 0;
+}
+.exsteps {
+  display: grid;
+  gap: 5px;
+  padding: 12px 15px;
+  background: #f2f6fa;
+  border-radius: 9px;
+}
+.exsteps p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--sub);
+}
+.exsteps b {
+  color: var(--dark);
+  margin-right: 6px;
+  font-weight: 620;
+}
+.exreview th[scope="row"] {
+  font-size: 13px;
+  color: var(--dark);
+  font-weight: 620;
+}
+.exgap,
+.exok {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 640;
+  border-radius: 6px;
+  padding: 5px 9px;
+}
+.exgap {
+  background: #fff0e9;
+  color: var(--red);
+}
+.exok {
+  background: #def7ef;
+  color: var(--teal);
+}
+.exnote {
+  margin: 13px 0;
+}
+.exhelp {
+  margin-top: 20px;
+  padding: 16px 22px;
+  font-size: 13px;
+}
+.exhelp summary {
+  font-weight: 630;
+  cursor: pointer;
+}
+.exhelp .exlinks {
+  margin-top: 10px;
+}
+.exload {
+  margin-bottom: 16px;
+}
+.exload p,
+.exload label {
+  font-size: 13px;
+}
+.exload p[role="alert"] {
+  color: var(--red);
+  margin: 12px 0;
+}
+.expickers {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 17px 0;
+}
+.expickers button {
+  display: flex;
+  flex-wrap: wrap;
+  text-align: left;
+  gap: 8px;
+  width: 100%;
+  font-size: 13px;
+  font-weight: 630;
+  padding: 12px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+}
+.expickers button:hover {
+  background: #eef5fa;
+}
+.expickers small {
+  margin-left: auto;
+  color: var(--teal);
+  font-size: 12px;
+}
+.exload label {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+@media (max-width: 950px) {
+  .exstats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 21px 0;
+  }
+  .exstats > div:nth-child(3) {
+    border: 0;
+  }
+  .expickers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 660px) {
+  .exmodes {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .exmodes button {
+    font-size: 12px;
+    min-height: 46px;
+    padding: 6px;
+  }
+  .exmodes button:last-child {
+    grid-column: 1 / -1;
+  }
+  .exsteps b {
+    display: block;
+  }
+  .exsteps {
+    gap: 12px;
+  }
+  .exstats {
+    padding: 17px 4px;
+    gap: 18px 0;
+  }
+  .exstats > div {
+    padding: 0 11px;
+  }
+  .exstats strong {
+    font-size: 20px;
+    gap: 5px;
+  }
+  .exstats strong svg {
+    width: 15px;
+  }
+  .exstats small,
+  .exstats span {
+    font-size: 11px;
+  }
+  .exload,
+  .exreview,
+  .exhelp {
+    padding: 15px;
+  }
+  .exreview thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .exreview tbody,
+  .exreview table,
+  .exreview tr {
+    display: block;
+  }
+  .exreview tr {
+    border-top: 1px solid var(--line);
+    padding: 9px 0;
+  }
+  .exreview tr:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .exreview th[scope="row"] {
+    display: block;
+    height: auto;
+    margin-bottom: 6px;
+    border: 0;
+  }
+  .exreview td {
+    height: auto;
+    min-height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 1px 0;
+    border: 0;
+    font-size: 12px;
+  }
+  .exreview td:before {
+    content: attr(data-title);
+    color: var(--sub);
+  }
+}
